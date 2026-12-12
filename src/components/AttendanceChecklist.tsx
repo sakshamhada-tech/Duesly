@@ -6,11 +6,14 @@ import { markAttended, undoAttendance } from "@/app/(app)/attendance/actions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { BlockedSheet } from "@/components/MarkAttendedButton";
 import { endsText, formatPhone, planName } from "@/lib/memberDisplay";
+import { useLocale, useT } from "@/i18n/client";
 import type { ChecklistRow } from "@/data/attendance";
 
 type Blocked = "no_active_subscription" | "pack_exhausted" | "expired" | "before_pack_start";
 
 export function AttendanceChecklist({ rows, date }: { rows: ChecklistRow[]; date: string }) {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const inFlight = useRef(new Set<string>());
   const [busyIds, setBusyIds] = useState<string[]>([]);
@@ -53,7 +56,7 @@ export function AttendanceChecklist({ rows, date }: { rows: ChecklistRow[]; date
       <ul className="space-y-2">
         {rows.map((row) => {
           const marked = row.attendanceId !== null;
-          const sub = [planName(row.status), endsText(row.status)].filter((p) => p && p !== "—").join(" · ");
+          const sub = [planName(row.status), endsText(row.status, t, locale)].filter((p) => p && p !== "—").join(" · ");
           return (
             <li key={row.memberId} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-card px-3 py-2 shadow-card">
               <span className="min-w-0">

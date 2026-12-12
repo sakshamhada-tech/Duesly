@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import { BackLink } from "@/components/BackLink";
 import Link from "next/link";
 import { requireBusiness } from "@/data/business";
@@ -9,6 +10,7 @@ export const metadata = { title: "Plans" };
 
 export default async function PlansPage() {
   await requireBusiness();
+  const { t } = await getT();
   const plans = await listPlans();
   return (
     <section className="space-y-4">
@@ -28,7 +30,7 @@ export default async function PlansPage() {
               <div className="min-w-0">
                 <p className="truncate font-medium">{p.name}</p>
                 <p className="text-sm text-muted-foreground">
-                  {formatINR(p.pricePaise)} · {describePlan(p)}
+                  {formatINR(p.pricePaise)} · {describePlan(p, t)}
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">

@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireBusiness } from "@/data/business";
@@ -13,6 +14,7 @@ export const metadata = { title: "Record payment" };
 
 export default async function PayPage({ params }: PageProps<"/members/[id]/pay">) {
   await requireBusiness();
+  const { t, locale } = await getT();
   const { id } = await params;
   const detail = await getMemberDetail(id);
   if (!detail || detail.member.archivedAt) notFound();
@@ -51,7 +53,7 @@ export default async function PayPage({ params }: PageProps<"/members/[id]/pay">
             pricePaise: p.pricePaise,
             durationValue: p.durationValue,
             durationUnit: p.durationUnit,
-            label: `${formatINR(p.pricePaise)} · ${describePlan(p)}`,
+            label: `${formatINR(p.pricePaise)} · ${describePlan(p, t)}`,
           }))}
           subscriptions={subscriptions}
           defaultPlanId={defaultPlanId}

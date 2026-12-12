@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import { requireBusiness } from "@/data/business";
 import { getRemindToday } from "@/data/reminders";
 import { RemindRow } from "@/components/RemindRow";
@@ -7,6 +8,7 @@ export const metadata = { title: "Remind today" };
 
 export default async function RemindPage() {
   await requireBusiness();
+  const { t, locale } = await getT();
   const items = await getRemindToday();
   return (
     <section className="space-y-4">
@@ -20,7 +22,7 @@ export default async function RemindPage() {
               key={i.member.id}
               memberId={i.member.id}
               name={i.member.name}
-              planLine={[planName(i.status), endsText(i.status)].filter(Boolean).join(" · ")}
+              planLine={[planName(i.status), endsText(i.status, t, locale)].filter(Boolean).join(" · ")}
               reason={i.reason}
               subscriptionId={i.subscriptionId}
               trigger={i.trigger}

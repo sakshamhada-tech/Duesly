@@ -1,10 +1,11 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { requireBusiness } from "@/data/business";
 import { listMembersWithStatus, type MemberWithStatus } from "@/data/members";
 import { MemberRow } from "@/components/MemberRow";
 import { StatusBadge } from "@/components/StatusBadge";
-import { endsText, formatPhone, planName } from "@/lib/memberDisplay";
+import { endsShort, formatPhone, planName } from "@/lib/memberDisplay";
 import type { MemberStatus } from "@/domain/status";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ function urgency(a: MemberWithStatus, b: MemberWithStatus): number {
 
 export default async function MembersPage({ searchParams }: PageProps<"/members">) {
   await requireBusiness();
+  const { t, locale } = await getT();
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim();
   const statusParam = typeof sp.status === "string" ? sp.status : null;
@@ -132,7 +134,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                   </td>
                   <td className="px-3 py-1">{formatPhone(member.phoneE164)}</td>
                   <td className="px-3 py-1">{planName(status)}</td>
-                  <td className="px-3 py-1">{endsText(status).replace(/^ends /, "") || "—"}</td>
+                  <td className="px-3 py-1">{endsShort(status, t, locale) || "—"}</td>
                   <td className="px-3 py-1">
                     <StatusBadge status={status} />
                   </td>
