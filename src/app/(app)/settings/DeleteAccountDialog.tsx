@@ -28,7 +28,7 @@ export function DeleteAccountDialog({ businessName }: { businessName: string }) 
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <button type="submit" disabled={pending || typed.trim() !== businessName.trim()} className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-medium text-white disabled:opacity-50">
+            <button type="submit" disabled={pending || typed.trim() !== businessName.trim()} className="min-h-11 rounded-xl bg-destructive px-3 text-sm font-semibold text-destructive-foreground disabled:opacity-50">
               Delete everything
             </button>
             <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">

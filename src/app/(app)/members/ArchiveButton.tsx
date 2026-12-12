@@ -23,7 +23,7 @@ export function ArchiveButton({ memberId, name }: { memberId: string; name: stri
         </p>
       )}
       <div className="grid grid-cols-2 gap-2">
-        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-medium text-white">
+        <button type="submit" disabled={pending} className="min-h-11 rounded-xl bg-destructive px-3 text-sm font-semibold text-destructive-foreground">
           Yes, archive
         </button>
         <button type="button" onClick={() => setConfirming(false)} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">

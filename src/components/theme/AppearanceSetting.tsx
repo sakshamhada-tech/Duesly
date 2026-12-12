@@ -33,7 +33,7 @@ export function AppearanceSetting() {
                 setChoice(value, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
               }}
               className={cn(
-                "flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors",
+                "flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 on && "bg-card text-foreground shadow-card",
               )}
             >

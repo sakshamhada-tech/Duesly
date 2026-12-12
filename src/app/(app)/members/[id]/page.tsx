@@ -42,7 +42,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
       <header className="flex items-start gap-4">
         <Avatar name={member.name} size={56} />
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">{member.name}</h1>
+          <h1 className="text-2xl font-bold tracking-tight [overflow-wrap:anywhere]">{member.name}</h1>
           <p className="text-muted-foreground">{formatPhone(member.phoneE164)}</p>
           <p className="text-sm text-muted-foreground">Joined {formatDateIN(member.joinedOn)}</p>
           {member.notes && <p className="pt-1 text-sm">{member.notes}</p>}

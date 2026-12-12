@@ -189,3 +189,34 @@ test.describe("every screen is themed", () => {
     await expect(row).toHaveCSS("border-top-width", "0px");
   });
 });
+
+test.describe("no flash while the page hydrates", () => {
+  test("a dark device never sees <html> lose its dark class on a signed-in page", async ({ page }) => {
+    await ensureBusiness(page);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript(() => {
+      const flips: string[] = [];
+      (window as unknown as { __flips: string[] }).__flips = flips;
+      // Watch the whole document: at this point the parser may not have created the final <html> yet.
+      new MutationObserver((records) => {
+        for (const r of records) {
+          const el = r.target as HTMLElement;
+          if (el !== document.documentElement) continue;
+          if (r.oldValue?.split(" ").includes("dark") && !el.classList.contains("dark")) flips.push(el.className);
+        }
+      }).observe(document, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true });
+    });
+    await page.goto("/home");
+    await expect(page.getByRole("switch", { name: "Dark theme" })).toHaveAttribute("aria-checked", "true");
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as unknown as { __flips: string[] }).__flips)).toEqual([]);
+
+    // The watcher itself works: a real removal is recorded.
+    const recorded = await page.evaluate(async () => {
+      document.documentElement.classList.remove("dark");
+      await new Promise((r) => setTimeout(r, 0));
+      return (window as unknown as { __flips: string[] }).__flips.length;
+    });
+    expect(recorded).toBe(1);
+  });
+});

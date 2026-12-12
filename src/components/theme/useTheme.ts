@@ -43,6 +43,8 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
+const noopSubscribe = () => () => {};
+
 // Snapshots are strings so React can compare them by value.
 const getSnapshot = () => {
   const choice = readChoice();
@@ -57,11 +59,14 @@ export function useTheme(): {
 } {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [choice, resolved] = snapshot.split(":") as [ThemeChoice, ResolvedTheme];
+  // False only while hydrating, when `resolved` is the server's guess ("light"), not the real theme.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
-  // Keeps <html> in step when the device setting or another tab changes the theme.
+  // Keeps <html> in step when the device setting or another tab changes the theme. Never applies the
+  // server's guess: the pre-paint script already set the real theme.
   useEffect(() => {
-    applyTheme(document.documentElement, resolved);
-  }, [resolved]);
+    if (hydrated) applyTheme(document.documentElement, resolved);
+  }, [hydrated, resolved]);
 
   const setChoice = useCallback((c: ThemeChoice, origin?: { x: number; y: number }) => {
     memoryChoice = c;

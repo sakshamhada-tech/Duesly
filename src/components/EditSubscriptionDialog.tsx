@@ -111,7 +111,7 @@ export function EditSubscriptionDialog({ subscription, plans }: { subscription: 
                     type="button"
                     disabled={busy}
                     onClick={() => run(() => cancelSubscription({ subscriptionId: subscription.id }))}
-                    className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-medium text-white disabled:opacity-60"
+                    className="min-h-11 rounded-xl bg-destructive px-3 text-sm font-semibold text-destructive-foreground disabled:opacity-60"
                   >
                     Yes, cancel period
                   </button>

@@ -126,3 +126,16 @@ test("Home: a long business name truncates without sideways scrolling", async ({
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+// Signed in with a business by beforeEach.
+test("member page: a long single-word name wraps on a 320px phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/members/new");
+  await page.getByLabel("Name").fill("Venkatasubramanianarayanaswamy");
+  await page.getByLabel("Phone").fill("98765 43299");
+  await page.getByRole("button", { name: "Add member" }).click();
+  await page.waitForURL(/\/members\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Venkatasubramanianarayanaswamy" })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

@@ -56,7 +56,7 @@ export function VoidPaymentDialog({ paymentId, amountLabel, canCancelPeriod }: {
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={submit} disabled={busy} className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-medium text-white disabled:opacity-60">
+            <button type="button" onClick={submit} disabled={busy} className="min-h-11 rounded-xl bg-destructive px-3 text-sm font-semibold text-destructive-foreground disabled:opacity-60">
               Void payment
             </button>
             <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
