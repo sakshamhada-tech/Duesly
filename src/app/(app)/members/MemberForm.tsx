@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import Link from "next/link";
 import type { Member } from "@/domain/types";
 import type { FormState } from "./actions";
+import { inputClass } from "@/lib/ui";
 
-const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const input = inputClass;
 
 export function MemberForm({
   member,

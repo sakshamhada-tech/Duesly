@@ -166,3 +166,26 @@ test.describe("theme toggle and Appearance", () => {
     await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
   });
 });
+
+test.describe("every screen is themed", () => {
+  test("in dark mode, form fields sit on the card surface and no fixed palette colours remain", async ({ page }) => {
+    await ensureBusiness(page);
+    await page.addInitScript(() => localStorage.setItem("lekkaloop-theme", "dark"));
+    for (const path of ["/settings/business", "/settings/reminders", "/members/new", "/attendance", "/settings/import"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const offSurface = await page
+        .locator("input:visible:not([type=checkbox]):not([type=radio]):not([type=file]), select:visible, textarea:visible")
+        .evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor).filter((c) => c !== "rgb(21, 26, 43)"));
+      expect(offSurface, `${path} fields not on the card surface`).toEqual([]);
+      await expect(page.locator(".text-green-800, .text-green-700, .text-red-700, .text-amber-800, [class*='bg-zinc-']"), path).toHaveCount(0);
+    }
+  });
+
+  test("settings rows are cards, not outlined boxes", async ({ page }) => {
+    await ensureBusiness(page);
+    await page.goto("/settings");
+    const row = page.getByRole("link", { name: "Business & UPI" });
+    await expect(row).toHaveCSS("border-top-width", "0px");
+  });
+});

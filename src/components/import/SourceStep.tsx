@@ -2,9 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 
-export const inputClass = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+import { inputClass } from "@/lib/ui";
+export { inputClass };
 export const primaryBtn = "flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-base font-medium text-primary-foreground disabled:opacity-50";
-export const secondaryBtn = "flex min-h-12 w-full items-center justify-center rounded-xl border px-4 text-base font-medium disabled:opacity-50";
+export const secondaryBtn = "flex min-h-12 w-full items-center justify-center rounded-xl border bg-card shadow-card px-4 text-base font-medium disabled:opacity-50";
 
 type ContactPick = { name?: string[]; tel?: string[] };
 type ContactsApi = { select: (props: string[], opts: { multiple: boolean }) => Promise<ContactPick[]> };

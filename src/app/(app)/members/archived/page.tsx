@@ -21,7 +21,7 @@ export default async function ArchivedMembersPage() {
         <ul className="space-y-2">
           {rows.map((r) => (
             <li key={r.id}>
-              <Link href={`/members/${r.id}`} className="flex min-h-12 items-center rounded-xl border px-4">
+              <Link href={`/members/${r.id}`} className="lift flex min-h-12 items-center rounded-2xl bg-card px-4 shadow-card">
                 {r.name}
               </Link>
             </li>

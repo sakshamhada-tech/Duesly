@@ -24,13 +24,13 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
       <form method="get" className="grid grid-cols-2 gap-2">
         <label className="block text-sm font-medium">
           Date
-          <input type="date" name="date" defaultValue={date} max={today} className="mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base" />
+          <input type="date" name="date" defaultValue={date} max={today} className="mt-1 block min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base" />
         </label>
         <label className="block text-sm font-medium">
           Search
-          <input type="search" name="q" defaultValue={q} placeholder="Name or phone" className="mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base" />
+          <input type="search" name="q" defaultValue={q} placeholder="Name or phone" className="mt-1 block min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base" />
         </label>
-        <button type="submit" className="col-span-2 min-h-11 rounded-lg border px-3 text-sm font-medium">
+        <button type="submit" className="col-span-2 min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm font-medium">
           Show
         </button>
       </form>

@@ -4,8 +4,9 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import type { Plan, PlanKind } from "@/domain/types";
 import { savePlan, type FormState } from "./actions";
+import { inputClass } from "@/lib/ui";
 
-const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const input = inputClass;
 
 export function PlanForm({ plan }: { plan?: Plan }) {
   const [state, action, pending] = useActionState<FormState, FormData>(savePlan, { error: null });
@@ -27,7 +28,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
               ["class_pack", "Class pack"],
             ] as const
           ).map(([value, label]) => (
-            <label key={value} className="flex min-h-11 items-center gap-2 rounded-lg border px-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <label key={value} className="flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3 has-[:checked]:border-accent-text has-[:checked]:bg-accent">
               <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} />
               {label}
             </label>

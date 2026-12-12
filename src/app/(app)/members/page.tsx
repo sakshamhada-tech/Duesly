@@ -75,9 +75,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
           type="search"
           aria-label="Search members"
           placeholder="Search by name or phone"
-          className="min-h-11 w-full rounded-lg border bg-background px-3 text-base"
+          className="min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base"
         />
-        <button type="submit" className="min-h-11 rounded-lg border px-4 text-sm font-medium">
+        <button type="submit" className="min-h-11 rounded-xl border bg-card shadow-card px-4 text-sm font-medium">
           Search
         </button>
       </form>

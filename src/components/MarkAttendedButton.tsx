@@ -25,7 +25,7 @@ export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | 
         ? { text: "Membership ended", link: "Renew now", q: " — Renew now?", href: `/members/${memberId}/pay` }
         : { text: "No active membership", link: "Record a payment", q: " — Record a payment first", href: `/members/${memberId}/pay` };
   return (
-    <dialog ref={ref} aria-label="Cannot mark attendance" onClose={onClose} className="m-auto w-[min(92vw,24rem)] rounded-xl border bg-background p-4 text-foreground backdrop:bg-black/40">
+    <dialog ref={ref} aria-label="Cannot mark attendance" onClose={onClose} className="m-auto w-[min(92vw,24rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
       <div className="space-y-4">
         <p className="font-semibold">
           {copy.text}
@@ -35,7 +35,7 @@ export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | 
           <Link href={copy.href} className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">
             {copy.link}
           </Link>
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg border px-3 text-sm">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
             Close
           </button>
         </div>

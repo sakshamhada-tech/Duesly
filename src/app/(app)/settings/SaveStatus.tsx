@@ -7,6 +7,6 @@ export function SaveStatus({ state }: { state: SettingsState }) {
         {state.error}
       </p>
     );
-  if (state.saved) return <p role="status" className="text-sm text-green-700">Saved</p>;
+  if (state.saved) return <p role="status" className="text-sm text-status-active-fg">Saved</p>;
   return null;
 }

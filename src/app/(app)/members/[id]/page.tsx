@@ -17,7 +17,7 @@ import { SendReminderButton } from "@/components/SendReminderButton";
 
 export const metadata = { title: "Member" };
 
-const secondaryBtn = "flex min-h-12 items-center justify-center rounded-xl border px-3 text-sm font-medium";
+const secondaryBtn = "flex min-h-12 items-center justify-center rounded-xl border bg-card shadow-card px-3 text-sm font-medium";
 
 export default async function MemberDetailPage({ params }: PageProps<"/members/[id]">) {
   await requireBusiness();
@@ -35,7 +35,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
         ← {archived ? "Archived members" : "Members"}
       </Link>
       {archived && (
-        <p data-testid="archived-banner" className="rounded-xl border bg-muted px-4 py-3 text-sm font-medium">
+        <p data-testid="archived-banner" className="rounded-2xl bg-muted px-4 py-3 text-sm font-medium">
           Archived{erased ? " — this member was erased" : ". Restore them to record payments or attendance"}
         </p>
       )}
@@ -92,7 +92,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
           !erased && <RestoreButton memberId={member.id} />
         ) : (
           <>
-            <Link href={`/members/${member.id}/edit`} className="flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium">
+            <Link href={`/members/${member.id}/edit`} className="flex min-h-11 items-center justify-center rounded-xl border bg-card shadow-card px-4 text-sm font-medium">
               Edit member
             </Link>
             <ArchiveButton memberId={member.id} name={member.name} />

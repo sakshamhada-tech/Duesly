@@ -8,7 +8,7 @@ export function ArchivePlanButton({ id, name }: { id: string; name: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg border px-3 text-sm" aria-label={`Archive ${name}`}>
+      <button type="submit" disabled={pending} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm" aria-label={`Archive ${name}`}>
         Archive
       </button>
       {state.error && (

@@ -30,10 +30,10 @@ export function EraseMemberDialog({ memberId, name }: { memberId: string; name: 
 
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} className="min-h-11 w-full rounded-xl border px-4 text-sm font-medium text-destructive">
+      <button type="button" onClick={() => ref.current?.showModal()} className="min-h-11 w-full rounded-xl border bg-card shadow-card px-4 text-sm font-medium text-destructive">
         Erase member
       </button>
-      <dialog ref={ref} aria-label="Erase member" className="m-auto w-[min(92vw,26rem)] rounded-xl border bg-background p-4 text-foreground backdrop:bg-black/40">
+      <dialog ref={ref} aria-label="Erase member" className="m-auto w-[min(92vw,26rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
         <div className="space-y-4">
           <h4 className="font-semibold">Erase {name}?</h4>
           <p className="text-sm text-muted-foreground">
@@ -41,7 +41,7 @@ export function EraseMemberDialog({ memberId, name }: { memberId: string; name: 
           </p>
           <label className="block text-sm font-medium">
             Type the member&apos;s name to confirm
-            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base" />
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="mt-1 block min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base" />
           </label>
           {error && (
             <p role="alert" className="text-sm text-destructive">
@@ -52,7 +52,7 @@ export function EraseMemberDialog({ memberId, name }: { memberId: string; name: 
             <button type="button" onClick={submit} disabled={busy || typed.trim() !== name.trim()} className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-medium text-white disabled:opacity-50">
               Erase permanently
             </button>
-            <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-lg border px-3 text-sm">
+            <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
               Keep member
             </button>
           </div>

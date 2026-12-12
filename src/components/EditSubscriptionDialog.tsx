@@ -4,8 +4,9 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { parseClassesUsed } from "@/domain/renewal";
 import { cancelSubscription, editSubscription } from "@/app/(app)/members/[id]/pay/actions";
+import { inputClass } from "@/lib/ui";
 
-const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const input = inputClass;
 
 export type EditableSubscription = {
   id: string;
@@ -47,10 +48,10 @@ export function EditSubscriptionDialog({ subscription, plans }: { subscription: 
 
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} className="min-h-11 rounded-lg border px-3 text-sm">
+      <button type="button" onClick={() => ref.current?.showModal()} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
         Edit period
       </button>
-      <dialog ref={ref} aria-label="Edit membership period" className="m-auto w-[min(92vw,26rem)] rounded-xl border bg-background p-4 text-foreground backdrop:bg-black/40">
+      <dialog ref={ref} aria-label="Edit membership period" className="m-auto w-[min(92vw,26rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
         <div className="space-y-4">
           <h4 className="font-semibold">Edit membership period</h4>
           <label className="block text-sm font-medium">
@@ -97,7 +98,7 @@ export function EditSubscriptionDialog({ subscription, plans }: { subscription: 
             >
               Save changes
             </button>
-            <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-lg border px-3 text-sm">
+            <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
               Close
             </button>
           </div>
@@ -114,13 +115,13 @@ export function EditSubscriptionDialog({ subscription, plans }: { subscription: 
                   >
                     Yes, cancel period
                   </button>
-                  <button type="button" onClick={() => setConfirmCancel(false)} className="min-h-11 rounded-lg border px-3 text-sm">
+                  <button type="button" onClick={() => setConfirmCancel(false)} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
                     Keep it
                   </button>
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => setConfirmCancel(true)} className="min-h-11 w-full rounded-lg border px-3 text-sm text-destructive">
+              <button type="button" onClick={() => setConfirmCancel(true)} className="min-h-11 w-full rounded-xl border bg-card shadow-card px-3 text-sm text-destructive">
                 Cancel this period
               </button>
             )}

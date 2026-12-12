@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import type { ReminderSettings } from "@/domain/types";
 import { saveReminderRules, type SettingsState } from "../actions";
 import { SaveStatus } from "../SaveStatus";
+import { inputClass } from "@/lib/ui";
 
-const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const input = inputClass;
 const hint = "mt-1 block text-xs font-normal text-muted-foreground";
 
 export function RulesForm({ r }: { r: ReminderSettings }) {
