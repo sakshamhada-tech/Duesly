@@ -1,0 +1,119 @@
+import { describe, it, expect } from "vitest";
+import {
+  parseTable, guessMapping, parseIndianDate, planImport, MAX_IMPORT_ROWS,
+  type ImportOptions,
+} from "@/domain/importer";
+import type { Plan } from "@/domain/types";
+
+const monthly: Plan = { id: "p-month", name: "Monthly", kind: "time", pricePaise: 100000, durationValue: 1, durationUnit: "month", classCount: null, archivedAt: null };
+const pack12: Plan = { id: "p-12", name: "12 classes", kind: "class_pack", pricePaise: 200000, durationValue: 2, durationUnit: "month", classCount: 12, archivedAt: null };
+
+function opts(over: Partial<ImportOptions> = {}): ImportOptions {
+  return {
+    mapping: ["name", "phone", "plan", "start_date", "end_date", "classes_left"],
+    planMap: { Monthly: "p-month", Pack: "p-12" },
+    defaultPlanId: null, plans: [monthly, pack12],
+    existingPhones: new Set(), today: "2026-12-12", ...over,
+  };
+}
+
+describe("parseIndianDate", () => {
+  it("parses day-first and other formats", () => {
+    expect(parseIndianDate("05/01/2027")).toBe("2027-01-05");
+    expect(parseIndianDate("5-1-27")).toBe("2027-01-05");
+    expect(parseIndianDate("05.01.27")).toBe("2027-01-05");
+    expect(parseIndianDate("2027-01-05")).toBe("2027-01-05");
+    expect(parseIndianDate("5 Jan 2027")).toBe("2027-01-05");
+    expect(parseIndianDate("46392")).toBe("2027-01-05");
+  });
+  it("rejects impossible or unknown input", () => {
+    expect(parseIndianDate("31/02/2027")).toBeNull();
+    expect(parseIndianDate("2027-02-30")).toBeNull();
+    expect(parseIndianDate("hello")).toBeNull();
+    expect(parseIndianDate("")).toBeNull();
+    expect(parseIndianDate("100")).toBeNull();
+  });
+});
+
+describe("parseTable", () => {
+  it("handles tab-separated paste", () => {
+    const t = parseTable("Name\tPhone\n Priya \t98765 43210\n\n");
+    expect(t.headers).toEqual(["Name", "Phone"]);
+    expect(t.rows).toEqual([["Priya", "98765 43210"]]);
+  });
+  it("handles quoted CSV commas", () => {
+    const t = parseTable('Name,Phone\n"Sharma, Priya",9876543210');
+    expect(t.rows[0][0]).toBe("Sharma, Priya");
+  });
+});
+
+describe("guessMapping", () => {
+  it("maps common headers", () => {
+    expect(guessMapping(["Name", "Mobile No", "Expiry"])).toEqual(["name", "phone", "end_date"]);
+    expect(guessMapping(["Member", "Package", "Joined", "Sessions Left", "Foo"]))
+      .toEqual(["name", "plan", "start_date", "classes_left", "ignore"]);
+  });
+});
+
+describe("planImport", () => {
+  it("derives start from end date and plan", () => {
+    const [r] = planImport([["Priya", "9876543210", "Monthly", "", "15/01/2027", ""]], opts());
+    expect(r.ok).toBe(true);
+    expect(r.member).toEqual({ name: "Priya", phoneE164: "+919876543210" });
+    expect(r.subscription).toEqual({ planId: "p-month", startDate: "2026-12-16", endDate: "2027-01-15", classesUsed: 0 });
+  });
+  it("uses planEndDate when only start given", () => {
+    const [r] = planImport([["A", "9876543210", "Monthly", "05/01/2027", "", ""]], opts());
+    expect(r.subscription?.endDate).toBe("2027-02-04");
+  });
+  it("flags duplicates vs existing and earlier rows", () => {
+    const rs = planImport([["A", "98765 43210", "", "", "", ""]], opts({ existingPhones: new Set(["+919876543210"]) }));
+    expect(rs[0].errors).toContain("Duplicate phone");
+    const rs2 = planImport([["A", "9876543210", "", "", "", ""], ["B", "+91 98765 43210", "", "", "", ""]], opts());
+    expect(rs2[0].ok).toBe(true);
+    expect(rs2[1].errors).toContain("Duplicate phone");
+  });
+  it("computes classesUsed", () => {
+    const [r] = planImport([["A", "9876543210", "Pack", "05/01/2027", "", "3"]], opts());
+    expect(r.subscription?.classesUsed).toBe(9);
+  });
+  it("rejects classes_left of 0, negative, too many", () => {
+    for (const [v, msg] of [["0", "Pack already used up"], ["-1", "Classes left"], ["13", "Classes left"]]) {
+      const [r] = planImport([["A", "9876543210", "Pack", "05/01/2027", "", v]], opts());
+      expect(r.ok).toBe(false);
+      expect(r.errors.join(" ")).toContain(msg);
+    }
+  });
+  it("rejects classes_left on a time plan", () => {
+    const [r] = planImport([["A", "9876543210", "Monthly", "05/01/2027", "", "3"]], opts());
+    expect(r.ok).toBe(false);
+  });
+  it("rejects end before start", () => {
+    const [r] = planImport([["A", "9876543210", "Monthly", "15/01/2027", "05/01/2027", ""]], opts());
+    expect(r.ok).toBe(false);
+    expect(r.errors.join(" ")).toContain("before");
+  });
+  it("uses both dates as given", () => {
+    const [r] = planImport([["A", "9876543210", "Monthly", "05/01/2027", "20/03/2027", ""]], opts());
+    expect(r.subscription).toMatchObject({ startDate: "2027-01-05", endDate: "2027-03-20" });
+  });
+  it("reports missing name, bad phone, bad date", () => {
+    expect(planImport([["", "9876543210", "", "", "", ""]], opts())[0].ok).toBe(false);
+    expect(planImport([["A", "12345", "", "", "", ""]], opts())[0].errors).toContain("Phone number is not a valid Indian mobile");
+    expect(planImport([["A", "9876543210", "Monthly", "31/02/2027", "", ""]], opts())[0].errors).toContain("Unknown date: 31/02/2027");
+  });
+  it("member only when no plan and no default", () => {
+    const [r] = planImport([["A", "9876543210", "", "", "", ""]], opts());
+    expect(r.ok).toBe(true);
+    expect(r.subscription).toBeUndefined();
+  });
+  it("falls back to default plan", () => {
+    const [r] = planImport([["A", "9876543210", "", "05/01/2027", "", ""]], opts({ defaultPlanId: "p-month" }));
+    expect(r.subscription?.planId).toBe("p-month");
+  });
+  it("rejects too many rows", () => {
+    const rows = Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => ["A", `98765${String(10000 + i)}`, "", "", "", ""]);
+    const rs = planImport(rows, opts());
+    expect(rs.every((r) => !r.ok && r.errors[0] === "Too many rows (max 1000)")).toBe(true);
+  });
+});
