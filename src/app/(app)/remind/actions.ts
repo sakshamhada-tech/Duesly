@@ -7,12 +7,12 @@ import { buildReminder, toLogEntry } from "@/data/reminders";
 import { fetchAllPages } from "@/lib/paging";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { todayIST } from "@/domain/dates";
-import { needsReminder } from "@/domain/reminders";
+import { dueTrigger, needsReminder, templateKeyFor } from "@/domain/reminders";
 import { memberStatus } from "@/domain/status";
 import { toSub } from "@/data/members";
 import type { SubRow } from "@/data/members";
 
-export type LogReminderResult = { ok: true; url: string } | { ok: false; error: string };
+export type LogReminderResult = { ok: true; url: string; alreadySent: boolean } | { ok: false; error: string };
 
 const GENERIC = "Something went wrong. Please try again.";
 
@@ -50,13 +50,17 @@ export async function logReminder(input: z.input<typeof schema>): Promise<LogRem
     ]);
     const today = todayIST();
     const status = memberStatus(subRows.map(toSub), today, business.reminders);
-    const due = needsReminder(status, business.reminders, today, logRows.map(toLogEntry));
+    const logs = logRows.map(toLogEntry);
+    const due = needsReminder(status, business.reminders, today, logs);
+    // A trigger can be due yet already logged: the message still uses its template, but we flag it so the UI does not auto-open.
+    const trig = dueTrigger(status, business.reminders, today);
+    const alreadySent = trig !== null && due === null;
 
     const domainMember = {
       id: member.id, name: member.name, phoneE164: member.phone_e164, notes: member.notes,
       joinedOn: member.joined_on, archivedAt: member.archived_at,
     };
-    const built = buildReminder(business, plans, domainMember, status, due?.templateKey ?? "expiring");
+    const built = buildReminder(business, plans, domainMember, status, trig !== null ? templateKeyFor(trig, status) : "expiring");
     if (!built) return { ok: false, error: "This member has no current plan to remind about." };
 
     if (due && due.trigger === trigger && status.inEffect?.id === subscriptionId) {
@@ -67,7 +71,7 @@ export async function logReminder(input: z.input<typeof schema>): Promise<LogRem
       // No revalidatePath here: it would re-render /remind and drop the row the owner just sent to.
       // Dynamic pages are not cached on the client, so Home picks up the new count on its next visit.
     }
-    return { ok: true, url: built.url };
+    return { ok: true, url: built.url, alreadySent };
   } catch {
     return { ok: false, error: GENERIC };
   }

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { ensureBusiness, resetBusiness, setUpiId } from "./helpers/auth";
 import { addDays, formatDateIN, planEndDate, todayIST } from "../../src/domain/dates";
 import { DEFAULT_TEMPLATES, renderTemplate } from "../../src/domain/templates";
@@ -42,7 +42,7 @@ async function renew(page: Page): Promise<void> {
   await page.waitForURL(/\/members\/[0-9a-f-]{36}$/);
 }
 
-test("Remind today lists due members, sends, and Home reflects it", async ({ page, context }) => {
+async function seed(page: Page): Promise<{ endAsha: string }> {
   const today = todayIST();
   await page.goto("/settings/plans");
   await page.getByRole("listitem").filter({ hasText: "Monthly" }).first().getByRole("link", { name: "Edit" }).click();
@@ -57,14 +57,24 @@ test("Remind today lists due members, sends, and Home reflects it", async ({ pag
   await addMemberPaid(page, "Chitra Nair", "98765 00003", startForEnd(addDays(today, -20)));
   await addMemberPaid(page, "Dev Menon", "98765 00004", startForEnd(endAsha));
   await renew(page); // Dev has an upcoming renewal
+  return { endAsha };
+}
 
-  // Block real WhatsApp navigation and record what the app tried to open.
+/** Stub wa.me and record every request. Desktop gets a real page (so a popup can be inspected); on mobile a 204 keeps the app page in place. */
+async function stubWhatsApp(context: BrowserContext, projectName: string): Promise<string[]> {
   const opened: string[] = [];
   await context.route("https://wa.me/**", async (route) => {
     opened.push(route.request().url());
-    // 204 leaves the current page in place, like a handed-off app link would.
-    await route.fulfill({ status: 204 });
+    if (projectName === "desktop") await route.fulfill({ status: 200, contentType: "text/html", body: "<title>wa</title>ok" });
+    else await route.fulfill({ status: 204 });
   });
+  return opened;
+}
+
+test("Remind today lists due members, sends, and Home reflects it", async ({ page, context }, testInfo) => {
+  const today = todayIST();
+  const { endAsha } = await seed(page);
+  const opened = await stubWhatsApp(context, testInfo.project.name);
 
   await page.goto("/remind", { waitUntil: "networkidle" });
   const rows = page.getByTestId("remind-row");
@@ -87,8 +97,15 @@ test("Remind today lists due members, sends, and Home reflects it", async ({ pag
   expect(text).toContain("fitzone@okaxis");
   expect(text).toContain(formatDateIN(endAsha));
 
+  const popupPromise = testInfo.project.name === "desktop" ? context.waitForEvent("page") : null;
   await asha.getByRole("link", { name: "Send" }).click();
-  await expect(asha).toContainText("Sent");
+  await expect(asha.getByRole("status")).toHaveText("Sent");
+  await expect(asha.getByRole("link", { name: "Open again" })).toHaveAttribute("href", href!);
+  if (popupPromise) {
+    const popup = await popupPromise;
+    await popup.waitForLoadState();
+    expect(popup.url()).toBe(href);
+  }
   await expect.poll(() => opened.length).toBe(1);
   expect(opened[0]).toBe(href);
 
@@ -105,4 +122,30 @@ test("Remind today lists due members, sends, and Home reflects it", async ({ pag
   await expect(page.getByRole("link", { name: /Overdue\s*1/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Active\s*1/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Lapsed\s*1/ })).toBeVisible();
+});
+
+test("a stale tab cannot re-send: shows Already sent today and the overdue wording", async ({ page, context }, testInfo) => {
+  await seed(page);
+  const opened = await stubWhatsApp(context, testInfo.project.name);
+
+  // A second tab loaded before the send (like a cached page restored by Back).
+  const stale = await context.newPage();
+  await stale.goto("/remind", { waitUntil: "networkidle" });
+  await expect(stale.getByTestId("remind-row")).toHaveCount(2);
+
+  await page.goto("/remind", { waitUntil: "networkidle" });
+  await page.getByTestId("remind-row").filter({ hasText: "Bala Iyer" }).getByRole("link", { name: "Send" }).click();
+  await expect(page.getByTestId("remind-row").filter({ hasText: "Bala Iyer" }).getByRole("status")).toHaveText("Sent");
+  await expect.poll(() => opened.length).toBe(1);
+
+  const row = stale.getByTestId("remind-row").filter({ hasText: "Bala Iyer" });
+  await row.getByRole("link", { name: "Send" }).click();
+  await expect(row.getByRole("status")).toHaveText("Already sent today");
+  await stale.waitForTimeout(500);
+  expect(opened.length).toBe(1); // nothing was opened automatically
+
+  const again = await row.getByRole("link", { name: "Send again" }).getAttribute("href");
+  const msg = decodeURIComponent(again!.split("?text=")[1]);
+  expect(msg).toContain("ended on"); // overdue template, not "ends on"
+  expect(msg).not.toContain("ends on");
 });

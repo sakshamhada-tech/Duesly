@@ -4,7 +4,7 @@ import { requireBusiness } from "@/data/business";
 import { listMembersWithStatus } from "@/data/members";
 import { listPlans } from "@/data/plans";
 import { todayIST } from "@/domain/dates";
-import { needsReminder, type ReminderLogEntry, type ReminderTrigger, type TemplateKey } from "@/domain/reminders";
+import { dueTrigger, needsReminder, templateKeyFor, type ReminderLogEntry, type ReminderTrigger, type TemplateKey } from "@/domain/reminders";
 import type { StatusResult } from "@/domain/status";
 import { firstName, reminderAmountPaise, renderTemplate, whatsappUrl } from "@/domain/templates";
 import type { Business, Member, Plan } from "@/domain/types";
@@ -107,18 +107,13 @@ export type MemberReminder =
 export async function getMemberReminder(member: Member, st: StatusResult): Promise<MemberReminder | null> {
   const business = await requireBusiness();
   if (!member.phoneE164) return null;
-  const supabase = await createServerSupabase();
-  const [plans, logRows] = await Promise.all([
-    listPlans(true),
-    fetchAllPages<LogRow>((from, to) =>
-      supabase.from("reminder_log").select("subscription_id, trigger, sent_at").eq("member_id", member.id).order("id", { ascending: true }).range(from, to),
-    ),
-  ]);
-  const due = needsReminder(st, business.reminders, todayIST(), logRows.map(toLogEntry));
+  const plans = await listPlans(true);
+  const trig = dueTrigger(st, business.reminders, todayIST());
   const sub = st.inEffect;
-  if (due && sub) {
-    const built = buildReminder(business, plans, member, st, due.templateKey);
-    if (built) return { kind: "due", subscriptionId: sub.id, trigger: due.trigger, url: built.url };
+  if (trig && sub) {
+    const built = buildReminder(business, plans, member, st, templateKeyFor(trig, st));
+    // `alreadySent` is re-checked by logReminder on tap; the page only needs the due trigger.
+    if (built) return { kind: "due", subscriptionId: sub.id, trigger: trig, url: built.url };
   }
   const built = buildReminder(business, plans, member, st, "expiring");
   if (built) return { kind: "plain", url: built.url };

@@ -44,6 +44,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
         </Link>
         <MarkAttendedButton memberId={member.id} today={todayIST()} prominent={status.inEffect?.kind === "class_pack"} />
         {reminder?.kind === "due" && (
+          <div className="space-y-1">
           <SendReminderButton
             memberId={member.id}
             subscriptionId={reminder.subscriptionId}
@@ -52,6 +53,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
             label="WhatsApp"
             className="min-h-12 bg-transparent text-foreground border"
           />
+          </div>
         )}
         {reminder?.kind === "plain" && (
           <a href={reminder.url} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
