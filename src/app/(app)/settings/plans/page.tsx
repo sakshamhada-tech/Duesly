@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/BackLink";
 import Link from "next/link";
 import { requireBusiness } from "@/data/business";
 import { describePlan, listPlans } from "@/data/plans";
@@ -11,6 +12,7 @@ export default async function PlansPage() {
   const plans = await listPlans();
   return (
     <section className="space-y-4">
+      <BackLink href="/settings" label="Settings" />
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight">Plans</h1>
         <Link href="/settings/plans/new" className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
