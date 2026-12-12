@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireBusiness } from "@/data/business";
 import { describePlan, listPlans } from "@/data/plans";
 import { formatINR } from "@/domain/money";
-import { archivePlan } from "./actions";
+import { ArchivePlanButton } from "./ArchivePlanButton";
 
 export const metadata = { title: "Plans" };
 
@@ -33,12 +33,7 @@ export default async function PlansPage() {
                 <Link href={`/settings/plans/${p.id}`} className="flex min-h-11 items-center rounded-lg border px-3 text-sm">
                   Edit
                 </Link>
-                <form action={archivePlan}>
-                  <input type="hidden" name="id" value={p.id} />
-                  <button type="submit" className="min-h-11 rounded-lg border px-3 text-sm" aria-label={`Archive ${p.name}`}>
-                    Archive
-                  </button>
-                </form>
+                <ArchivePlanButton id={p.id} name={p.name} />
               </div>
             </li>
           ))}

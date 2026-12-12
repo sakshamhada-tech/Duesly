@@ -1,4 +1,5 @@
 import { UUID_RE } from "@/lib/uuid";
+import { fetchAllPages } from "@/lib/paging";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { requireBusiness } from "@/data/business";
 import { memberStatus, type StatusResult } from "@/domain/status";
@@ -61,24 +62,31 @@ export type MemberWithStatus = { member: Member; status: StatusResult };
 export async function listMembersWithStatus(): Promise<MemberWithStatus[]> {
   const business = await requireBusiness();
   const supabase = await createServerSupabase();
-  const [members, subs] = await Promise.all([
-    supabase.from("members").select("*").is("archived_at", null).order("name", { ascending: true }).limit(5000),
-    supabase.from("subscriptions").select("*").is("cancelled_at", null).limit(20000),
+  const [memberRows, subRows] = await Promise.all([
+    fetchAllPages<MemberRow>((from, to) =>
+      supabase.from("members").select("*").is("archived_at", null).order("id", { ascending: true }).range(from, to),
+    ),
+    fetchAllPages<SubRow>((from, to) =>
+      supabase.from("subscriptions").select("*").is("cancelled_at", null).order("id", { ascending: true }).range(from, to),
+    ),
   ]);
-  if (members.error || subs.error) throw new Error("Could not load members");
+  const activeIds = new Set(memberRows.map((m) => m.id));
 
   const byMember = new Map<string, Subscription[]>();
-  for (const row of subs.data ?? []) {
+  for (const row of subRows) {
+    if (!activeIds.has(row.member_id)) continue;
     const s = toSub(row);
     const list = byMember.get(s.memberId);
     if (list) list.push(s);
     else byMember.set(s.memberId, [s]);
   }
   const today = todayIST();
-  return (members.data ?? []).map((row) => {
+  return memberRows
+    .map((row) => {
     const member = toMember(row);
     return { member, status: memberStatus(byMember.get(member.id) ?? [], today, business.reminders) };
-  });
+    })
+    .sort((a, b) => a.member.name.localeCompare(b.member.name));
 }
 
 export type PaymentItem = {

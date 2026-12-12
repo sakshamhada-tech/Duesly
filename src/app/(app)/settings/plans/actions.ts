@@ -71,21 +71,32 @@ export async function savePlan(_prev: FormState, formData: FormData): Promise<Fo
     duration_unit: p.durationUnit,
     class_count: p.classCount,
   };
-  const { error } = p.id
-    ? await supabase.from("plans").update(values).eq("id", p.id)
-    : await supabase.from("plans").insert({ ...values, business_id: business.id });
-  if (error) return { error: "We could not save this plan. Please try again.", values: echo(formData) };
+  if (p.id) {
+    const { data, error } = await supabase.from("plans").update(values).eq("id", p.id).select("id");
+    if (error) return { error: "We could not save this plan. Please try again.", values: echo(formData) };
+    if (!data || data.length === 0) return { error: "We could not find this plan. It may have been removed.", values: echo(formData) };
+  } else {
+    const { error } = await supabase.from("plans").insert({ ...values, business_id: business.id });
+    if (error) return { error: "We could not save this plan. Please try again.", values: echo(formData) };
+  }
 
   revalidatePath("/settings/plans");
   redirect("/settings/plans");
 }
 
-export async function archivePlan(formData: FormData): Promise<void> {
+export async function archivePlan(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireBusiness();
   const id = z.string().uuid().safeParse(formData.get("id"));
-  if (!id.success) return;
+  if (!id.success) return { error: "We could not find this plan." };
   const supabase = await createServerSupabase();
-  const { error } = await supabase.from("plans").update({ archived_at: new Date().toISOString() }).eq("id", id.data);
-  if (error) return;
+  const { data, error } = await supabase
+    .from("plans")
+    .update({ archived_at: new Date().toISOString() })
+    .eq("id", id.data)
+    .is("archived_at", null)
+    .select("id");
+  if (error) return { error: "We could not archive this plan. Please try again." };
+  if (!data || data.length === 0) return { error: "We could not find this plan. It may already be archived." };
   revalidatePath("/settings/plans");
+  return { error: null };
 }

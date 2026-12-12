@@ -79,13 +79,19 @@ export async function updateMember(_prev: FormState, formData: FormData): Promis
   redirect(`/members/${r.data.id}`);
 }
 
-export async function archiveMember(formData: FormData): Promise<void> {
+export async function archiveMember(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireBusiness();
   const id = z.string().uuid().safeParse(formData.get("id"));
-  if (!id.success) return;
+  if (!id.success) return { error: "We could not find this member." };
   const supabase = await createServerSupabase();
-  const { error } = await supabase.from("members").update({ archived_at: new Date().toISOString() }).eq("id", id.data);
-  if (error) return;
+  const { data, error } = await supabase
+    .from("members")
+    .update({ archived_at: new Date().toISOString() })
+    .eq("id", id.data)
+    .is("archived_at", null)
+    .select("id");
+  if (error) return { error: "We could not archive this member. Please try again." };
+  if (!data || data.length === 0) return { error: "We could not find this member. They may already be archived." };
   revalidatePath("/members");
   redirect("/members");
 }
