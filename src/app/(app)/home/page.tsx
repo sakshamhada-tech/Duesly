@@ -25,7 +25,7 @@ export default async function HomePage() {
 
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">{business.name}</h2>
+      <h1 className="text-xl font-semibold tracking-tight">{business.name}</h1>
 
       <Link href="/remind" className="flex min-h-14 items-center justify-between rounded-xl bg-primary px-4 py-3 text-primary-foreground">
         <span className="font-medium">Remind today {remind.length}</span>

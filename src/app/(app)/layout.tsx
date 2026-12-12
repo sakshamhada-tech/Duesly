@@ -2,6 +2,7 @@ import { requireBusiness } from "@/data/business";
 import { AppShell } from "@/components/AppShell";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const business = await requireBusiness();
-  return <AppShell businessName={business.name}>{children}</AppShell>;
+  // Redirects to sign-in or onboarding when there is no business yet.
+  await requireBusiness();
+  return <AppShell>{children}</AppShell>;
 }

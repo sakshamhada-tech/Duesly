@@ -12,7 +12,7 @@ export default async function SettingsPage() {
   const business = await requireBusiness();
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold">Settings</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
       <AppearanceSetting />
       <Link href="/settings/business" className={row}>Business &amp; UPI</Link>
       <Link href="/settings/plans" className={row}>Plans</Link>

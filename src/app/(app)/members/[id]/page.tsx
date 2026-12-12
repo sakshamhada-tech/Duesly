@@ -39,7 +39,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
         </p>
       )}
       <header className="space-y-1">
-        <h2 className="text-2xl font-semibold">{member.name}</h2>
+        <h1 className="text-2xl font-semibold tracking-tight">{member.name}</h1>
         <p className="text-muted-foreground">{formatPhone(member.phoneE164)}</p>
         <p className="text-sm text-muted-foreground">Joined {formatDateIN(member.joinedOn)}</p>
         {member.notes && <p className="pt-1 text-sm">{member.notes}</p>}

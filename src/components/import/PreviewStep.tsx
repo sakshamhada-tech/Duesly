@@ -26,7 +26,7 @@ export function PreviewStep({
   const bad = results.filter((r) => !r.ok);
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">Check and import</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Check and import</h1>
       <p data-testid="preview-summary" className="text-base font-medium">
         {ok.length} ready to import · {bad.length} with problems
       </p>

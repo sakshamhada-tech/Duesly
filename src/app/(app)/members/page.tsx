@@ -60,7 +60,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Members</h2>
+        <h1 className="text-xl font-semibold tracking-tight">Members</h1>
         <Link href="/members/new" className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
           Add member
         </Link>

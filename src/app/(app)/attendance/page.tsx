@@ -20,7 +20,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
 
   return (
     <section className="space-y-4">
-      <h2 className="text-2xl font-semibold">Attendance</h2>
+      <h1 className="text-2xl font-semibold tracking-tight">Attendance</h1>
       <form method="get" className="grid grid-cols-2 gap-2">
         <label className="block text-sm font-medium">
           Date

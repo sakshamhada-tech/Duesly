@@ -55,7 +55,7 @@ export function SourceStep({
 
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">Where are your members?</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Where are your members?</h1>
       <label className="block text-sm font-medium">
         Choose a CSV file
         <input type="file" accept=".csv,text/csv" onChange={onFile} className={inputClass + " py-2"} />

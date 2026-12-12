@@ -26,7 +26,7 @@ export function MapPlansStep({
 }) {
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">Match your plans</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Match your plans</h1>
       {values.length === 0 ? (
         <p className="text-sm text-muted-foreground">Your list has no plan column, so members will be added without a plan unless you pick one below.</p>
       ) : (

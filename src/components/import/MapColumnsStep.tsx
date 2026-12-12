@@ -34,7 +34,7 @@ export function MapColumnsStep({
   ].filter(Boolean);
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">Match your columns</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Match your columns</h1>
       <p className="text-sm text-muted-foreground">We guessed what each column is. Change any that look wrong.</p>
       <ul className="space-y-3">
         {headers.map((h, i) => (
