@@ -8,7 +8,7 @@ insert into auth.users (
 ) values (
   '00000000-0000-0000-0000-000000000000',
   '11111111-1111-4111-8111-111111111111',
-  'authenticated', 'authenticated', 'e2e@renewly.test',
+  'authenticated', 'authenticated', 'e2e@lekkaloop.test',
   extensions.crypt('e2e-test-password-123', extensions.gen_salt('bf')), now(),
   '{"provider":"email","providers":["email"]}', '{}', now(), now(),
   '', '', '', '', '', '', '', ''
@@ -18,6 +18,6 @@ insert into auth.identities (
   id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
 ) values (
   gen_random_uuid(), '11111111-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111',
-  '{"sub":"11111111-1111-4111-8111-111111111111","email":"e2e@renewly.test","email_verified":true}',
+  '{"sub":"11111111-1111-4111-8111-111111111111","email":"e2e@lekkaloop.test","email_verified":true}',
   'email', now(), now(), now()
 ) on conflict do nothing;

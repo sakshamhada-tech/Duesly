@@ -1,4 +1,4 @@
-# Renewly v1 Implementation Plan
+# LekkaLoop v1 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -23,7 +23,7 @@
 - Supabase service-role key is never imported in client code or exposed via `NEXT_PUBLIC_*`.
 - Tap targets ≥ 44px; layouts designed at 360px wide first, sidebar layout at ≥ 1024px.
 - Payments are never hard-deleted except by `erase_member`/`delete_business`.
-- Copy is plain, warm English. Product name constant `APP_NAME = "Renewly"` in `src/lib/brand.ts` (placeholder name).
+- Copy is plain, warm English. Product name constant `APP_NAME = "LekkaLoop"` in `src/lib/brand.ts` (placeholder name).
 
 ## Review Focus
 
@@ -85,7 +85,7 @@ tests/
 
 - [ ] **Step 1:** `git init`, then commit the existing `docs/` folder alone: `git add docs && git commit -m "docs: v1 design and plan"`.
 - [ ] **Step 2:** Scaffold Next.js, shadcn, Supabase init; install `zod date-fns @date-fns/tz libphonenumber-js papaparse @supabase/supabase-js @supabase/ssr` and dev `vitest @playwright/test @types/papaparse`.
-- [ ] **Step 3:** Write `tests/domain/smoke.test.ts`: `expect(APP_NAME).toBe("Renewly")`. Run `npm test` → FAIL (module missing).
+- [ ] **Step 3:** Write `tests/domain/smoke.test.ts`: `expect(APP_NAME).toBe("LekkaLoop")`. Run `npm test` → FAIL (module missing).
 - [ ] **Step 4:** Create `src/lib/brand.ts`; add scripts above; `.env.example` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`.
 - [ ] **Step 5:** Run `npm test && npm run typecheck && npm run build` → all pass.
 - [ ] **Step 6:** Commit `chore: scaffold Next.js, Supabase, test tooling`.
@@ -394,7 +394,7 @@ Rules (spec §11): `parseTable` uses Papa Parse, auto-detects tab vs comma, trim
 
 **Interfaces:**
 - Consumes: `renderTemplate` (live preview with a sample member), RPCs `erase_member`, `delete_business`.
-- Produces: Settings index list (Business & UPI, Plans, Reminder rules, Message templates, Import members, Export data, Delete account, Sign out). Reminder rules form (Zod: `remindDaysBefore` 0–30, `overdueReminderDays` comma list of 0–60, `lapseAfterDays` 1–90, `lowClassesThreshold` 0–20). Templates editor with live preview and "Reset to default". `GET /settings/export` returns a zip (use `jszip`) of members.csv, subscriptions.csv, payments.csv, attendance.csv for the caller's business. Erase member: dialog requiring typing the member's name. Delete account: requires typing business name → `delete_business` → sign out → `/`. Landing page `/`: one-screen pitch ("Never miss a renewal again"), 3 benefit lines, "Continue with Google" button, links to privacy/terms; logged-in users redirect to `/home`. Privacy page states what data is stored (business + member name/phone/payments), that Renewly processes it on the owner's behalf, export/erase/delete options, and a contact email placeholder `privacy@renewly.example`.
+- Produces: Settings index list (Business & UPI, Plans, Reminder rules, Message templates, Import members, Export data, Delete account, Sign out). Reminder rules form (Zod: `remindDaysBefore` 0–30, `overdueReminderDays` comma list of 0–60, `lapseAfterDays` 1–90, `lowClassesThreshold` 0–20). Templates editor with live preview and "Reset to default". `GET /settings/export` returns a zip (use `jszip`) of members.csv, subscriptions.csv, payments.csv, attendance.csv for the caller's business. Erase member: dialog requiring typing the member's name. Delete account: requires typing business name → `delete_business` → sign out → `/`. Landing page `/`: one-screen pitch ("Never miss a renewal again"), 3 benefit lines, "Continue with Google" button, links to privacy/terms; logged-in users redirect to `/home`. Privacy page states what data is stored (business + member name/phone/payments), that LekkaLoop processes it on the owner's behalf, export/erase/delete options, and a contact email placeholder `privacy@lekkaloop.example`.
 
 - [ ] **Step 1: Write `settings.spec.ts`:** change template → preview updates → Remind today message uses new text; set `remindDaysBefore` 5 → member ending in 5 days now appears; invalid `lapseAfterDays 0` shows error; export downloads a zip whose members.csv contains "Priya Sharma"; erase member → list shows "Erased member", collection total unchanged; delete account → redirected to `/`, signing in again lands on `/onboarding`.
 - [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS.
@@ -406,7 +406,7 @@ Rules (spec §11): `parseTable` uses Papa Parse, auto-detects tab vs comma, trim
 - Create/Modify: `src/app/manifest.ts`, `src/app/sw.ts` (Serwist), `next.config.ts`, `public/icons/*` (192, 512, maskable), `tests/e2e/pwa.spec.ts`, `tests/e2e/responsive.spec.ts`, `README.md` (setup, env, Supabase + Google OAuth + Vercel deploy steps)
 
 **Interfaces:**
-- Produces: manifest (`name: "Renewly"`, `display: "standalone"`, `start_url: "/home"`, theme colour), service worker caching only the app shell/static assets (no API/data caching, no offline writes); an offline fallback page "You're offline — connect to save changes".
+- Produces: manifest (`name: "LekkaLoop"`, `display: "standalone"`, `start_url: "/home"`, theme colour), service worker caching only the app shell/static assets (no API/data caching, no offline writes); an offline fallback page "You're offline — connect to save changes".
 
 - [ ] **Step 1: Write tests:** `pwa.spec.ts` — `/manifest.webmanifest` returns JSON with `display "standalone"` and a 512 icon; service worker registers on `/home`. `responsive.spec.ts` — on mobile project every page in (app) has no horizontal scroll (`document.documentElement.scrollWidth <= innerWidth`) and all buttons ≥ 44px tall; on desktop sidebar visible and bottom tabs hidden.
 - [ ] **Step 2:** FAIL. **Step 3:** implement; fix any layout failures found. **Step 4:** full suite: `npm test && npm run db:test && npm run test:e2e && npm run build` → all PASS. Lighthouse mobile on `/home` (local prod build): Performance ≥ 85, Accessibility ≥ 95 — record scores in README.

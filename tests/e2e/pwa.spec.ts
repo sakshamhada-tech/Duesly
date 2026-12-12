@@ -14,7 +14,7 @@ test("manifest makes the app installable", async ({ request }) => {
   const res = await request.get("/manifest.webmanifest");
   expect(res.ok()).toBe(true);
   const manifest = await res.json();
-  expect(manifest.name).toBe("Renewly");
+  expect(manifest.name).toBe("LekkaLoop");
   expect(manifest.display).toBe("standalone");
   expect(manifest.start_url).toBe("/home");
   const sizes = (manifest.icons as { sizes: string; purpose?: string }[]).map((i) => `${i.sizes}:${i.purpose ?? "any"}`);

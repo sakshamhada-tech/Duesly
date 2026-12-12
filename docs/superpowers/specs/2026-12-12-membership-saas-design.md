@@ -1,12 +1,12 @@
 # Membership Renewal SaaS — v1 Design
 
-*Date: 2026-12-12 · Status: draft for approval · Working name: **Renewly** (placeholder, my call — rename freely)*
+*Date: 2026-12-12 · Status: draft for approval · Working name: **LekkaLoop** (placeholder, my call — rename freely)*
 
 ## 1. Intent
 
 Small Indian businesses that sell memberships — gyms, libraries/reading rooms, yoga tutors, dance tutors — track who has paid and who is due in registers, Excel sheets and memory. Renewals slip, owners chase members awkwardly, and money is lost.
 
-Renewly gives the owner one place, on their phone first, to see **who is due, who is overdue, and to remind them in one tap over WhatsApp**. It does not move money; members keep paying by cash/UPI as today.
+LekkaLoop gives the owner one place, on their phone first, to see **who is due, who is overdue, and to remind them in one tap over WhatsApp**. It does not move money; members keep paying by cash/UPI as today.
 
 **Why now / success:** the founder will cold-message many small businesses with a link. Success for v1 = an owner who taps that link signs up, imports their members, and sends their first reminder **within minutes, unaided**, and keeps using it weekly.
 
