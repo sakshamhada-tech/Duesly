@@ -96,9 +96,12 @@ export type PaymentItem = {
   paidOn: ISODate;
   note: string | null;
   voidedAt: string | null;
+  voidReason: string | null;
+  subscriptionId: string;
+  createdAt: string;
 };
 export type AttendanceItem = { id: string; attendedOn: ISODate; subscriptionId: string | null };
-export type AuditItem = { id: string; entity: string; action: string; at: string };
+export type AuditItem = { id: string; entity: string; entityId: string; action: string; at: string };
 
 export async function getMemberDetail(id: string) {
   if (!UUID_RE.test(id)) return null;
@@ -108,13 +111,23 @@ export async function getMemberDetail(id: string) {
   if (error) throw new Error("Could not load member");
   if (!row) return null;
 
-  const [subs, pays, att, audit] = await Promise.all([
+  const [subs, pays, att] = await Promise.all([
     supabase.from("subscriptions").select("*").eq("member_id", id).order("start_date", { ascending: false }),
-    supabase.from("payments").select("*").eq("member_id", id).order("paid_on", { ascending: false }).limit(100),
+    supabase.from("payments").select("*").eq("member_id", id).order("created_at", { ascending: false }).limit(100),
     supabase.from("attendance").select("*").eq("member_id", id).order("attended_on", { ascending: false }).limit(100),
-    supabase.from("audit_log").select("*").eq("entity_id", id).order("at", { ascending: false }).limit(50),
   ]);
-  if (subs.error || pays.error || att.error || audit.error) throw new Error("Could not load member");
+  if (subs.error || pays.error || att.error) throw new Error("Could not load member");
+
+  // Corrections are audited against the payment / subscription, so look those ids up too.
+  const entityIds = [id, ...(subs.data ?? []).map((s) => s.id), ...(pays.data ?? []).map((p) => p.id)];
+  const audit = await supabase
+    .from("audit_log")
+    .select("*")
+    .in("entity_id", entityIds)
+    .in("action", ["edit", "void", "cancel"])
+    .order("at", { ascending: false })
+    .limit(100);
+  if (audit.error) throw new Error("Could not load member");
 
   const subscriptions = (subs.data ?? []).map(toSub);
   return {
@@ -128,12 +141,15 @@ export async function getMemberDetail(id: string) {
       paidOn: p.paid_on,
       note: p.note,
       voidedAt: p.voided_at,
+      voidReason: p.void_reason,
+      subscriptionId: p.subscription_id,
+      createdAt: p.created_at,
     })),
     attendance: (att.data ?? []).map<AttendanceItem>((a) => ({
       id: a.id,
       attendedOn: a.attended_on,
       subscriptionId: a.subscription_id,
     })),
-    audit: (audit.data ?? []).map<AuditItem>((a) => ({ id: a.id, entity: a.entity, action: a.action, at: a.at })),
+    audit: (audit.data ?? []).map<AuditItem>((a) => ({ id: a.id, entity: a.entity, entityId: a.entity_id, action: a.action, at: a.at })),
   };
 }

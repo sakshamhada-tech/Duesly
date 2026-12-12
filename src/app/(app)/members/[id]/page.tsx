@@ -5,7 +5,8 @@ import { getMemberDetail } from "@/data/members";
 import { MemberStatusCard } from "@/components/MemberStatusCard";
 import { formatPhone } from "@/lib/memberDisplay";
 import { formatDateIN } from "@/domain/dates";
-import { formatINR } from "@/domain/money";
+import { listPlans } from "@/data/plans";
+import { HistoryList } from "@/components/HistoryList";
 import { ArchiveButton } from "../ArchiveButton";
 
 export const metadata = { title: "Member" };
@@ -15,9 +16,9 @@ const disabledBtn = "flex min-h-12 items-center justify-center rounded-xl border
 export default async function MemberDetailPage({ params }: PageProps<"/members/[id]">) {
   await requireBusiness();
   const { id } = await params;
-  const detail = await getMemberDetail(id);
+  const [detail, plans] = await Promise.all([getMemberDetail(id), listPlans()]);
   if (!detail || detail.member.archivedAt) notFound();
-  const { member, status, payments, attendance } = detail;
+  const { member, status, subscriptions, payments, attendance, audit } = detail;
 
   return (
     <article className="space-y-5">
@@ -34,10 +35,10 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
       <MemberStatusCard status={status} />
 
       <div className="grid grid-cols-2 gap-2">
-        {/* Filled in by later tasks */}
-        <button type="button" disabled className={disabledBtn}>
+        <Link href={`/members/${member.id}/pay`} className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground">
           Record payment
-        </button>
+        </Link>
+        {/* Mark attended and WhatsApp are filled in by later tasks */}
         <button type="button" disabled className={disabledBtn}>
           Mark attended
         </button>
@@ -48,20 +49,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
 
       <section className="space-y-2">
         <h3 className="font-semibold">History</h3>
-        {payments.length === 0 && attendance.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Payments and attendance will show up here.</p>
-        ) : (
-          <ul className="space-y-1 text-sm">
-            {payments.map((p) => (
-              <li key={p.id}>
-                {formatDateIN(p.paidOn)} · {formatINR(p.amountPaise)} ({p.method}){p.voidedAt ? " · voided" : ""}
-              </li>
-            ))}
-            {attendance.map((a) => (
-              <li key={a.id}>{formatDateIN(a.attendedOn)} · Attended</li>
-            ))}
-          </ul>
-        )}
+        <HistoryList subscriptions={subscriptions} payments={payments} attendance={attendance} audit={audit} plans={plans.map((p) => ({ id: p.id, name: p.name }))} />
       </section>
 
       <div className="space-y-2">
