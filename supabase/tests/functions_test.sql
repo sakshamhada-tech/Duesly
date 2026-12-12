@@ -66,7 +66,7 @@ select lives_ok($$select public.delete_business()$$, 'delete_business works for 
 select is((select count(*) from public.businesses)::int, 0, 'delete_business: business gone');
 reset role;
 select is((select count(*) from public.business_users where user_id = 'cccccccc-0000-0000-0000-000000000001')::int, 0, 'delete_business: business_users row gone');
-select is((select count(*) from public.businesses)::int, 2, 'delete_business: other businesses untouched');
+select is((select count(*) from public.businesses where id in ('aaaaaaaa-1111-0000-0000-000000000001', 'bbbbbbbb-1111-0000-0000-000000000001'))::int, 2, 'delete_business: other businesses untouched');
 select is((select count(*) from public.plans where business_id = (select id from cb))::int, 0, 'delete_business: cascade removed plans');
 
 -- ===== User A =====
