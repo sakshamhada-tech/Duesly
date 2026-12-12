@@ -105,7 +105,11 @@ test("archived members can be opened read-only and restored; re-adding offers a 
   await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Archive member" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Erase member" })).toBeVisible();
-  expect((await page.goto(`${detailUrl}/pay`))?.status()).toBe(404);
+  // App pages stream behind a loading screen, so a missing page keeps HTTP 200 but shows
+  // the not-found screen and tells search engines not to index it (Next.js loading.md, "Status codes").
+  await page.goto(`${detailUrl}/pay`);
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 
   // Adding the same phone again points to the archived member.
   await page.goto("/members/new");

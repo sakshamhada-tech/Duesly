@@ -63,10 +63,29 @@ for (const path of ["/", "/login"]) {
     await expect(page.getByRole("heading", { level: 1, name: "Never miss a renewal again" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-    await expect(page.getByText("See who is overdue or ending soon, at a glance")).toBeVisible();
+    // The button carries Google's own four-colour "G" logo.
+    const googleButton = page.getByRole("button", { name: "Continue with Google" });
+    await expect(googleButton.locator("svg path")).toHaveCount(4);
+    if (testInfo.project.name === "desktop") {
+      // Laptop: centred, product-launch style (design B) with three feature cards.
+      await expect(page.getByText("Free during beta · for gyms, libraries, studios and more")).toBeVisible();
+      const features = page.getByTestId("feature-cards");
+      await expect(features).toBeVisible();
+      for (const title of ["See who's due", "Remind on WhatsApp", "Know what came in"]) {
+        await expect(features.getByRole("heading", { name: title })).toBeVisible();
+      }
+      await expect(features).toContainText("Renew anytime");
+      // The Google button sits centred under the headline.
+      const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+      const btn = (await googleButton.boundingBox())!;
+      expect(Math.abs(h1.x + h1.width / 2 - (btn.x + btn.width / 2))).toBeLessThan(4);
+      expect(btn.y).toBeGreaterThan(h1.y);
+    } else {
+      await expect(page.getByText("See who is overdue or ending soon, at a glance")).toBeVisible();
+      await expect(page.getByTestId("feature-cards")).toBeHidden();
+    }
     await expect(page.getByRole("link", { name: "Terms" }).filter({ visible: true }).first()).toHaveAttribute("href", "/terms");
     await expect(page.getByRole("link", { name: "Privacy" }).filter({ visible: true }).first()).toHaveAttribute("href", "/privacy");
-    if (testInfo.project.name === "desktop") await expect(page.getByText("Welcome to LekkaLoop")).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

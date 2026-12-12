@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Check, Lock, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import { APP_NAME } from "@/lib/brand";
 import { LogoMark } from "@/components/LogoMark";
+import { FeatureCards } from "./FeatureCards";
 
 const BENEFITS = [
   "See who is overdue or ending soon, at a glance",
@@ -9,45 +10,84 @@ const BENEFITS = [
   "Record payments, class packs and attendance",
 ];
 
-export type SignInSurface = "phone" | "desktop";
+const GRID = {
+  backgroundImage:
+    "linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px)",
+  backgroundSize: "44px 44px",
+  maskImage: "radial-gradient(60% 55% at 50% 30%, #000, transparent)",
+  WebkitMaskImage: "radial-gradient(60% 55% at 50% 30%, #000, transparent)",
+};
 
 /**
- * The sign-in pitch shared by the landing page and /login (design spec: "Sign-in page and landing page").
- * Phone: one navy page. Laptop (lg+): navy story on the left, a sign-in card on the right.
- * `actions` renders the Google button (and any alerts) for each surface; only one surface is visible at a time.
+ * The sign-in pitch shared by the landing page and /login. Always dark, in both themes.
+ * Phone: one navy page with the button at the bottom.
+ * Laptop (lg+): centred, product-launch style; headline, Google button, then three feature cards.
+ * `actions` (the Google button and any alert) is rendered in the phone and the laptop spot; one is visible at a time.
  */
 export function SignInHero({
   actions,
   footer,
 }: {
-  actions: (surface: SignInSurface) => React.ReactNode;
-  /** Rendered once, below the sign-in (phone) or under the card (laptop). Used for the development-only form. */
+  actions: React.ReactNode;
+  /** Rendered once, below everything. Used for the development-only form. */
   footer?: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh flex-1 flex-col lg:grid lg:grid-cols-[55fr_45fr] lg:grid-rows-[1fr_auto]">
-      <section className="relative isolate flex flex-1 flex-col overflow-hidden lg:row-span-2 bg-[radial-gradient(120%_70%_at_50%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.75rem+env(safe-area-inset-top))] text-[#eceef5] lg:justify-center lg:bg-[radial-gradient(120%_90%_at_0%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] lg:px-14 lg:py-12">
+    <main className="flex min-h-dvh flex-1 flex-col">
+      <section className="relative isolate flex flex-1 flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.75rem+env(safe-area-inset-top))] text-[#eceef5] lg:bg-none lg:bg-[#0b0e18] lg:px-10 lg:pb-14 lg:pt-6">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden lg:block" style={GRID} />
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-20 -top-16 -z-10 size-64 rounded-full bg-[radial-gradient(circle,rgb(245_158_11/0.35),transparent_70%)] lg:-top-24 lg:right-0 lg:size-80"
+          className="pointer-events-none absolute -right-20 -top-16 -z-10 size-64 rounded-full bg-[radial-gradient(circle,rgb(245_158_11/0.35),transparent_70%)] lg:left-1/2 lg:right-auto lg:-top-48 lg:h-[26rem] lg:w-[48rem] lg:-translate-x-1/2 lg:rounded-none lg:bg-[radial-gradient(closest-side,rgb(245_158_11/0.30),rgb(46_63_122/0.25),transparent)]"
         />
-        <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight lg:absolute lg:left-14 lg:top-8">
-          <LogoMark size={32} />
-          {APP_NAME}
-        </div>
 
-        <div className="mx-auto w-full max-w-md lg:mx-0">
-          <h1 className="mt-10 text-[1.75rem] font-bold leading-[1.15] tracking-tight lg:mt-0 lg:text-[2.5rem]">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+            <LogoMark size={32} />
+            {APP_NAME}
+          </div>
+          <nav className="hidden gap-6 text-sm text-[#eceef5]/70 lg:flex">
+            <Link href="/privacy" className="hover:text-white">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              Terms
+            </Link>
+          </nav>
+        </header>
+
+        <div className="mx-auto w-full max-w-md lg:flex lg:max-w-5xl lg:flex-1 lg:flex-col lg:items-center lg:justify-center lg:text-center">
+          <p className="mt-8 hidden rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-xs text-[#eceef5]/85 lg:inline-block">
+            ✨ Free during beta · for gyms, libraries, studios and more
+          </p>
+          <h1 className="mt-10 text-[1.75rem] font-bold leading-[1.15] tracking-tight lg:mt-5 lg:text-[3.5rem] lg:leading-[1.05]">
             Never miss a <span className="text-[#fbbf24]">renewal</span> again.
           </h1>
-          <p className="mt-3 text-[0.95rem] leading-relaxed text-[#eceef5]/80">
+          <p className="mt-3 text-[0.95rem] leading-relaxed text-[#eceef5]/80 lg:mt-4 lg:max-w-lg lg:text-base">
             Track memberships for your gym, library or studio, and send WhatsApp reminders in one tap.
           </p>
+
+          <div className="hidden w-full max-w-xs space-y-3 pt-7 lg:block">
+            {actions}
+            <p className="text-xs text-[#eceef5]/65">
+              By continuing you agree to our{" "}
+              <Link href="/terms" className="underline underline-offset-2">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="underline underline-offset-2">
+                Privacy Policy
+              </Link>
+              .
+            </p>
+          </div>
+
+          <FeatureCards className="mt-12 hidden lg:grid" />
 
           {/* An illustration of the Home screen, not real figures. */}
           <div
             aria-hidden
-            className="mt-6 grid grid-cols-3 rounded-2xl border border-white/10 bg-white/[0.07] px-1.5 py-3.5 backdrop-blur-sm"
+            className="mt-6 grid grid-cols-3 rounded-2xl border border-white/10 bg-white/[0.07] px-1.5 py-3.5 backdrop-blur-sm lg:hidden"
           >
             {[
               { label: "Overdue", value: "3", tone: "text-[#f87171]" },
@@ -61,7 +101,7 @@ export function SignInHero({
             ))}
           </div>
 
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-6 space-y-3 lg:hidden">
             {BENEFITS.map((b) => (
               <li key={b} className="flex items-start gap-2.5 text-sm text-[#dfe2ee]">
                 <span aria-hidden className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-[#f59e0b]/20 text-[#f59e0b]">
@@ -74,7 +114,7 @@ export function SignInHero({
         </div>
 
         <div className="mx-auto mt-auto w-full max-w-md space-y-4 pt-8 lg:hidden">
-          {actions("phone")}
+          {actions}
           <p className="text-center text-xs text-[#eceef5]/65">
             Free during beta · Your data stays private ·{" "}
             <Link href="/terms" className="underline underline-offset-2">
@@ -88,37 +128,7 @@ export function SignInHero({
         </div>
       </section>
 
-      <section className="hidden items-center justify-center bg-background p-10 lg:flex">
-        <div className="w-full max-w-xs">
-          <LogoMark size={36} />
-          <h2 className="mt-4 text-2xl font-bold tracking-tight">Welcome to {APP_NAME}</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Sign in to manage your members and renewals.</p>
-          <div className="mt-6 space-y-4">{actions("desktop")}</div>
-          <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="size-3.5" aria-hidden />
-              Your data stays private
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="size-3.5" aria-hidden />
-              Free during beta
-            </span>
-          </div>
-          <p className="mt-5 border-t pt-4 text-xs text-muted-foreground">
-            By continuing you agree to our{" "}
-            <Link href="/terms" className="underline underline-offset-2">
-              Terms
-            </Link>{" "}
-            and{" "}
-            <Link href="/privacy" className="underline underline-offset-2">
-              Privacy Policy
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
-      {footer && <div className="bg-background p-6 lg:col-start-2 lg:flex lg:justify-center lg:px-10 lg:pb-10 lg:pt-0">{footer}</div>}
+      {footer && <div className="flex justify-center bg-background p-6">{footer}</div>}
     </main>
   );
 }

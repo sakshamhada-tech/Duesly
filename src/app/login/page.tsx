@@ -21,25 +21,18 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <SignInHero
-      actions={(surface) => (
+      actions={
         <>
           {message && (
-            <div
-              role="alert"
-              className={
-                surface === "phone"
-                  ? "space-y-1 rounded-xl bg-white/10 p-3 text-sm text-red-200"
-                  : "space-y-1 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"
-              }
-            >
+            <div role="alert" className="space-y-1 rounded-xl bg-white/10 p-3 text-left text-sm text-red-200">
               <p>{message}</p>
               <SignInErrorDetails reason={String(error)} />
             </div>
           )}
 
-          <GoogleButton variant={surface === "phone" ? "dark" : "auto"} />
+          <GoogleButton variant="dark" />
         </>
-      )}
+      }
       footer={
         showDevForm && (
           <form action={devSignIn} className="w-full max-w-xs space-y-3 rounded-2xl bg-card p-4 text-card-foreground shadow-card">
