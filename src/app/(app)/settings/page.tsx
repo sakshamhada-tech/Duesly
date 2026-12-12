@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireBusiness } from "@/data/business";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { AppearanceSetting } from "@/components/theme/AppearanceSetting";
 import { signOut } from "./actions";
 
 export const metadata = { title: "Settings" };
@@ -12,6 +13,7 @@ export default async function SettingsPage() {
   return (
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Settings</h2>
+      <AppearanceSetting />
       <Link href="/settings/business" className={row}>Business &amp; UPI</Link>
       <Link href="/settings/plans" className={row}>Plans</Link>
       <Link href="/settings/reminders" className={row}>Reminder rules</Link>

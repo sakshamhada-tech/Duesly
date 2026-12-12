@@ -85,3 +85,84 @@ test.describe("themed surfaces", () => {
     await expect(badge()).toHaveCSS("color", "rgb(252, 165, 165)");
   });
 });
+
+test.describe("theme toggle and Appearance", () => {
+  test.beforeEach(async ({ page }) => {
+    await ensureBusiness(page);
+  });
+
+  const toggle = (page: Page) => page.getByRole("switch", { name: "Dark theme" });
+  const htmlIsDark = (page: Page) => page.evaluate(() => document.documentElement.classList.contains("dark"));
+
+  test("the switch turns dark on, is remembered, and survives navigation", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/home");
+    await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+    expect(await htmlIsDark(page)).toBe(true);
+    expect(await page.evaluate(() => localStorage.getItem("lekkaloop-theme"))).toBe("dark");
+
+    await page.reload();
+    await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Members" }).filter({ visible: true }).click();
+    await page.waitForURL(/\/members$/);
+    expect(await htmlIsDark(page)).toBe(true);
+  });
+
+  test("System follows the device live; an explicit choice ignores it", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/settings");
+    const appearance = page.getByRole("radiogroup", { name: "Appearance" });
+    await appearance.getByRole("radio", { name: "System" }).click();
+    await expect(appearance.getByRole("radio", { name: "System" })).toHaveAttribute("aria-checked", "true");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect.poll(() => htmlIsDark(page)).toBe(true);
+
+    await appearance.getByRole("radio", { name: "Light" }).click();
+    await expect.poll(() => htmlIsDark(page)).toBe(false);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.waitForTimeout(200);
+    expect(await htmlIsDark(page)).toBe(false);
+  });
+
+  test("reduced motion switches instantly, with no circle animation", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto("/home");
+    await toggle(page).click();
+    expect(await htmlIsDark(page)).toBe(true);
+    const clipAnimations = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSAnimation === false && JSON.stringify((a.effect as KeyframeEffect)?.getKeyframes?.() ?? []).includes("clip")).length,
+    );
+    expect(clipAnimations).toBe(0);
+  });
+
+  test("blocked storage doesn't break the page or the switch", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.addInitScript(() => {
+      Storage.prototype.getItem = () => {
+        throw new Error("blocked");
+      };
+      Storage.prototype.setItem = () => {
+        throw new Error("blocked");
+      };
+    });
+    await page.goto("/home");
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+    expect(errors).toEqual([]);
+  });
+
+  test("the switch works from the keyboard", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/home");
+    await toggle(page).focus();
+    await page.keyboard.press("Space");
+    await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+  });
+});

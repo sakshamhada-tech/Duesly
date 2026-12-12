@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { CalendarCheck, Home, Plus, Settings, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { APP_NAME } from "@/lib/brand";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const TABS = [
   { href: "/home", label: "Home", Icon: Home },
@@ -45,6 +46,9 @@ export function AppShell({ businessName, children }: { businessName: string; chi
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex min-h-14 items-center border-b bg-background/95 px-4 backdrop-blur">
           <h1 className="truncate text-lg font-semibold">{businessName}</h1>
+          <div className="ml-auto">
+            <ThemeToggle />
+          </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-4 lg:pb-12">{children}</main>
       </div>
