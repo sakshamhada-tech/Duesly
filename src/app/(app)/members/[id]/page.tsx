@@ -9,10 +9,12 @@ import { MarkAttendedButton } from "@/components/MarkAttendedButton";
 import { listPlans } from "@/data/plans";
 import { HistoryList } from "@/components/HistoryList";
 import { ArchiveButton } from "../ArchiveButton";
+import { getMemberReminder } from "@/data/reminders";
+import { SendReminderButton } from "@/components/SendReminderButton";
 
 export const metadata = { title: "Member" };
 
-const disabledBtn = "flex min-h-12 items-center justify-center rounded-xl border px-3 text-sm font-medium opacity-50";
+const secondaryBtn = "flex min-h-12 items-center justify-center rounded-xl border px-3 text-sm font-medium";
 
 export default async function MemberDetailPage({ params }: PageProps<"/members/[id]">) {
   await requireBusiness();
@@ -20,6 +22,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
   const [detail, plans] = await Promise.all([getMemberDetail(id), listPlans()]);
   if (!detail || detail.member.archivedAt) notFound();
   const { member, status, subscriptions, payments, attendance, audit } = detail;
+  const reminder = await getMemberReminder(member, status);
 
   return (
     <article className="space-y-5">
@@ -40,10 +43,26 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
           Record payment
         </Link>
         <MarkAttendedButton memberId={member.id} today={todayIST()} prominent={status.inEffect?.kind === "class_pack"} />
-        {/* WhatsApp is filled in by a later task */}
-        <button type="button" disabled className={`${disabledBtn} col-span-2`}>
-          WhatsApp
-        </button>
+        {reminder?.kind === "due" && (
+          <SendReminderButton
+            memberId={member.id}
+            subscriptionId={reminder.subscriptionId}
+            trigger={reminder.trigger}
+            url={reminder.url}
+            label="WhatsApp"
+            className="min-h-12 bg-transparent text-foreground border"
+          />
+        )}
+        {reminder?.kind === "plain" && (
+          <a href={reminder.url} target="_blank" rel="noopener noreferrer" className={secondaryBtn}>
+            WhatsApp
+          </a>
+        )}
+        {member.phoneE164 && (
+          <a href={`tel:${member.phoneE164}`} className={secondaryBtn}>
+            Call
+          </a>
+        )}
       </div>
 
       <section className="space-y-2">

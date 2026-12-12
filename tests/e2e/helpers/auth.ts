@@ -46,3 +46,15 @@ export async function ensureBusiness(page: Page, name = "FitZone"): Promise<void
   await page.getByRole("button", { name: "Skip for now" }).click();
   await page.waitForURL(/\/home/);
 }
+
+/** Set the e2e business's UPI ID (as that user, through RLS). */
+export async function setUpiId(upi: string): Promise<void> {
+  const supabase = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email: E2E_EMAIL, password: E2E_PASSWORD });
+  if (signInError) throw signInError;
+  const { data: biz, error: readError } = await supabase.from("businesses").select("id").limit(1).single();
+  if (readError) throw readError;
+  const { error } = await supabase.from("businesses").update({ upi_id: upi }).eq("id", biz.id);
+  if (error) throw error;
+  await supabase.auth.signOut({ scope: "local" }); // global would revoke the browser session
+}
