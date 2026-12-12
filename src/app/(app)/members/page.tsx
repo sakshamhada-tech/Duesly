@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { requireBusiness } from "@/data/business";
 import { listMembersWithStatus, type MemberWithStatus } from "@/data/members";
 import { MemberRow } from "@/components/MemberRow";
@@ -124,7 +125,8 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
               {items.map(({ member, status }) => (
                 <tr key={member.id} className="border-b hover:bg-muted/50">
                   <td className="px-3 py-1">
-                    <Link href={`/members/${member.id}`} className="flex min-h-11 items-center font-medium">
+                    <Link href={`/members/${member.id}`} className="flex min-h-11 items-center gap-3 font-medium">
+                      <Avatar name={member.name} size={32} />
                       {member.name}
                     </Link>
                   </td>

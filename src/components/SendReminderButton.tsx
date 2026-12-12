@@ -20,7 +20,7 @@ type State =
   | { kind: "already"; url: string }
   | { kind: "noLongerDue"; url: string };
 
-const linkBtn = "flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium";
+const linkBtn = "flex min-h-11 items-center justify-center rounded-xl border bg-card px-4 text-sm font-medium shadow-card";
 
 /**
  * Logs the reminder, then opens WhatsApp. On desktop a blank tab is opened synchronously in the click
@@ -79,10 +79,10 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
   if (state.kind === "sent") {
     return (
       <div className="flex items-center justify-between gap-3">
-        <p role="status" className="text-sm font-medium text-green-800">
+        <p role="status" className="text-sm font-semibold text-status-active-fg">
           Sent
         </p>
-        <a href={state.url} target="_blank" rel="noopener noreferrer" className={cn(linkBtn, state.blocked && "bg-primary text-primary-foreground")}>
+        <a href={state.url} target="_blank" rel="noopener noreferrer" className={cn(linkBtn, state.blocked && "border-transparent bg-whatsapp text-whatsapp-foreground")}>
           {state.blocked ? "Open WhatsApp" : "Open again"}
         </a>
       </div>
@@ -121,7 +121,7 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
         onClick={onClick}
         aria-disabled={pending}
         className={cn(
-          "flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground",
+          "flex min-h-11 items-center justify-center rounded-xl bg-whatsapp px-4 text-sm font-semibold text-whatsapp-foreground shadow-card",
           pending && "pointer-events-none opacity-60",
           className,
         )}
@@ -129,7 +129,7 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
         {label}
       </a>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

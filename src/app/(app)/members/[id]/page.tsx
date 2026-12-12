@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { notFound } from "next/navigation";
 import { requireBusiness } from "@/data/business";
 import { getMemberDetail } from "@/data/members";
@@ -38,11 +39,14 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
           Archived{erased ? " — this member was erased" : ". Restore them to record payments or attendance"}
         </p>
       )}
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{member.name}</h1>
-        <p className="text-muted-foreground">{formatPhone(member.phoneE164)}</p>
-        <p className="text-sm text-muted-foreground">Joined {formatDateIN(member.joinedOn)}</p>
-        {member.notes && <p className="pt-1 text-sm">{member.notes}</p>}
+      <header className="flex items-start gap-4">
+        <Avatar name={member.name} size={56} />
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">{member.name}</h1>
+          <p className="text-muted-foreground">{formatPhone(member.phoneE164)}</p>
+          <p className="text-sm text-muted-foreground">Joined {formatDateIN(member.joinedOn)}</p>
+          {member.notes && <p className="pt-1 text-sm">{member.notes}</p>}
+        </div>
       </header>
 
       <MemberStatusCard status={status} />
