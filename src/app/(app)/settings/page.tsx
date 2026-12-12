@@ -11,6 +11,9 @@ export default async function SettingsPage() {
       <Link href="/settings/plans" className="flex min-h-12 items-center rounded-xl border px-4 font-medium">
         Plans
       </Link>
+      <Link href="/settings/import" className="flex min-h-12 items-center rounded-xl border px-4 font-medium">
+        Import members
+      </Link>
     </section>
   );
 }

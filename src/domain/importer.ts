@@ -9,15 +9,24 @@ export type ImportField =
 
 export const MAX_IMPORT_ROWS = 1000;
 
-export function parseTable(text: string): { headers: string[]; rows: string[][] } {
+/**
+ * `rowNumbers[i]` is the owner's spreadsheet row (header = row 1) of `rows[i]`,
+ * counted over every record in the file including blank ones we drop, so error
+ * messages point at the row the owner sees in Excel/Sheets. `planImport`'s
+ * `rowIndex` indexes `rows`; the UI maps it through `rowNumbers`.
+ */
+export function parseTable(text: string): { headers: string[]; rows: string[][]; rowNumbers: number[] } {
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
   const delimiter = firstLine.includes('\t') ? '\t' : ',';
-  const result = Papa.parse<string[]>(text, { delimiter, skipEmptyLines: 'greedy' });
-  const all = result.data
-    .map((r) => r.map((c) => (c ?? '').trim()))
-    .filter((r) => r.some((c) => c !== ''));
-  if (all.length === 0) return { headers: [], rows: [] };
-  return { headers: all[0], rows: all.slice(1) };
+  const result = Papa.parse<string[]>(text, { delimiter, skipEmptyLines: false });
+  const all: { cells: string[]; no: number }[] = [];
+  result.data.forEach((r, i) => {
+    const cells = r.map((c) => (c ?? '').trim());
+    if (cells.some((c) => c !== '')) all.push({ cells, no: i + 1 });
+  });
+  if (all.length === 0) return { headers: [], rows: [], rowNumbers: [] };
+  const data = all.slice(1);
+  return { headers: all[0].cells, rows: data.map((r) => r.cells), rowNumbers: data.map((r) => r.no) };
 }
 
 export function guessMapping(headers: string[]): ImportField[] {
@@ -115,12 +124,12 @@ export function planImport(rows: string[][], o: ImportOptions): ImportRowResult[
     const phone = phoneRaw ? normalizeIndianPhone(phoneRaw) : null;
     if (!phone) errors.push('Phone number is not a valid Indian mobile');
     else if (seen.has(phone)) errors.push('Duplicate phone');
-    else seen.add(phone);
 
     const planCell = cell('plan');
-    const planId = (planCell && o.planMap[planCell]) || o.defaultPlanId;
+    const mappedPlan = planCell && Object.hasOwn(o.planMap, planCell) ? o.planMap[planCell] : '';
+    const planId = mappedPlan || o.defaultPlanId;
     const plan = planId ? o.plans.find((p) => p.id === planId) : undefined;
-    if (planCell && !o.planMap[planCell] && !o.defaultPlanId) {
+    if (planCell && !mappedPlan && !o.defaultPlanId) {
       errors.push(`Plan not matched: ${planCell}`);
     }
 
@@ -152,6 +161,7 @@ export function planImport(rows: string[][], o: ImportOptions): ImportRowResult[
     }
 
     if (errors.length > 0 || !phone) return { rowIndex, ok: false, errors };
+    seen.add(phone); // only rows that end up ok claim their phone
     const member = { name, phoneE164: phone };
     if (!plan || !wantsSub) return { rowIndex, ok: true, errors, member };
 

@@ -172,12 +172,12 @@ export function OnboardingForm() {
             Bring in your existing members from a spreadsheet, or add them later from the Members tab.
           </p>
           <Link
-            href="/members/import"
+            href="/settings/import?from=onboarding"
             className="flex min-h-12 w-full items-center justify-center rounded-xl border px-4 text-base font-medium"
             onClick={(e) => {
               // Finish setup first, then continue to import.
               e.preventDefault();
-              submit("/members/import");
+              submit("/settings/import?from=onboarding");
             }}
           >
             Import from a spreadsheet

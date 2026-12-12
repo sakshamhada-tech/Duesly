@@ -71,6 +71,14 @@ export function AppShell({ businessName, children }: { businessName: string; chi
             </Link>
             <Link
               role="menuitem"
+              href="/settings/import"
+              onClick={() => setFabOpen(false)}
+              className="flex min-h-11 items-center rounded-full bg-background px-5 text-sm font-medium shadow-lg ring-1 ring-border"
+            >
+              Import members
+            </Link>
+            <Link
+              role="menuitem"
               href="/members"
               onClick={() => setFabOpen(false)}
               className="flex min-h-11 items-center rounded-full bg-background px-5 text-sm font-medium shadow-lg ring-1 ring-border"

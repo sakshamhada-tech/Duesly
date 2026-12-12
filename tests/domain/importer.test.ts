@@ -48,11 +48,43 @@ describe("parseTable", () => {
   });
 });
 
+describe("parseTable row numbers", () => {
+  it("reports the spreadsheet row (header = 1) of each data row, counting dropped blank rows", () => {
+    const t = parseTable("Name,Phone\nA,1\n\n,\nB,2\n");
+    expect(t.rows).toEqual([["A", "1"], ["B", "2"]]);
+    expect(t.rowNumbers).toEqual([2, 5]);
+  });
+});
+
 describe("guessMapping", () => {
   it("maps common headers", () => {
     expect(guessMapping(["Name", "Mobile No", "Expiry"])).toEqual(["name", "phone", "end_date"]);
     expect(guessMapping(["Member", "Package", "Joined", "Sessions Left", "Foo"]))
       .toEqual(["name", "plan", "start_date", "classes_left", "ignore"]);
+  });
+});
+
+describe("planImport hardening", () => {
+  it("a failed row does not make a later valid row a duplicate", () => {
+    const rs = planImport(
+      [["", "9876543210", "", "", "", ""], ["B", "98765 43210", "", "", "", ""]],
+      opts(),
+    );
+    expect(rs[0].ok).toBe(false);
+    expect(rs[1].ok).toBe(true);
+    expect(rs[1].errors).toEqual([]);
+  });
+  it("still flags the second of two valid rows with the same phone", () => {
+    const rs = planImport([["A", "9876543210", "", "", "", ""], ["B", "9876543210", "", "", "", ""]], opts());
+    expect(rs[0].ok).toBe(true);
+    expect(rs[1].errors).toContain("Duplicate phone");
+  });
+  it("planMap lookups ignore inherited properties", () => {
+    const [r] = planImport([["A", "9876543210", "constructor", "", "", ""]], opts());
+    expect(r.ok).toBe(false);
+    expect(r.errors).toContain("Plan not matched: constructor");
+    const [r2] = planImport([["A", "9876543210", "__proto__", "", "", ""]], opts());
+    expect(r2.errors).toContain("Plan not matched: __proto__");
   });
 });
 
