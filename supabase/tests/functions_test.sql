@@ -1,5 +1,5 @@
 begin;
-select plan(90);
+select plan(92);
 
 -- Fixtures (as postgres, bypasses RLS)
 insert into auth.users (id) values
@@ -106,6 +106,8 @@ select is((select void_reason from public.payments where id = (select (r->>'paym
 select is((select cancelled_at is not null from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r1)), true, 'void with cancel cancels the subscription');
 select is((select count(*) from public.audit_log where action in ('void','cancel'))::int, 2, 'void with cancel writes 2 audit rows');
 select is((select before->>'voided_at' is null and after->>'voided_at' is not null from public.audit_log where action = 'void'), true, 'void audit has before/after');
+select throws_ok($$select public.mark_attended('aaaaaaaa-3333-0000-0000-000000000001', (select (r->>'subscription_id')::uuid from r1), '2027-01-05', null, null)$$, 'P0001', 'subscription is cancelled', 'mark_attended rejects a cancelled subscription');
+select is((select count(*) from public.attendance where member_id = 'aaaaaaaa-3333-0000-0000-000000000001')::int, 0, 'rejected attendance leaves no row');
 
 -- cancel_subscription
 create temp table r6 as select public.renew_membership(

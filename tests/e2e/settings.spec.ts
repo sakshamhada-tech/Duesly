@@ -111,16 +111,20 @@ test("reminder rules: 5 days before brings a member in; invalid values show erro
   await expect(page.locator("main").getByRole("alert")).toBeVisible();
 });
 
-test("export downloads a zip with the four CSVs", async ({ page }) => {
+test("export downloads a zip with the five CSVs", async ({ page }) => {
   await addMemberPaid(page, "Priya Sharma", "98765 43210", todayIST());
   const res = await page.request.get("/settings/export");
   expect(res.status()).toBe(200);
   expect(res.headers()["cache-control"]).toContain("no-store");
   expect(res.headers()["content-disposition"]).toContain(`renewly-export-${todayIST()}.zip`);
   const zip = await JSZip.loadAsync(await res.body());
-  expect(Object.keys(zip.files).sort()).toEqual(["attendance.csv", "members.csv", "payments.csv", "subscriptions.csv"]);
+  expect(Object.keys(zip.files).sort()).toEqual(["attendance.csv", "members.csv", "payments.csv", "plans.csv", "subscriptions.csv"]);
   expect(await zip.file("members.csv")!.async("string")).toContain("Priya Sharma");
-  expect(await zip.file("payments.csv")!.async("string")).toContain("150000");
+  const payments = await zip.file("payments.csv")!.async("string");
+  expect(payments.charCodeAt(0)).toBe(0xfeff);
+  expect(payments).toContain("amount_paise,amount_rupees");
+  expect(payments).toContain("150000,1500.00");
+  expect(await zip.file("plans.csv")!.async("string")).toContain("Monthly");
 });
 
 test("erase member anonymises them but keeps the collection total", async ({ page }) => {
@@ -141,6 +145,13 @@ test("erase member anonymises them but keeps the collection total", async ({ pag
   await page.waitForURL(/\/members\/archived$/);
   await expect(page.getByText("Erased member")).toBeVisible();
   await expect(page.getByText("Priya Sharma")).toHaveCount(0);
+
+  // An erased member opens read-only, with neither Restore nor Erase.
+  await page.getByRole("link", { name: "Erased member" }).click();
+  await expect(page.getByTestId("archived-banner")).toContainText("erased");
+  await expect(page.getByRole("button", { name: "Restore", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Erase member" })).toHaveCount(0);
+
   await page.goto("/home");
   await expect(page.getByTestId("collected")).toHaveText(before);
 });
@@ -182,7 +193,9 @@ test("landing redirects signed-in owners to /home; visitors see the pitch", asyn
   await expect(visitor.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
   await expect(visitor.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
   await visitor.goto("http://localhost:3000/privacy");
-  await expect(visitor.getByText("privacy@renewly.example")).toBeVisible();
+  await expect(visitor.getByText("privacy@renewly.example").first()).toBeVisible();
+  await expect(visitor.getByText("removes your business and all your member data")).toBeVisible();
+  await expect(visitor.getByText(/Google sign-in record \(your email\) stays with our authentication provider/)).toBeVisible();
   await visitor.goto("http://localhost:3000/terms");
   await expect(visitor.getByRole("heading", { name: "Terms" })).toBeVisible();
   await ctx.close();

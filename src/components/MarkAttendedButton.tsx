@@ -45,7 +45,7 @@ export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | 
 }
 
 /** Member-page button. Prominent for class packs; secondary for time plans. */
-export function MarkAttendedButton({ memberId, today, prominent }: { memberId: string; today: string; prominent: boolean }) {
+export function MarkAttendedButton({ memberId, prominent }: { memberId: string; prominent: boolean }) {
   const router = useRouter();
   const inFlight = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -58,7 +58,7 @@ export function MarkAttendedButton({ memberId, today, prominent }: { memberId: s
     setBusy(true);
     setMessage(null);
     try {
-      const r = await markAttended({ memberId, attendedOn: today });
+      const r = await markAttended({ memberId }) // the server uses today's IST date at this moment;
       if (r.ok) {
         const left = r.classesLeft === null ? "" : ` ${Math.max(r.classesLeft, 0)} ${r.classesLeft === 1 ? "class" : "classes"} left.`;
         setMessage(`${r.alreadyMarked ? "Already marked today." : "Marked attended."}${left}`);

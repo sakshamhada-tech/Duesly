@@ -46,6 +46,8 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
     // Always the preset's templates for the type (never omit keys).
     p_templates: { expiring, overdue, lowClasses },
   });
+  // A double submit or a second tab: the business already exists, so carry on as if this call created it.
+  if (error?.message.includes("user already has a business")) return { ok: true };
   if (error) return { ok: false, error: "We could not set up your business. Please try again." };
   return { ok: true };
 }

@@ -2,12 +2,13 @@ import JSZip from "jszip";
 import { requireBusiness } from "@/data/business";
 import { fetchAllPages } from "@/lib/paging";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { toCsv } from "@/domain/csv";
+import { toCsv, withRupeeColumns } from "@/domain/csv";
 import { todayIST } from "@/domain/dates";
 
 type Row = Record<string, string | number | null>;
 
 const TABLES = {
+  plans: ["id", "name", "kind", "price_paise", "duration_value", "duration_unit", "class_count", "archived_at", "created_at"],
   members: ["id", "name", "phone_e164", "notes", "joined_on", "archived_at", "created_at"],
   subscriptions: ["id", "member_id", "plan_id", "plan_name", "kind", "price_paise", "classes_total", "classes_used", "start_date", "end_date", "exhausted_on", "cancelled_at", "cancel_reason", "created_at"],
   payments: ["id", "member_id", "subscription_id", "amount_paise", "method", "paid_on", "note", "voided_at", "void_reason", "created_at"],
@@ -28,7 +29,8 @@ export async function GET(): Promise<Response> {
           .range(from, to)
           .overrideTypes<Row[], { merge: false }>(),
       );
-      zip.file(`${table}.csv`, toCsv([...cols], rows.map((r) => cols.map((c) => r[c]))));
+      const out = withRupeeColumns(cols, rows);
+      zip.file(`${table}.csv`, toCsv(out.header, out.rows));
     }
   } catch {
     return new Response("We could not prepare your export. Please try again.", { status: 500, headers: { "Cache-Control": "no-store" } });

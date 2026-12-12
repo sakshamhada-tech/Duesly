@@ -176,3 +176,29 @@ describe("planImport start-from-end inversion", () => {
     expect(r.subscription?.endDate).toBe("2027-03-30");
   });
 });
+
+import { importSizeError, projectToMapped, planImport as plan2 } from "@/domain/importer";
+describe("projectToMapped / importSizeError", () => {
+  const rows = [["Asha", "x".repeat(2000), "98765 00001", "junk"], ["Bala", "y", "98765 00002", "junk"]];
+  const mapping = ["name", "ignore", "phone", "ignore"] as const;
+  it("drops ignored columns and re-indexes the mapping", () => {
+    const p = projectToMapped(rows, [...mapping]);
+    expect(p.mapping).toEqual(["name", "phone"]);
+    expect(p.rows).toEqual([["Asha", "98765 00001"], ["Bala", "98765 00002"]]);
+  });
+  it("gives the same import result as the full table", () => {
+    const o = { plans: [], planMap: {}, defaultPlanId: null, existingPhones: new Set<string>(), today: "2026-12-12" };
+    const full = plan2(rows, { ...o, mapping: [...mapping] });
+    const p = projectToMapped(rows, [...mapping]);
+    expect(plan2(p.rows, { ...o, mapping: p.mapping })).toEqual(full);
+  });
+  it("a huge ignored cell no longer trips the size check", () => {
+    const p = projectToMapped(rows, [...mapping]);
+    expect(importSizeError(p.rows, p.mapping)).toBeNull();
+  });
+  it("explains too many rows, long cells and wide tables in plain English", () => {
+    expect(importSizeError(Array.from({ length: MAX_IMPORT_ROWS + 1 }, () => ["a"]), ["name"])).toMatch(/at most 1000/);
+    expect(importSizeError([["ok"], ["z".repeat(501)]], ["name"])).toMatch(/Row 2 has a very long entry/);
+    expect(importSizeError([["a"]], Array.from({ length: 51 }, () => "name" as const))).toMatch(/Too many columns/);
+  });
+});

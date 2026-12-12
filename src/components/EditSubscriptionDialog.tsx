@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { parseClassesUsed } from "@/domain/renewal";
 import { cancelSubscription, editSubscription } from "@/app/(app)/members/[id]/pay/actions";
 
 const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
@@ -42,7 +43,7 @@ export function EditSubscriptionDialog({ subscription, plans }: { subscription: 
     setBusy(false);
   }
 
-  const used = classesUsed.trim() === "" ? null : Number(classesUsed);
+  const parsedUsed = subscription.kind === "class_pack" ? parseClassesUsed(classesUsed) : ({ ok: true, value: null } as const);
 
   return (
     <>
@@ -85,17 +86,13 @@ export function EditSubscriptionDialog({ subscription, plans }: { subscription: 
             <button
               type="button"
               disabled={busy}
-              onClick={() =>
-                run(() =>
-                  editSubscription({
-                    subscriptionId: subscription.id,
-                    planId,
-                    startDate,
-                    endDate,
-                    classesUsed: subscription.kind === "class_pack" && used !== null && Number.isFinite(used) ? used : null,
-                  }),
-                )
-              }
+              onClick={() => {
+                if (!parsedUsed.ok) {
+                  setError("Classes used must be a whole number, like 3");
+                  return;
+                }
+                void run(() => editSubscription({ subscriptionId: subscription.id, planId, startDate, endDate, classesUsed: parsedUsed.value }));
+              }}
               className="min-h-11 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
             >
               Save changes

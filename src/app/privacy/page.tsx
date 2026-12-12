@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <ul className="list-disc space-y-1 pl-5">
         <li><strong>Export:</strong> Settings → Export data gives you everything as CSV files.</li>
         <li><strong>Erase a member:</strong> on a member&apos;s page, Erase member removes their name, phone, notes and attendance. Payment amounts and dates stay, without their name, so your totals remain correct.</li>
-        <li><strong>Delete your account:</strong> Settings → Delete account permanently removes your business and all its data.</li>
+        <li><strong>Delete your account:</strong> Settings → Delete account permanently removes your business and all your member data. Your Google sign-in record (your email) stays with our authentication provider until you ask us to remove it at <a className="underline" href="mailto:privacy@renewly.example">privacy@renewly.example</a>.</li>
       </ul>
       <h2 className="font-semibold">Contact</h2>
       <p>Questions or requests: <a className="underline" href="mailto:privacy@renewly.example">privacy@renewly.example</a></p>

@@ -24,10 +24,12 @@ const err = (error: string): MarkResult => ({ ok: false, reason: "error", error 
 
 const markSchema = z.object({
   memberId: z.string().uuid("We could not find that member."),
+  /** Omit to mean "today in IST, as of this request" so a long-open app never uses yesterday. */
   attendedOn: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Please pick a valid date")
-    .refine((d) => addDays(d, 0) === d, "Please pick a valid date"),
+    .refine((d) => addDays(d, 0) === d, "Please pick a valid date")
+    .optional(),
 });
 
 function revalidate(memberId?: string) {
@@ -41,7 +43,8 @@ export async function markAttended(input: z.input<typeof markSchema>): Promise<M
   await requireBusiness();
   const parsed = markSchema.safeParse(input);
   if (!parsed.success) return err(parsed.error.issues[0]?.message ?? "Please check the details and try again.");
-  const { memberId, attendedOn } = parsed.data;
+  const { memberId } = parsed.data;
+  const attendedOn = parsed.data.attendedOn ?? todayIST();
   if (attendedOn > todayIST()) return err("You can't mark attendance for a future date.");
 
   try {

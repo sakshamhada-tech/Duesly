@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { csvCell, toCsv } from "@/domain/csv";
+import { csvCell, paiseToRupees, toCsv, withRupeeColumns } from "@/domain/csv";
 
 describe("csvCell", () => {
   it("leaves plain text alone and empties null", () => {
@@ -31,9 +31,26 @@ describe("csvCell", () => {
 
 describe("toCsv", () => {
   it("writes a header and rows with CRLF line ends", () => {
-    expect(toCsv(["name", "note"], [["A", null], ["B", "x,y"]])).toBe('name,note\r\nA,\r\nB,"x,y"\r\n');
+    expect(toCsv(["name", "note"], [["A", null], ["B", "x,y"]])).toBe('\uFEFFname,note\r\nA,\r\nB,"x,y"\r\n');
   });
   it("writes just the header for no rows", () => {
-    expect(toCsv(["name"], [])).toBe("name\r\n");
+    expect(toCsv(["name"], [])).toBe("\uFEFFname\r\n");
+  });
+});
+
+describe("export helpers", () => {
+  it("starts with a UTF-8 BOM", () => expect(toCsv(["a"], []).charCodeAt(0)).toBe(0xfeff));
+  it("formats paise as rupees", () => {
+    expect(paiseToRupees(150000)).toBe("1500.00");
+    expect(paiseToRupees(150050)).toBe("1500.50");
+    expect(paiseToRupees(5)).toBe("0.05");
+  });
+  it("adds a rupees column after each paise column and keeps paise", () => {
+    const { header, rows } = withRupeeColumns(["id", "amount_paise", "note"], [
+      { id: "a", amount_paise: 150050, note: "x" },
+      { id: "b", amount_paise: null, note: null },
+    ]);
+    expect(header).toEqual(["id", "amount_paise", "amount_rupees", "note"]);
+    expect(rows).toEqual([["a", 150050, "1500.50", "x"], ["b", null, "", null]]);
   });
 });

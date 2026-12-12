@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Papa from "papaparse";
-import { guessMapping, MAX_IMPORT_ROWS, parseTable, planImport, type ImportField } from "@/domain/importer";
+import { guessMapping, importSizeError, MAX_IMPORT_ROWS, parseTable, planImport, projectToMapped, type ImportField } from "@/domain/importer";
 import { todayIST } from "@/domain/dates";
 import { commitImport } from "@/app/(app)/settings/import/actions";
 import { SourceStep, primaryBtn, secondaryBtn } from "./SourceStep";
@@ -102,7 +102,11 @@ export function ImportWizard({
     setBusy(true);
     setError(null);
     try {
-      const out = await commitImport({ rows: table.rows, mapping, planMap: cleanPlanMap, defaultPlanId });
+      // Send only the mapped columns: whole spreadsheets can exceed the request size limit.
+      const slim = projectToMapped(table.rows, mapping);
+      const tooBig = importSizeError(slim.rows, slim.mapping);
+      if (tooBig) return setError(tooBig);
+      const out = await commitImport({ rows: slim.rows, mapping: slim.mapping, planMap: cleanPlanMap, defaultPlanId });
       if (!out.ok) return setError(out.error);
       setDone({ created: out.created, skipped: out.skipped, failures: out.failures });
     } catch {

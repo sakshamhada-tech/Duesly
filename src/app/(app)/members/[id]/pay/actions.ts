@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireBusiness } from "@/data/business";
 import { getPlan } from "@/data/plans";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { addDays, planEndDate } from "@/domain/dates";
+import { addDays, planEndDate, todayIST } from "@/domain/dates";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -46,7 +46,7 @@ const renewSchema = z.object({
   startDate: isoDate,
   amountPaise,
   method,
-  paidOn: isoDate,
+  paidOn: isoDate.optional(), // omitted = today in IST at the moment of the request
   note,
   clientRequestId: uuid,
 });
@@ -77,7 +77,7 @@ export async function renewMembership(input: z.input<typeof renewSchema>): Promi
     p_end_date: endDate,
     p_amount_paise: v.amountPaise,
     p_method: v.method,
-    p_paid_on: v.paidOn,
+    p_paid_on: v.paidOn ?? todayIST(),
     p_note: sqlNull(v.note),
     p_client_request_id: v.clientRequestId,
   });
@@ -90,7 +90,7 @@ const paymentOnlySchema = z.object({
   subscriptionId: uuid,
   amountPaise,
   method,
-  paidOn: isoDate,
+  paidOn: isoDate.optional(),
   note,
   clientRequestId: uuid,
 });
@@ -119,7 +119,7 @@ export async function recordPaymentOnly(input: z.input<typeof paymentOnlySchema>
     p_subscription_id: v.subscriptionId,
     p_amount_paise: v.amountPaise,
     p_method: v.method,
-    p_paid_on: v.paidOn,
+    p_paid_on: v.paidOn ?? todayIST(),
     p_note: sqlNull(v.note),
     p_client_request_id: v.clientRequestId,
   });

@@ -22,7 +22,6 @@ Always browse at `localhost`, not `127.0.0.1` (auth cookies and redirect URLs ar
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | API URL from `npx supabase status` (local: `http://127.0.0.1:54321`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key from `npx supabase status` |
-| `SUPABASE_SERVICE_ROLE_KEY` | service-role key. Server only: never prefix with `NEXT_PUBLIC_` and never import it in client code |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` locally; your production URL on Vercel |
 
 ### Seed user
@@ -60,7 +59,7 @@ Always browse at `localhost`, not `127.0.0.1` (auth cookies and redirect URLs ar
 ### 3. Vercel
 
 1. Import the repository in Vercel (framework: Next.js; default build command `npm run build`).
-2. Add the four environment variables from the table above using the hosted Supabase values and `NEXT_PUBLIC_SITE_URL=https://<your-domain>`.
+2. Add the three environment variables from the table above using the hosted Supabase values and `NEXT_PUBLIC_SITE_URL=https://<your-domain>`.
 3. Deploy. Then update the Supabase Site URL / Redirect URLs if the final domain differs.
 4. Smoke test: open the site on a phone, sign in with Google, finish onboarding, and use "Add to Home Screen".
 

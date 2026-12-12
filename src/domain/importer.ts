@@ -8,6 +8,23 @@ export type ImportField =
   | 'name' | 'phone' | 'plan' | 'start_date' | 'end_date' | 'classes_left' | 'ignore';
 
 export const MAX_IMPORT_ROWS = 1000;
+export const MAX_IMPORT_CELL_CHARS = 500;
+export const MAX_IMPORT_COLUMNS = 50;
+
+/** Keeps only the mapped (non-ignored) columns, so unused columns never travel to the server. Row order is unchanged. */
+export function projectToMapped(rows: string[][], mapping: ImportField[]): { rows: string[][]; mapping: ImportField[] } {
+  const keep = mapping.map((m, i) => (m === 'ignore' ? -1 : i)).filter((i) => i >= 0);
+  return { rows: rows.map((r) => keep.map((i) => r[i] ?? '')), mapping: keep.map((i) => mapping[i]) };
+}
+
+/** A plain-English reason the (already projected) data is too big to send, or null. */
+export function importSizeError(rows: string[][], mapping: ImportField[]): string | null {
+  if (rows.length > MAX_IMPORT_ROWS) return `That list has ${rows.length} rows. Please import at most ${MAX_IMPORT_ROWS} at a time.`;
+  if (mapping.length > MAX_IMPORT_COLUMNS) return `Too many columns are matched (${mapping.length}). Set the ones you do not need to "Ignore".`;
+  const bad = rows.findIndex((r) => r.some((c) => c.length > MAX_IMPORT_CELL_CHARS));
+  if (bad >= 0) return `Row ${bad + 1} has a very long entry (over ${MAX_IMPORT_CELL_CHARS} characters). Please shorten it or set that column to "Ignore".`;
+  return null;
+}
 
 /**
  * `rowNumbers[i]` is the owner's spreadsheet row (header = row 1) of `rows[i]`,

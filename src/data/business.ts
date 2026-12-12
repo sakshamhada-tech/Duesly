@@ -7,7 +7,9 @@ import type { Business, BusinessType } from "@/domain/types";
 /** The signed-in user's business (derived from the session via RLS), or null. */
 export const getCurrentBusiness = cache(async (): Promise<Business | null> => {
   const supabase = await createServerSupabase();
-  const { data: row } = await supabase.from("businesses").select("*").limit(1).maybeSingle();
+  const { data: row, error } = await supabase.from("businesses").select("*").limit(1).maybeSingle();
+  // Never treat a failed read as "no business": that would send an existing owner back to onboarding.
+  if (error) throw new Error("Could not load your business");
   if (!row) return null;
   return {
     id: row.id,
