@@ -4,6 +4,7 @@ import {
   type ImportOptions,
 } from "@/domain/importer";
 import type { Plan } from "@/domain/types";
+import { planEndDate } from "@/domain/dates";
 
 const monthly: Plan = { id: "p-month", name: "Monthly", kind: "time", pricePaise: 100000, durationValue: 1, durationUnit: "month", classCount: null, archivedAt: null };
 const pack12: Plan = { id: "p-12", name: "12 classes", kind: "class_pack", pricePaise: 200000, durationValue: 2, durationUnit: "month", classCount: 12, archivedAt: null };
@@ -115,5 +116,31 @@ describe("planImport", () => {
     const rows = Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => ["A", `98765${String(10000 + i)}`, "", "", "", ""]);
     const rs = planImport(rows, opts());
     expect(rs.every((r) => !r.ok && r.errors[0] === "Too many rows (max 1000)")).toBe(true);
+  });
+});
+
+describe("planImport start-from-end inversion", () => {
+  const yearly: Plan = { ...monthly, id: "p-year", name: "Yearly", durationValue: 1, durationUnit: "year" };
+  const days60: Plan = { ...monthly, id: "p-60", name: "60 days", durationValue: 60, durationUnit: "day" };
+  const o = opts({ plans: [monthly, pack12, yearly, days60], planMap: { Monthly: "p-month", Yearly: "p-year", D60: "p-60" } });
+  const cases: [string, string, string, string][] = [
+    ["Monthly", "28/02/2027", "2027-02-01", "2027-02-28"],
+    ["Monthly", "30/04/2027", "2027-04-01", "2027-04-30"],
+    ["Monthly", "31/01/2027", "2027-01-01", "2027-01-31"],
+    ["Monthly", "15/01/2027", "2026-12-16", "2027-01-15"],
+    ["Yearly", "28/02/2029", "2028-03-01", "2029-02-28"],
+    ["D60", "01/03/2027", "2027-01-01", "2027-03-01"],
+  ];
+  it.each(cases)("%s ending %s", (plan, end, start, endIso) => {
+    const [r] = planImport([["A", "9876543210", plan, "", end, ""]], o);
+    expect(r.subscription?.startDate).toBe(start);
+    expect(r.subscription?.endDate).toBe(endIso);
+    const p = o.plans.find((x) => x.id === o.planMap[plan])!;
+    expect(planEndDate(start, p.durationValue, p.durationUnit)).toBe(endIso);
+  });
+  it("keeps an unreachable end as imported", () => {
+    const [r] = planImport([["A", "9876543210", "Monthly", "", "30/03/2027", ""]], o);
+    expect(r.ok).toBe(true);
+    expect(r.subscription?.endDate).toBe("2027-03-30");
   });
 });

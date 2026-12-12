@@ -155,7 +155,7 @@ export function planImport(rows: string[][], o: ImportOptions): ImportRowResult[
     const member = { name, phoneE164: phone };
     if (!plan || !wantsSub) return { rowIndex, ok: true, errors, member };
 
-    if (end && !start) start = addDays(subDuration(end, plan), 1);
+    if (end && !start) start = subDuration(addDays(end, 1), plan);
     if (!start) start = o.today;
     if (!end) end = planEndDate(start, plan.durationValue, plan.durationUnit);
     return {
