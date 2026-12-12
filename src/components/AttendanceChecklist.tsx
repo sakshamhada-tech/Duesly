@@ -8,7 +8,7 @@ import { BlockedSheet } from "@/components/MarkAttendedButton";
 import { endsText, formatPhone, planName } from "@/lib/memberDisplay";
 import type { ChecklistRow } from "@/data/attendance";
 
-type Blocked = "no_active_subscription" | "pack_exhausted" | "expired";
+type Blocked = "no_active_subscription" | "pack_exhausted" | "expired" | "before_pack_start";
 
 export function AttendanceChecklist({ rows, date }: { rows: ChecklistRow[]; date: string }) {
   const router = useRouter();

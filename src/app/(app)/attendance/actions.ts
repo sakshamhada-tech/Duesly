@@ -12,7 +12,7 @@ import { classesLeft } from "@/domain/status";
 
 export type MarkResult =
   | { ok: true; classesLeft: number | null; alreadyMarked: boolean }
-  | { ok: false; reason: "no_active_subscription" | "pack_exhausted" | "expired" }
+  | { ok: false; reason: "no_active_subscription" | "pack_exhausted" | "expired" | "before_pack_start" }
   | { ok: false; reason: "error"; error: string };
 
 export type UndoResult = { ok: true } | { ok: false; error: string };
@@ -67,6 +67,8 @@ export async function markAttended(input: z.input<typeof markSchema>): Promise<M
 
     const target = attendanceTarget(subs, plans, attendedOn);
     if ("blocked" in target) return { ok: false, reason: target.blocked };
+    // A renewed pack may only be restarted from today; never back-date it.
+    if (target.restart && attendedOn < todayIST()) return { ok: false, reason: "before_pack_start" };
 
     const { error } = await supabase.rpc("mark_attended", {
       p_member_id: memberId,

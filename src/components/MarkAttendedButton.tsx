@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { markAttended, type MarkResult } from "@/app/(app)/attendance/actions";
 import { cn } from "@/lib/utils";
 
-type Blocked = Extract<MarkResult, { reason: "no_active_subscription" | "pack_exhausted" | "expired" }>["reason"];
+type Blocked = Extract<MarkResult, { reason: "no_active_subscription" | "pack_exhausted" | "expired" | "before_pack_start" }>["reason"];
 
 export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | null; memberId: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -17,7 +17,9 @@ export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | 
     if (!reason && d.open) d.close();
   }, [reason]);
   const copy =
-    reason === "pack_exhausted"
+    reason === "before_pack_start"
+      ? { text: "This date is before the renewed pack starts. Mark it from today, or edit the pack's start date.", link: "Open member", q: "", href: `/members/${memberId}` }
+      : reason === "pack_exhausted"
       ? { text: "Pack used up", link: "Renew now", q: " — Renew now?", href: `/members/${memberId}/pay` }
       : reason === "expired"
         ? { text: "Membership ended", link: "Renew now", q: " — Renew now?", href: `/members/${memberId}/pay` }
