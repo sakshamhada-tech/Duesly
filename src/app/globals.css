@@ -202,3 +202,32 @@
     @apply font-sans;
   }
 }
+/* Cards lift slightly on hover (desktop) and press in on tap. Off when the device asks for reduced motion. */
+@utility lift {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 150ms ease, box-shadow 150ms ease;
+    &:active {
+      transform: scale(0.98);
+    }
+    @media (min-width: 64rem) {
+      &:hover {
+        transform: translateY(-1px);
+      }
+    }
+  }
+}
+
+/* Pages fade in on arrival. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@utility page-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: page-in 150ms ease-out both;
+  }
+}
