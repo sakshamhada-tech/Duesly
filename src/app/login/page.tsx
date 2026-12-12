@@ -1,6 +1,14 @@
 import { APP_NAME } from "@/lib/brand";
 import { GoogleButton } from "./GoogleButton";
 import { devSignIn } from "./actions";
+import { SignInErrorDetails } from "./SignInErrorDetails";
+
+const ERROR_MESSAGES: Record<string, string> = {
+  provider: "Google sign-in was cancelled or refused. Please try again.",
+  verifier_missing:
+    "Sign in has to finish in the same browser it started in. Please start again from this page, and make sure cookies are allowed.",
+};
+const DEFAULT_ERROR = "Sign in did not work. Please try again.";
 
 export const metadata = { title: "Sign in" };
 
@@ -18,9 +26,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-          Sign in did not work. Please try again.
-        </p>
+        <div role="alert" className="space-y-1 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          <p>{ERROR_MESSAGES[String(error)] ?? DEFAULT_ERROR}</p>
+          <SignInErrorDetails reason={String(error)} />
+        </div>
       )}
 
       <GoogleButton />
