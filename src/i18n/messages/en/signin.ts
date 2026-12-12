@@ -1,0 +1,41 @@
+const signin = {
+  pageTitle: "Sign in",
+  metaDescription: "Track memberships and send WhatsApp renewal reminders in one tap.",
+  badge: "Free during beta · for gyms, libraries, studios and more",
+  headlineBefore: "Never miss a",
+  headlineAccent: "renewal",
+  headlineAfter: "again.",
+  lead: "Track memberships for your gym, library or studio, and send WhatsApp reminders in one tap.",
+  agreeBefore: "By continuing you agree to our",
+  agreeAnd: "and",
+  phoneFooter: "Free during beta · Your data stays private",
+  stats: { overdue: "Overdue", dueSoon: "Due soon", collected: "Collected" },
+  benefits: {
+    glance: "See who is overdue or ending soon, at a glance",
+    whatsapp: "Send reminders on WhatsApp in one tap",
+    record: "Record payments, class packs and attendance",
+  },
+  cards: {
+    dueTitle: "See who's due",
+    dueBody: "Overdue and ending soon, at a glance.",
+    remindTitle: "Remind on WhatsApp",
+    remindBody: "A ready message, sent from your own number.",
+    collectedTitle: "Know what came in",
+    collectedBody: "Payments, class packs and attendance.",
+    thisMonth: "this month",
+    statusDueSoon: "Due soon",
+    statusOverdue: "Overdue",
+    statusActive: "Active",
+    sampleMessage: "Hi Rahul 👋 your Monthly plan at Iron Temple Gym ends on 15 Dec. Renew anytime: ₹1,500 via UPI.",
+  },
+  google: { continue: "Continue with Google", opening: "Opening Google…", failed: "We could not reach Google. Please try again." },
+  errors: {
+    provider: "Google sign-in was cancelled or refused. Please try again.",
+    verifierMissing:
+      "Sign in has to finish in the same browser it started in. Please start again from this page, and make sure cookies are allowed.",
+    default: "Sign in did not work. Please try again.",
+    code: "Error code: {code}",
+  },
+  dev: { only: "Development only", email: "Email", password: "Password", submit: "Dev sign in" },
+};
+export default signin;

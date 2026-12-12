@@ -5,6 +5,7 @@ import { createBrowserSupabase } from "@/lib/supabase/client";
 import { SITE_URL } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 import { GoogleMark } from "@/components/signin/GoogleMark";
+import { useT } from "@/i18n/client";
 
 // Google's sign-in button styles (branding guidelines): light, and dark for dark surfaces.
 const LIGHT = "border-[#dadce0] bg-white text-[#1f1f1f] hover:bg-[#f8f9fa]";
@@ -12,6 +13,7 @@ const DARK = "border-[#8e918f] bg-[#131314] text-[#e3e3e3] hover:bg-[#1f1f21]";
 
 /** `dark` for navy surfaces; `auto` is light, or dark when the app theme is dark. */
 export function GoogleButton({ variant = "auto" }: { variant?: "auto" | "dark" }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -42,11 +44,11 @@ export function GoogleButton({ variant = "auto" }: { variant?: "auto" | "dark" }
         )}
       >
         <GoogleMark />
-        {busy ? "Opening Google…" : "Continue with Google"}
+        {busy ? t("signin.google.opening") : t("signin.google.continue")}
       </button>
       {failed && (
         <p role="alert" className={cn("text-sm", variant === "dark" ? "text-red-200" : "text-destructive")}>
-          We could not reach Google. Please try again.
+          {t("signin.google.failed")}
         </p>
       )}
     </div>

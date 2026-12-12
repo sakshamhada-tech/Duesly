@@ -2,11 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 import { useTheme } from "./useTheme";
+import { useT } from "@/i18n/client";
 
 const noopSubscribe = () => () => {};
 
 /** Sun/moon switch. The circle reveal starts from the centre of this button. */
 export function ThemeToggle() {
+  const t = useT();
   const { resolved, setChoice } = useTheme();
   // Until mounted the knob must not animate from the server's guess to the real theme.
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -17,7 +19,7 @@ export function ThemeToggle() {
       type="button"
       role="switch"
       aria-checked={dark}
-      aria-label="Dark theme"
+      aria-label={t("common.theme.darkTheme")}
       data-ready={ready || undefined}
       className="theme-switch"
       onClick={(e) => {

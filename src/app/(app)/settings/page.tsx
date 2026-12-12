@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireBusiness } from "@/data/business";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { AppearanceSetting } from "@/components/theme/AppearanceSetting";
+import { LanguageSetting } from "@/components/i18n/LanguageSetting";
 import { signOut } from "./actions";
 
 export const metadata = { title: "Settings" };
@@ -13,6 +14,7 @@ export default async function SettingsPage() {
   return (
     <section className="space-y-3">
       <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+      <LanguageSetting />
       <AppearanceSetting />
       <Link href="/settings/business" className={row}>Business &amp; UPI</Link>
       <Link href="/settings/plans" className={row}>Plans</Link>
