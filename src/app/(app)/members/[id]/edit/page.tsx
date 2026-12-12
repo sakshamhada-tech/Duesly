@@ -13,7 +13,7 @@ export default async function EditMemberPage({ params }: PageProps<"/members/[id
   if (!detail || detail.member.archivedAt) notFound();
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Edit member</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Edit member</h1>
       <MemberForm member={detail.member} action={updateMember} submitLabel="Save changes" cancelHref={`/members/${id}`} />
     </section>
   );

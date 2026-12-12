@@ -14,14 +14,14 @@ export default async function ArchivedMembersPage() {
   return (
     <section className="space-y-4">
       <Link href="/members" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← Members</Link>
-      <h2 className="text-xl font-semibold">Archived members</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Archived members</h1>
       {rows.length === 0 ? (
         <p className="text-muted-foreground">No archived members.</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((r) => (
             <li key={r.id}>
-              <Link href={`/members/${r.id}`} className="flex min-h-12 items-center rounded-xl border px-4">
+              <Link href={`/members/${r.id}`} className="lift flex min-h-12 items-center rounded-2xl bg-card px-4 shadow-card">
                 {r.name}
               </Link>
             </li>

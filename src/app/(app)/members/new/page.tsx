@@ -8,7 +8,7 @@ export default async function NewMemberPage() {
   await requireBusiness();
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Add member</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Add member</h1>
       <MemberForm action={createMember} submitLabel="Add member" cancelHref="/members" />
     </section>
   );

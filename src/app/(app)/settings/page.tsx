@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { requireBusiness } from "@/data/business";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { AppearanceSetting } from "@/components/theme/AppearanceSetting";
 import { signOut } from "./actions";
 
 export const metadata = { title: "Settings" };
 
-const row = "flex min-h-12 items-center rounded-xl border px-4 font-medium";
+const row = "lift flex min-h-12 items-center rounded-2xl bg-card px-4 font-medium shadow-card";
 
 export default async function SettingsPage() {
   const business = await requireBusiness();
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold">Settings</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+      <AppearanceSetting />
       <Link href="/settings/business" className={row}>Business &amp; UPI</Link>
       <Link href="/settings/plans" className={row}>Plans</Link>
       <Link href="/settings/reminders" className={row}>Reminder rules</Link>

@@ -10,13 +10,14 @@ const LABELS = {
   renewed: "Renewed",
 } as const;
 
-const STYLES: Record<keyof typeof LABELS, string> = {
-  active: "bg-green-100 text-green-900",
-  due_soon: "bg-amber-100 text-amber-900",
-  overdue: "bg-red-100 text-red-900",
-  lapsed: "bg-zinc-200 text-zinc-800",
-  no_plan: "bg-zinc-100 text-zinc-700",
-  renewed: "bg-blue-100 text-blue-900",
+// Colours come from the theme's status tokens (globals.css), so they adapt to light and dark.
+const STYLES: Record<keyof typeof LABELS, { pill: string; dot: string }> = {
+  active: { pill: "bg-status-active-bg text-status-active-fg", dot: "bg-status-active-dot" },
+  due_soon: { pill: "bg-status-due-soon-bg text-status-due-soon-fg", dot: "bg-status-due-soon-dot" },
+  overdue: { pill: "bg-status-overdue-bg text-status-overdue-fg", dot: "bg-status-overdue-dot" },
+  lapsed: { pill: "bg-status-lapsed-bg text-status-lapsed-fg", dot: "bg-status-lapsed-dot" },
+  no_plan: { pill: "bg-status-lapsed-bg text-status-lapsed-fg", dot: "bg-status-lapsed-dot" },
+  renewed: { pill: "bg-status-renewed-bg text-status-renewed-fg", dot: "bg-status-renewed-dot" },
 };
 
 export function badgeKey(s: StatusResult): keyof typeof LABELS {
@@ -26,7 +27,8 @@ export function badgeKey(s: StatusResult): keyof typeof LABELS {
 export function StatusBadge({ status, className }: { status: StatusResult; className?: string }) {
   const key = badgeKey(status);
   return (
-    <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-medium", STYLES[key], className)}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", STYLES[key].pill, className)}>
+      <span aria-hidden className={cn("size-1.5 rounded-full", STYLES[key].dot)} />
       {LABELS[key]}
     </span>
   );

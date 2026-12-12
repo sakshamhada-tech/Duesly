@@ -33,7 +33,7 @@ export default async function PayPage({ params }: PageProps<"/members/[id]/pay">
       <Link href={`/members/${id}`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">
         ← {detail.member.name}
       </Link>
-      <h2 className="text-xl font-semibold">Record payment</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Record payment</h1>
       {plans.length === 0 ? (
         <p className="text-muted-foreground">
           You have no active plans yet.{" "}

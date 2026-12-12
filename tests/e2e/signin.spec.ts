@@ -55,3 +55,25 @@ test("pages send the security headers and a per-request nonce CSP", async ({ req
   expect(a.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(a.headers()["x-powered-by"]).toBeUndefined();
 });
+
+// The sign-in pitch: the same design on the landing page (/) and on /login.
+for (const path of ["/", "/login"]) {
+  test(`${path} shows the Midnight hero sign-in`, async ({ page }, testInfo) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Never miss a renewal again" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    await expect(page.getByText("See who is overdue or ending soon, at a glance")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Terms" }).filter({ visible: true }).first()).toHaveAttribute("href", "/terms");
+    await expect(page.getByRole("link", { name: "Privacy" }).filter({ visible: true }).first()).toHaveAttribute("href", "/privacy");
+    if (testInfo.project.name === "desktop") await expect(page.getByText("Welcome to LekkaLoop")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test("/login keeps showing sign-in errors on the new design", async ({ page }) => {
+  await page.goto("/login?error=provider");
+  await expect(errorBox(page)).toContainText("Google sign-in was cancelled or refused");
+  await expect(page.getByRole("heading", { level: 1, name: "Never miss a renewal again" })).toBeVisible();
+});

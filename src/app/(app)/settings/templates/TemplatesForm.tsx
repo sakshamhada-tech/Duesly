@@ -31,14 +31,14 @@ export function TemplatesForm({ templates, businessName, upi }: { templates: Mes
               maxLength={1000}
               value={values[key]}
               onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}
-              className="mt-1 block w-full rounded-lg border bg-background p-3 text-base"
+              className="mt-1 block w-full rounded-xl border border-input bg-card p-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base"
             />
           </label>
           <div className="rounded-lg bg-muted p-3 text-sm">
             <p className="mb-1 text-xs text-muted-foreground">Preview with a sample member</p>
             <p data-testid={`preview-${key === "lowClasses" ? "lowClasses" : key}`} className="whitespace-pre-wrap">{preview(values[key])}</p>
           </div>
-          <button type="button" data-testid={`reset-${key}`} onClick={() => setValues((v) => ({ ...v, [key]: DEFAULT_TEMPLATES[key] }))} className="min-h-11 rounded-lg border px-3 text-sm">
+          <button type="button" data-testid={`reset-${key}`} onClick={() => setValues((v) => ({ ...v, [key]: DEFAULT_TEMPLATES[key] }))} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
             Reset to default
           </button>
         </div>

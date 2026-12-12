@@ -5,7 +5,7 @@ import { StatusBadge } from "./StatusBadge";
 export function MemberStatusCard({ status }: { status: StatusResult }) {
   const sub = status.inEffect;
   return (
-    <div data-testid="member-status" className="space-y-2 rounded-xl border p-4">
+    <div data-testid="member-status" className="space-y-2 rounded-2xl bg-card p-4 shadow-card">
       <StatusBadge status={status} />
       {sub ? (
         <>

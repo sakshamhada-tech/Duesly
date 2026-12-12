@@ -7,11 +7,12 @@ import { planEndDate, formatDateIN } from "@/domain/dates";
 import { parseRupeesToPaise } from "@/domain/money";
 import type { DurationUnit, PaymentMethod } from "@/domain/types";
 import { recordPaymentOnly, renewMembership } from "@/app/(app)/members/[id]/pay/actions";
+import { inputClass } from "@/lib/ui";
 
 export type PlanOption = { id: string; name: string; pricePaise: number; durationValue: number; durationUnit: DurationUnit; label: string };
 export type SubscriptionOption = { id: string; label: string };
 
-const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const input = inputClass;
 
 function rupees(paise: number): string {
   return paise % 100 === 0 ? String(paise / 100) : (paise / 100).toFixed(2);
@@ -89,7 +90,7 @@ export function PaymentForm({
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       {subscriptions.length > 0 && (
-        <label className="flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm font-medium">
+        <label className="flex min-h-11 items-center gap-3 rounded-xl border bg-card shadow-card px-3 text-sm font-medium">
           <input type="checkbox" checked={paymentOnly} onChange={(e) => setPaymentOnly(e.target.checked)} className="size-5" />
           Payment only — no renewal
         </label>
@@ -131,7 +132,7 @@ export function PaymentForm({
             <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className={input} />
           </label>
           {currentEnd && overlapsCurrentPeriod(startDate, currentEnd) && (
-            <p role="alert" className="-mt-3 text-sm text-amber-800">
+            <p role="alert" className="-mt-3 text-sm text-status-due-soon-fg">
               This overlaps the current period, which ends on {formatDateIN(currentEnd)}.
             </p>
           )}

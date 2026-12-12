@@ -53,7 +53,7 @@ export function HistoryList({
           <h4 className="text-sm font-medium text-muted-foreground">Membership periods</h4>
           <ul className="space-y-2">
             {subscriptions.map((s) => (
-              <li key={s.id} data-testid="subscription-item" className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm">
+              <li key={s.id} data-testid="subscription-item" className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 shadow-card text-sm">
                 <div className={s.cancelledAt ? "min-w-0 text-muted-foreground" : "min-w-0"}>
                   <p className="truncate font-medium">{s.planName}</p>
                   <p>{period(s)}</p>
@@ -79,7 +79,7 @@ export function HistoryList({
               const sub = subById.get(p.subscriptionId);
               const canCancelPeriod = creator.get(p.subscriptionId) === p.id && !!sub && sub.cancelledAt === null;
               return (
-                <li key={p.id} data-testid="payment-item" className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm">
+                <li key={p.id} data-testid="payment-item" className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 shadow-card text-sm">
                   <div className="min-w-0">
                     <p className={p.voidedAt ? "font-medium line-through text-muted-foreground" : "font-medium"}>
                       {formatINR(p.amountPaise)} · {METHOD[p.method] ?? p.method}

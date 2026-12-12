@@ -12,7 +12,7 @@ export default async function PlansPage() {
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Plans</h2>
+        <h1 className="text-xl font-semibold tracking-tight">Plans</h1>
         <Link href="/settings/plans/new" className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
           Add plan
         </Link>
@@ -22,7 +22,7 @@ export default async function PlansPage() {
       ) : (
         <ul className="space-y-3">
           {plans.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl border p-3">
+            <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 shadow-card">
               <div className="min-w-0">
                 <p className="truncate font-medium">{p.name}</p>
                 <p className="text-sm text-muted-foreground">
@@ -30,7 +30,7 @@ export default async function PlansPage() {
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <Link href={`/settings/plans/${p.id}`} className="flex min-h-11 items-center rounded-lg border px-3 text-sm">
+                <Link href={`/settings/plans/${p.id}`} className="flex min-h-11 items-center rounded-xl border bg-card shadow-card px-3 text-sm">
                   Edit
                 </Link>
                 <ArchivePlanButton id={p.id} name={p.name} />

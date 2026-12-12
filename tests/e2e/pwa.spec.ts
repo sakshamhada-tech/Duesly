@@ -17,6 +17,8 @@ test("manifest makes the app installable", async ({ request }) => {
   expect(manifest.name).toBe("LekkaLoop");
   expect(manifest.display).toBe("standalone");
   expect(manifest.start_url).toBe("/home");
+  expect(manifest.theme_color).toBe("#1e2a4a");
+  expect(manifest.background_color).toBe("#fbf8f3");
   const sizes = (manifest.icons as { sizes: string; purpose?: string }[]).map((i) => `${i.sizes}:${i.purpose ?? "any"}`);
   expect(sizes).toContain("512x512:any");
   expect(sizes).toContain("192x192:any");
@@ -68,4 +70,13 @@ test("authenticated pages and data are never cached by the service worker", asyn
     expect(path === "/offline" || path.startsWith("/_next/static/") || path.startsWith("/icons/")).toBe(true);
   }
   expect(cached).toContain("/offline");
+});
+
+test("pages link the new tab icon and the home-screen icon", async ({ page, request }) => {
+  await page.goto("/privacy");
+  const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  expect(icon).toMatch(/^\/icon\.png/);
+  const res = await request.get(icon!);
+  expect(res.headers()["content-type"]).toContain("image/png");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/apple-touch-icon.png");
 });

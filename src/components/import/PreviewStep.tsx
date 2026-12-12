@@ -26,7 +26,7 @@ export function PreviewStep({
   const bad = results.filter((r) => !r.ok);
   return (
     <section className="space-y-5">
-      <h2 className="text-xl font-semibold">Check and import</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Check and import</h1>
       <p data-testid="preview-summary" className="text-base font-medium">
         {ok.length} ready to import · {bad.length} with problems
       </p>
@@ -35,7 +35,7 @@ export function PreviewStep({
           <h3 className="text-sm font-semibold">Rows with problems (these will be skipped)</h3>
           <ul className="space-y-2" aria-label="Rows with problems">
             {bad.map((r) => (
-              <li key={r.rowIndex} className="rounded-lg border border-destructive/40 px-3 py-2 text-sm">
+              <li key={r.rowIndex} className="rounded-xl border border-destructive/40 bg-card px-3 py-2 text-sm">
                 <span className="font-medium">{label(r.rowIndex)}:</span> {r.errors.join("; ")}
               </li>
             ))}
@@ -47,7 +47,7 @@ export function PreviewStep({
           <h3 className="text-sm font-semibold">Ready to import</h3>
           <ul className="space-y-2" aria-label="Ready to import">
             {ok.slice(0, 50).map((r) => (
-              <li key={r.rowIndex} className="rounded-lg border px-3 py-2 text-sm">
+              <li key={r.rowIndex} className="rounded-xl bg-card px-3 py-2 shadow-card text-sm">
                 <span className="font-medium">{r.member?.name}</span>
                 <span className="text-muted-foreground">
                   {" "}

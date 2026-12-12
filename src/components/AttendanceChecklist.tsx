@@ -55,7 +55,7 @@ export function AttendanceChecklist({ rows, date }: { rows: ChecklistRow[]; date
           const marked = row.attendanceId !== null;
           const sub = [planName(row.status), endsText(row.status)].filter((p) => p && p !== "—").join(" · ");
           return (
-            <li key={row.memberId} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border px-3 py-2">
+            <li key={row.memberId} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-card px-3 py-2 shadow-card">
               <span className="min-w-0">
                 <span className="block truncate font-medium">{row.name}</span>
                 <span className="block truncate text-sm text-muted-foreground">{sub || formatPhone(row.phone)}</span>
@@ -66,7 +66,7 @@ export function AttendanceChecklist({ rows, date }: { rows: ChecklistRow[]; date
                 onClick={() => toggle(row)}
                 disabled={busyIds.includes(row.memberId)}
                 aria-pressed={marked}
-                className={`min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium disabled:opacity-60 ${marked ? "bg-green-100 text-green-900" : "bg-primary text-primary-foreground"}`}
+                className={`min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium disabled:opacity-60 ${marked ? "bg-status-active-bg text-status-active-fg" : "bg-primary text-primary-foreground"}`}
               >
                 {marked ? "✓ Marked" : "Mark attended"}
               </button>

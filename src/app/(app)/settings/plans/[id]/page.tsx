@@ -12,7 +12,7 @@ export default async function EditPlanPage({ params }: PageProps<"/settings/plan
   if (!plan || plan.archivedAt) notFound();
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Edit plan</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Edit plan</h1>
       <PlanForm plan={plan} />
     </section>
   );

@@ -133,7 +133,7 @@ export function ImportWizard({
     const n = done.created;
     return (
       <section className="space-y-5">
-        <h2 className="text-xl font-semibold">Import finished</h2>
+        <h1 className="text-xl font-semibold tracking-tight">Import finished</h1>
         <p data-testid="import-result" className="text-lg font-medium">
           Imported {n} {n === 1 ? "member" : "members"} · {done.skipped} skipped
         </p>

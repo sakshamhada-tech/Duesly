@@ -3,8 +3,9 @@
 import { useActionState } from "react";
 import { saveBusiness, type SettingsState } from "../actions";
 import { SaveStatus } from "../SaveStatus";
+import { inputClass } from "@/lib/ui";
 
-const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const input = inputClass;
 const TYPES = [["gym", "Gym"], ["library", "Library"], ["yoga", "Yoga studio"], ["dance", "Dance class"], ["other", "Other"]] as const;
 
 export function BusinessForm({ name, type, upi }: { name: string; type: string; upi: string }) {

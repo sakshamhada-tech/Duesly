@@ -22,10 +22,10 @@ function draftsFor(type: BusinessType): PlanDraft[] {
   return presetFor(type).plans.map((p) => ({ ...p, price: String(p.pricePaise / 100) }));
 }
 
-const inputClass = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const inputClass = "mt-1 block min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base";
 const primaryBtn =
   "min-h-12 w-full rounded-xl bg-primary px-4 text-base font-medium text-primary-foreground disabled:opacity-60";
-const secondaryBtn = "min-h-12 w-full rounded-xl border px-4 text-base font-medium";
+const secondaryBtn = "min-h-12 w-full rounded-xl border bg-card shadow-card px-4 text-base font-medium";
 
 export function OnboardingForm() {
   const router = useRouter();
@@ -91,7 +91,7 @@ export function OnboardingForm() {
               {TYPES.map((t) => (
                 <label
                   key={t.value}
-                  className="flex min-h-11 items-center gap-2 rounded-lg border px-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                  className="flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3 has-[:checked]:border-accent-text has-[:checked]:bg-accent"
                 >
                   <input
                     type="radio"
@@ -116,7 +116,7 @@ export function OnboardingForm() {
           </p>
           <ul className="space-y-3">
             {plans.map((p, i) => (
-              <li key={p.name} className="rounded-xl border p-3">
+              <li key={p.name} className="rounded-2xl bg-card p-3 shadow-card">
                 <label className="block text-sm font-medium" htmlFor={`price-${i}`}>
                   {p.name} price
                 </label>
@@ -131,7 +131,7 @@ export function OnboardingForm() {
                   <span aria-hidden>₹</span>
                   <input
                     id={`price-${i}`}
-                    className="block min-h-11 w-full rounded-lg border bg-background px-3 text-base"
+                    className="block min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base"
                     inputMode="decimal"
                     value={p.price}
                     onChange={(e) =>
@@ -173,7 +173,7 @@ export function OnboardingForm() {
           </p>
           <Link
             href="/settings/import?from=onboarding"
-            className="flex min-h-12 w-full items-center justify-center rounded-xl border px-4 text-base font-medium"
+            className="flex min-h-12 w-full items-center justify-center rounded-xl border bg-card shadow-card px-4 text-base font-medium"
             onClick={(e) => {
               // Finish setup first, then continue to import.
               e.preventDefault();

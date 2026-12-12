@@ -10,7 +10,7 @@ export default async function RemindPage() {
   const items = await getRemindToday();
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold">Remind today</h2>
+      <h1 className="text-xl font-semibold tracking-tight">Remind today</h1>
       {items.length === 0 ? (
         <p className="text-muted-foreground">Nobody needs a reminder right now. Nice work!</p>
       ) : (

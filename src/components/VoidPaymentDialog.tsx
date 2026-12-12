@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { voidPayment } from "@/app/(app)/members/[id]/pay/actions";
+import { inputClass } from "@/lib/ui";
 
-const input = "mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base";
+const input = inputClass;
 
 export function VoidPaymentDialog({ paymentId, amountLabel, canCancelPeriod }: { paymentId: string; amountLabel: string; canCancelPeriod: boolean }) {
   const router = useRouter();
@@ -32,10 +33,10 @@ export function VoidPaymentDialog({ paymentId, amountLabel, canCancelPeriod }: {
 
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} className="min-h-11 rounded-lg border px-3 text-sm">
+      <button type="button" onClick={() => ref.current?.showModal()} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
         Void
       </button>
-      <dialog ref={ref} aria-label="Void payment" className="m-auto w-[min(92vw,26rem)] rounded-xl border bg-background p-4 text-foreground backdrop:bg-black/40">
+      <dialog ref={ref} aria-label="Void payment" className="m-auto w-[min(92vw,26rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
         <div className="space-y-4">
           <h4 className="font-semibold">Void this payment?</h4>
           <p className="text-sm text-muted-foreground">The {amountLabel} payment stays in the history, marked as voided. It will not count towards your totals.</p>
@@ -55,10 +56,10 @@ export function VoidPaymentDialog({ paymentId, amountLabel, canCancelPeriod }: {
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={submit} disabled={busy} className="min-h-11 rounded-lg bg-destructive px-3 text-sm font-medium text-white disabled:opacity-60">
+            <button type="button" onClick={submit} disabled={busy} className="min-h-11 rounded-xl bg-destructive px-3 text-sm font-semibold text-destructive-foreground disabled:opacity-60">
               Void payment
             </button>
-            <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-lg border px-3 text-sm">
+            <button type="button" onClick={() => ref.current?.close()} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
               Keep payment
             </button>
           </div>

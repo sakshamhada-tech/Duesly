@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { requireBusiness } from "@/data/business";
 import { listMembersWithStatus, type MemberWithStatus } from "@/data/members";
 import { MemberRow } from "@/components/MemberRow";
@@ -60,7 +61,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Members</h2>
+        <h1 className="text-xl font-semibold tracking-tight">Members</h1>
         <Link href="/members/new" className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
           Add member
         </Link>
@@ -74,9 +75,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
           type="search"
           aria-label="Search members"
           placeholder="Search by name or phone"
-          className="min-h-11 w-full rounded-lg border bg-background px-3 text-base"
+          className="min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base"
         />
-        <button type="submit" className="min-h-11 rounded-lg border px-4 text-sm font-medium">
+        <button type="submit" className="min-h-11 rounded-xl border bg-card shadow-card px-4 text-sm font-medium">
           Search
         </button>
       </form>
@@ -124,7 +125,8 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
               {items.map(({ member, status }) => (
                 <tr key={member.id} className="border-b hover:bg-muted/50">
                   <td className="px-3 py-1">
-                    <Link href={`/members/${member.id}`} className="flex min-h-11 items-center font-medium">
+                    <Link href={`/members/${member.id}`} className="flex min-h-11 items-center gap-3 font-medium">
+                      <Avatar name={member.name} size={32} />
                       {member.name}
                     </Link>
                   </td>
