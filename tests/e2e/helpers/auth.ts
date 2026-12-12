@@ -31,3 +31,18 @@ export async function signIn(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Dev sign in" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
 }
+
+/** Sign in and make sure the e2e user has a business (created through the onboarding UI if missing). */
+export async function ensureBusiness(page: Page, name = "FitZone"): Promise<void> {
+  await signIn(page);
+  await page.goto("/home");
+  await page.waitForURL(/\/(home|onboarding)$/);
+  if (!new URL(page.url()).pathname.startsWith("/onboarding")) return;
+  await page.getByLabel("Business name").fill(name);
+  await page.getByRole("radio", { name: "Gym" }).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page.waitForURL(/\/home/);
+}
