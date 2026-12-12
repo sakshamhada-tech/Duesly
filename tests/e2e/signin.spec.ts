@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { signIn } from "./helpers/auth";
 
 // Next.js also renders an empty role="alert" route announcer, so target the error box by its content.
 const errorBox = (page: Page) => page.getByRole("alert").filter({ hasText: "Error code:" });
@@ -29,4 +30,28 @@ test("tokens in the address fragment are listed by name only and removed from th
   await expect(errorBox(page)).toContainText("Error code: no_code · access_token,refresh_token");
   await expect(errorBox(page)).not.toContainText("secret-value");
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
+});
+
+test("the session cookie is HttpOnly, so page scripts cannot read it", async ({ page, context }) => {
+  await signIn(page);
+  const session = (await context.cookies()).filter((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name));
+  expect(session.length).toBeGreaterThan(0);
+  for (const c of session) {
+    expect(c.httpOnly).toBe(true);
+    expect(c.sameSite).toBe("Lax");
+  }
+  expect(await page.evaluate(() => document.cookie)).not.toContain("auth-token");
+});
+
+test("pages send the security headers and a per-request nonce CSP", async ({ request }) => {
+  const a = await request.get("/login");
+  const b = await request.get("/login");
+  const csp = a.headers()["content-security-policy"];
+  expect(csp).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+  expect(csp).toContain("frame-ancestors 'none'");
+  expect(b.headers()["content-security-policy"]).not.toBe(csp);
+  expect(a.headers()["x-frame-options"]).toBe("DENY");
+  expect(a.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(a.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(a.headers()["x-powered-by"]).toBeUndefined();
 });

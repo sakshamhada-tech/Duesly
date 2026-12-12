@@ -10,8 +10,25 @@ const ANON_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0";
 
+/**
+ * Make sure the e2e user exists. Deleting the account deletes the sign-in record too, so after a
+ * delete the user is signed up again (the local stack auto-confirms email sign-ups).
+ */
+export async function ensureUser(): Promise<void> {
+  const supabase = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
+  const { error } = await supabase.auth.signInWithPassword({ email: E2E_EMAIL, password: E2E_PASSWORD });
+  if (!error) {
+    await supabase.auth.signOut({ scope: "local" });
+    return;
+  }
+  const { error: signUpError } = await supabase.auth.signUp({ email: E2E_EMAIL, password: E2E_PASSWORD });
+  if (signUpError) throw signUpError;
+  await supabase.auth.signOut({ scope: "local" });
+}
+
 /** Delete the e2e user's business (as that user) so a test starts from "no business". */
 export async function resetBusiness(): Promise<void> {
+  await ensureUser();
   const supabase = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email: E2E_EMAIL,
@@ -19,12 +36,15 @@ export async function resetBusiness(): Promise<void> {
   });
   if (signInError) throw signInError;
   // Errors with "no business for caller" when there is nothing to delete; that is fine.
-  await supabase.rpc("delete_business");
-  await supabase.auth.signOut();
+  // Deleting also removes the sign-in record, so put the user back for the test.
+  const { error } = await supabase.rpc("delete_business");
+  await supabase.auth.signOut({ scope: "local" });
+  if (!error) await ensureUser();
 }
 
 /** Sign in through the development-only email/password form on /login. */
 export async function signIn(page: Page): Promise<void> {
+  await ensureUser();
   await page.goto("/login");
   await page.getByLabel("Email").fill(E2E_EMAIL);
   await page.getByLabel("Password").fill(E2E_PASSWORD);

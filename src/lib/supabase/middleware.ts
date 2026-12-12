@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
+import { SESSION_COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
 const PROTECTED_PREFIXES = ["/home", "/remind", "/members", "/attendance", "/settings", "/onboarding"];
 
@@ -11,21 +12,31 @@ export function redirectWithCookies(url: URL, from: NextResponse): NextResponse 
   return redirect;
 }
 
-/** Refreshes the Supabase session cookies and redirects logged-out users away from app routes. */
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+/**
+ * Refreshes the Supabase session cookies and redirects logged-out users away from app routes.
+ * `extraRequestHeaders` (the CSP nonce) are forwarded to the page render.
+ */
+export async function updateSession(request: NextRequest, extraRequestHeaders: Record<string, string> = {}) {
+  // Rebuilt after cookies change: request.cookies.set updates request.headers, which is copied here.
+  const next = () => {
+    const headers = new Headers(request.headers);
+    for (const [k, v] of Object.entries(extraRequestHeaders)) headers.set(k, v);
+    return NextResponse.next({ request: { headers } });
+  };
+  let response = next();
 
   const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
     {
+      cookieOptions: SESSION_COOKIE_OPTIONS,
       cookies: {
         getAll() {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = next();
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },

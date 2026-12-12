@@ -194,8 +194,8 @@ test("landing redirects signed-in owners to /home; visitors see the pitch", asyn
   await expect(visitor.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
   await visitor.goto("http://localhost:3000/privacy");
   await expect(visitor.getByText("privacy@lekkaloop.example").first()).toBeVisible();
-  await expect(visitor.getByText("removes your business and all your member data")).toBeVisible();
-  await expect(visitor.getByText(/Google sign-in record \(your email\) stays with our authentication provider/)).toBeVisible();
+  await expect(visitor.getByText(/removes your business, all your member data/)).toBeVisible();
+  await expect(visitor.getByText(/and your sign-in record \(your Google email and name\)/)).toBeVisible();
   await visitor.goto("http://localhost:3000/terms");
   await expect(visitor.getByRole("heading", { name: "Terms" })).toBeVisible();
   await ctx.close();

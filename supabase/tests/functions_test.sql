@@ -208,7 +208,9 @@ select is((select count(*) from public.audit_log where entity_id = 'aaaaaaaa-333
 select throws_ok($$update public.businesses set tier = 'pro'$$, '42501', null, 'client cannot update tier');
 select lives_ok($$update public.businesses set name = 'Biz A renamed'$$, 'client can update name');
 select throws_ok($$insert into public.audit_log (business_id, actor_user_id, entity, entity_id, action) values ('aaaaaaaa-1111-0000-0000-000000000001','bbbbbbbb-0000-0000-0000-000000000001','member','aaaaaaaa-3333-0000-0000-000000000001','edit')$$, '42501', null, 'client cannot forge audit actor');
+set local lekkaloop.trusted_write = 'on'; -- as inside the app's functions
 select lives_ok($$insert into public.audit_log (business_id, entity, entity_id, action) values ('aaaaaaaa-1111-0000-0000-000000000001','member','aaaaaaaa-3333-0000-0000-000000000001','edit')$$, 'audit insert defaults actor to caller');
+set local lekkaloop.trusted_write = '';
 select is((select actor_user_id from public.audit_log where entity_id = 'aaaaaaaa-3333-0000-0000-000000000001' and entity = 'member' and action = 'edit'), 'aaaaaaaa-0000-0000-0000-000000000001'::uuid, 'default actor is auth.uid()');
 
 select * from finish();
