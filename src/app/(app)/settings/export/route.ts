@@ -39,7 +39,7 @@ export async function GET(): Promise<Response> {
   return new Response(new Blob([bytes as BlobPart], { type: "application/zip" }), {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="renewly-export-${todayIST()}.zip"`,
+      "Content-Disposition": `attachment; filename="lekkaloop-export-${todayIST()}.zip"`,
       "Cache-Control": "no-store",
     },
   });

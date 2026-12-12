@@ -116,7 +116,7 @@ test("export downloads a zip with the five CSVs", async ({ page }) => {
   const res = await page.request.get("/settings/export");
   expect(res.status()).toBe(200);
   expect(res.headers()["cache-control"]).toContain("no-store");
-  expect(res.headers()["content-disposition"]).toContain(`renewly-export-${todayIST()}.zip`);
+  expect(res.headers()["content-disposition"]).toContain(`lekkaloop-export-${todayIST()}.zip`);
   const zip = await JSZip.loadAsync(await res.body());
   expect(Object.keys(zip.files).sort()).toEqual(["attendance.csv", "members.csv", "payments.csv", "plans.csv", "subscriptions.csv"]);
   expect(await zip.file("members.csv")!.async("string")).toContain("Priya Sharma");
@@ -193,7 +193,7 @@ test("landing redirects signed-in owners to /home; visitors see the pitch", asyn
   await expect(visitor.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
   await expect(visitor.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
   await visitor.goto("http://localhost:3000/privacy");
-  await expect(visitor.getByText("privacy@renewly.example").first()).toBeVisible();
+  await expect(visitor.getByText("privacy@lekkaloop.example").first()).toBeVisible();
   await expect(visitor.getByText("removes your business and all your member data")).toBeVisible();
   await expect(visitor.getByText(/Google sign-in record \(your email\) stays with our authentication provider/)).toBeVisible();
   await visitor.goto("http://localhost:3000/terms");

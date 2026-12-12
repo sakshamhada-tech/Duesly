@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Page } from "@playwright/test";
 
-export const E2E_EMAIL = process.env.E2E_EMAIL ?? "e2e@renewly.test";
+export const E2E_EMAIL = process.env.E2E_EMAIL ?? "e2e@lekkaloop.test";
 export const E2E_PASSWORD = process.env.E2E_PASSWORD ?? "e2e-test-password-123";
 
 // Local stack defaults (public demo keys printed by `supabase status`); override via env.

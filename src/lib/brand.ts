@@ -1,1 +1,1 @@
-export const APP_NAME = "Renewly";
+export const APP_NAME = "LekkaLoop";
