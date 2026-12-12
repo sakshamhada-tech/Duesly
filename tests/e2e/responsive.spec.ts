@@ -23,7 +23,8 @@ test.beforeEach(async ({ page }) => {
     memberUrl = new URL(page.url()).pathname;
     await page.goto("/settings/plans");
     const href = await page.locator('a[href^="/settings/plans/"]:not([href$="/new"])').first().getAttribute("href");
-    planUrl = href ?? "/settings/plans";
+    if (!href) throw new Error("No seeded plan link found on /settings/plans");
+    planUrl = href;
   }
 });
 
@@ -50,8 +51,12 @@ function pages(): string[] {
 }
 
 async function settle(page: Page, path: string) {
-  await page.goto(path);
+  const response = await page.goto(path);
   await page.waitForLoadState("networkidle");
+  // A 404, or a redirect to /login or /onboarding, would otherwise pass the layout checks silently.
+  expect(response?.status(), `${path} status`).toBe(200);
+  expect(new URL(page.url()).pathname, `${path} final path`).toBe(path);
+  await expect(page.locator("main, h1").first(), `${path} rendered`).toBeVisible();
 }
 
 test("mobile: no horizontal scroll and tap targets are at least 44px", async ({ page }, info) => {
@@ -66,7 +71,7 @@ test("mobile: no horizontal scroll and tap targets are at least 44px", async ({ 
 
     const small = await page.evaluate(() => {
       const out: string[] = [];
-      const sel = 'button, a[role="button"], a[role="menuitem"], nav a, input[type="checkbox"], input[type="radio"], select';
+      const sel = 'button, [role="button"], [role="tab"], a[role="button"], a[role="menuitem"], nav a, input[type="checkbox"], input[type="radio"], select';
       for (const el of document.querySelectorAll<HTMLElement>(sel)) {
         const r = el.getBoundingClientRect();
         const style = getComputedStyle(el);
