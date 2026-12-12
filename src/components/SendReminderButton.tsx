@@ -17,7 +17,8 @@ type Props = {
 type State =
   | { kind: "idle" }
   | { kind: "sent"; url: string; blocked: boolean }
-  | { kind: "already"; url: string };
+  | { kind: "already"; url: string }
+  | { kind: "noLongerDue"; url: string };
 
 const linkBtn = "flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium";
 
@@ -44,6 +45,11 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
       if (!r.ok) {
         w?.close();
         setError(r.error);
+        return;
+      }
+      if (r.noLongerDue) {
+        w?.close();
+        setState({ kind: "noLongerDue", url: r.url });
         return;
       }
       if (r.alreadySent) {
@@ -82,11 +88,23 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
       </div>
     );
   }
+  if (state.kind === "noLongerDue") {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="text-sm font-medium">
+          No reminder needed — already renewed or up to date
+        </p>
+        <a href={state.url} target="_blank" rel="noopener noreferrer" className={linkBtn}>
+          Open chat
+        </a>
+      </div>
+    );
+  }
   if (state.kind === "already") {
     return (
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-sm font-medium">
-          Already sent today
+          Already sent
         </p>
         <a href={state.url} target="_blank" rel="noopener noreferrer" className={linkBtn}>
           Send again

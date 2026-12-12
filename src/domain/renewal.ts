@@ -39,3 +39,16 @@ export function attendanceTarget(subs: Subscription[], plans: Plan[], today: ISO
   if (!inEffect) return { blocked: 'no_active_subscription' };
   return { blocked: inEffect.exhaustedOn !== null ? 'pack_exhausted' : 'expired' };
 }
+
+/** "" means keep as is (null). Anything else must be a whole number of 0 or more, with nothing else in it. */
+export function parseClassesUsed(raw: string): { ok: true; value: number | null } | { ok: false } {
+  const t = raw.trim();
+  if (t === '') return { ok: true, value: null };
+  if (!/^\d{1,6}$/.test(t)) return { ok: false };
+  return { ok: true, value: Number(t) };
+}
+
+/** True when a renewal starting on `startDate` would begin before the running period (ending `currentEnd`) is over. */
+export function overlapsCurrentPeriod(startDate: ISODate, currentEnd: ISODate): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(startDate) && startDate <= currentEnd;
+}

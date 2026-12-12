@@ -60,3 +60,18 @@ describe('needsReminder', () => {
       .toEqual({ trigger: 'before_expiry', templateKey: 'expiring' });
   });
 });
+
+describe('overlapping renewal and anti-spam', () => {
+  it('no trigger when a renewal already started', () => {
+    const s = st([sub({ startDate: '2026-11-01', endDate: '2026-12-14' }), sub({ startDate: TODAY, endDate: '2027-01-11' })]);
+    expect(dueTrigger(s, R, TODAY)).toBeNull();
+  });
+  it('a reminder already logged for (subscription, trigger) is not offered again', () => {
+    const s = endsOn('2026-12-15');
+    const id = s.inEffect!.id;
+    expect(needsReminder(s, R, TODAY, [])).toEqual({ trigger: 'before_expiry', templateKey: 'expiring' });
+    expect(needsReminder(s, R, TODAY, [{ subscriptionId: id, trigger: 'before_expiry', sentAt: '2026-12-12T01:00:00Z' }])).toBeNull();
+    // a different trigger for the same subscription is still offered
+    expect(needsReminder(s, R, TODAY, [{ subscriptionId: id, trigger: 'expiry_day', sentAt: '2026-12-12T01:00:00Z' }])).not.toBeNull();
+  });
+});

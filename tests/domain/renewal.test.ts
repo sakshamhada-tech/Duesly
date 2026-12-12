@@ -72,3 +72,25 @@ describe('attendanceTarget', () => {
     expect(attendanceTarget([], [pack], TODAY)).toEqual({ blocked: 'no_active_subscription' });
   });
 });
+
+import { parseClassesUsed } from '../../src/domain/renewal';
+describe('parseClassesUsed', () => {
+  it('blank keeps as is', () => expect(parseClassesUsed('  ')).toEqual({ ok: true, value: null }));
+  it('whole numbers', () => {
+    expect(parseClassesUsed('0')).toEqual({ ok: true, value: 0 });
+    expect(parseClassesUsed(' 7 ')).toEqual({ ok: true, value: 7 });
+  });
+  it('rejects non-integers instead of silently keeping the old value', () => {
+    for (const bad of ['1O', '1.5', '-1', 'abc', '1e3', '1234567']) expect(parseClassesUsed(bad)).toEqual({ ok: false });
+  });
+});
+
+import { overlapsCurrentPeriod } from '../../src/domain/renewal';
+describe('overlapsCurrentPeriod', () => {
+  it('warns when the start is on or before the current end', () => {
+    expect(overlapsCurrentPeriod('2026-12-12', '2026-12-20')).toBe(true);
+    expect(overlapsCurrentPeriod('2026-12-20', '2026-12-20')).toBe(true);
+  });
+  it('is fine from the day after', () => expect(overlapsCurrentPeriod('2026-12-21', '2026-12-20')).toBe(false));
+  it('ignores a half-typed date', () => expect(overlapsCurrentPeriod('', '2026-12-20')).toBe(false));
+});

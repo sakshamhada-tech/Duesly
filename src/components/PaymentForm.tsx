@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { overlapsCurrentPeriod } from "@/domain/renewal";
 import { planEndDate, formatDateIN } from "@/domain/dates";
 import { parseRupeesToPaise } from "@/domain/money";
 import type { DurationUnit, PaymentMethod } from "@/domain/types";
@@ -23,6 +24,7 @@ export function PaymentForm({
   defaultPlanId,
   defaultStart,
   defaultSubscriptionId,
+  currentEnd,
   today,
 }: {
   memberId: string;
@@ -31,6 +33,8 @@ export function PaymentForm({
   defaultPlanId: string;
   defaultStart: string;
   defaultSubscriptionId: string | null;
+  /** End date of the furthest-ahead running period, or null when nothing is running. */
+  currentEnd: string | null;
   today: string;
 }) {
   const router = useRouter();
@@ -47,6 +51,8 @@ export function PaymentForm({
   const [amount, setAmount] = useState(rupees(initialPlan.pricePaise));
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [paidOn, setPaidOn] = useState(today);
+  // Untouched means "today" at the moment of saving, so an app left open overnight never uses yesterday.
+  const [paidOnEdited, setPaidOnEdited] = useState(false);
   const [note, setNote] = useState("");
 
   const plan = plans.find((p) => p.id === planId) ?? initialPlan;
@@ -64,7 +70,7 @@ export function PaymentForm({
     setBusy(true);
     setError(null);
     try {
-      const common = { amountPaise: paise, method, paidOn, note: note || null, clientRequestId };
+      const common = { amountPaise: paise, method, paidOn: paidOnEdited ? paidOn : undefined, note: note || null, clientRequestId };
       const result = paymentOnly
         ? await recordPaymentOnly({ subscriptionId, ...common })
         : await renewMembership({ memberId, planId, startDate, ...common });
@@ -124,6 +130,11 @@ export function PaymentForm({
             Start date
             <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className={input} />
           </label>
+          {currentEnd && overlapsCurrentPeriod(startDate, currentEnd) && (
+            <p role="alert" className="-mt-3 text-sm text-amber-800">
+              This overlaps the current period, which ends on {formatDateIN(currentEnd)}.
+            </p>
+          )}
           {endPreview && <p className="-mt-3 text-sm text-muted-foreground">Ends {formatDateIN(endPreview)}</p>}
         </>
       )}
@@ -143,7 +154,10 @@ export function PaymentForm({
       </label>
       <label className="block text-sm font-medium">
         Paid on
-        <input type="date" required value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className={input} />
+        <input type="date" required value={paidOn} onChange={(e) => {
+            setPaidOn(e.target.value);
+            setPaidOnEdited(true);
+          }} className={input} />
       </label>
       <label className="block text-sm font-medium">
         Note (optional)

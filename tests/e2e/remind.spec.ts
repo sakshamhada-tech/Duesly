@@ -72,7 +72,6 @@ async function stubWhatsApp(context: BrowserContext, projectName: string): Promi
 }
 
 test("Remind today lists due members, sends, and Home reflects it", async ({ page, context }, testInfo) => {
-  const today = todayIST();
   const { endAsha } = await seed(page);
   const opened = await stubWhatsApp(context, testInfo.project.name);
 
@@ -124,7 +123,7 @@ test("Remind today lists due members, sends, and Home reflects it", async ({ pag
   await expect(page.getByRole("link", { name: /Lapsed\s*1/ })).toBeVisible();
 });
 
-test("a stale tab cannot re-send: shows Already sent today and the overdue wording", async ({ page, context }, testInfo) => {
+test("a stale tab cannot re-send: shows Already sent and the overdue wording", async ({ page, context }, testInfo) => {
   await seed(page);
   const opened = await stubWhatsApp(context, testInfo.project.name);
 
@@ -140,7 +139,7 @@ test("a stale tab cannot re-send: shows Already sent today and the overdue wordi
 
   const row = stale.getByTestId("remind-row").filter({ hasText: "Bala Iyer" });
   await row.getByRole("link", { name: "Send" }).click();
-  await expect(row.getByRole("status")).toHaveText("Already sent today");
+  await expect(row.getByRole("status")).toHaveText("Already sent");
   await stale.waitForTimeout(500);
   expect(opened.length).toBe(1); // nothing was opened automatically
 
@@ -148,4 +147,86 @@ test("a stale tab cannot re-send: shows Already sent today and the overdue wordi
   const msg = decodeURIComponent(again!.split("?text=")[1]);
   expect(msg).toContain("ended on"); // overdue template, not "ends on"
   expect(msg).not.toContain("ends on");
+});
+
+const greeting = (first: string) => `Hi ${first}, this is FitZone.`;
+const waText = (href: string) => decodeURIComponent(href.split("?text=")[1]);
+
+test("a member with an upcoming renewal gets the plain greeting from their page", async ({ page }) => {
+  await seed(page); // Dev Menon has a renewal queued
+  await page.goto("/members?q=Dev");
+  await page.getByRole("link", { name: /Dev Menon/ }).click();
+  await page.waitForURL(/\/members\/[0-9a-f-]{36}$/);
+  const href = await page.getByRole("link", { name: "WhatsApp" }).getAttribute("href");
+  expect(waText(href!)).toBe(greeting("Dev"));
+});
+
+test("a renewal that starts today while the old period runs counts as renewed", async ({ page, context }, testInfo) => {
+  const opened = await stubWhatsApp(context, testInfo.project.name);
+  const today = todayIST();
+  const end = addDays(today, 2);
+  await addMemberPaid(page, "Asha Rao", "98765 00001", startForEnd(end));
+  await page.goto("/remind", { waitUntil: "networkidle" });
+  await expect(page.getByTestId("remind-row")).toHaveCount(1);
+
+  // A second tab still shows Asha as due.
+  const stale = await context.newPage();
+  await stale.goto("/remind", { waitUntil: "networkidle" });
+  await expect(stale.getByTestId("remind-row")).toHaveCount(1);
+
+  // Renew from today, which overlaps the running period: the form warns about it.
+  await page.goto("/members?q=Asha");
+  await page.getByRole("link", { name: /Asha Rao/ }).click();
+  await page.waitForURL(/\/members\/[0-9a-f-]{36}$/);
+  await page.getByRole("link", { name: "Record payment" }).click();
+  await page.waitForURL(/\/pay$/);
+  await expect(page.getByText("This overlaps the current period")).toHaveCount(0);
+  await page.getByLabel("Start date").fill(today);
+  await expect(page.getByText(`This overlaps the current period, which ends on ${formatDateIN(end)}.`)).toBeVisible();
+  await page.getByRole("button", { name: "Save payment" }).click();
+  await page.waitForURL(/\/members\/[0-9a-f-]{36}$/);
+
+  await expect(page.getByTestId("member-status")).toContainText("Active");
+  const href = await page.getByRole("link", { name: "WhatsApp" }).getAttribute("href");
+  expect(waText(href!)).toBe(greeting("Asha"));
+  await page.goto("/remind", { waitUntil: "networkidle" });
+  await expect(page.getByTestId("remind-row")).toHaveCount(0);
+
+  // The stale tab's Send finds nothing due: no auto-open, a plain note, and a greeting link only.
+  const row = stale.getByTestId("remind-row");
+  await row.getByRole("link", { name: "Send" }).click();
+  await expect(row.getByRole("status")).toContainText("No reminder needed");
+  await stale.waitForTimeout(500);
+  expect(opened.length).toBe(0);
+  const chat = await row.getByRole("link", { name: "Open chat" }).getAttribute("href");
+  expect(waText(chat!)).toBe(greeting("Asha"));
+});
+
+test("a stale Remind page still logs the trigger that is actually due", async ({ page, context }, testInfo) => {
+  const opened = await stubWhatsApp(context, testInfo.project.name);
+  const today = todayIST();
+  await addMemberPaid(page, "Asha Rao", "98765 00001", startForEnd(addDays(today, 2)));
+
+  const stale = await context.newPage();
+  await stale.goto("/remind", { waitUntil: "networkidle" });
+  await expect(stale.getByTestId("remind-row").filter({ hasText: "Asha Rao" })).toContainText("Ends in 2 days");
+
+  // Her period now ends today, so the due trigger changes from before_expiry to expiry_day.
+  await page.goto("/members?q=Asha");
+  await page.getByRole("link", { name: /Asha Rao/ }).click();
+  await page.waitForURL(/\/members\/[0-9a-f-]{36}$/);
+  await page.getByTestId("subscription-item").first().getByRole("button", { name: "Edit period" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("End date").fill(today);
+  await dialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByTestId("member-status")).toContainText(`Ends ${formatDateIN(today)}`);
+
+  const row = stale.getByTestId("remind-row").filter({ hasText: "Asha Rao" });
+  await row.getByRole("link", { name: "Send" }).click();
+  await expect(row.getByRole("status")).toHaveText("Sent");
+  await expect.poll(() => opened.length).toBe(1);
+
+  // It was logged (against the due trigger), so she is not offered again.
+  await stale.goto("/remind", { waitUntil: "networkidle" });
+  await expect(stale.getByTestId("remind-row")).toHaveCount(0);
 });

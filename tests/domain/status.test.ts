@@ -118,3 +118,29 @@ describe('helpers', () => {
     expect(upcomingSubscription([u1, u2], TODAY)?.id).toBe(u2.id);
   });
 });
+
+describe('overlapping renewal', () => {
+  it('a renewal started today while the old period runs counts as renewed', () => {
+    const old = time('2026-12-14');
+    const renewal = sub({ startDate: TODAY, endDate: '2027-01-11' });
+    const r = memberStatus([old, renewal], TODAY, R);
+    expect(r.status).toBe('active');
+    expect(r.renewedBy?.id).toBe(renewal.id);
+  });
+  it('a renewal that ends no later is not a renewal', () => {
+    const r = memberStatus([time('2026-12-14'), sub({ startDate: TODAY, endDate: '2026-12-14' })], TODAY, R);
+    expect(r.status).toBe('due_soon');
+    expect(r.renewedBy).toBeNull();
+  });
+  it('a cancelled overlapping renewal is ignored', () => {
+    const r = memberStatus([time('2026-12-14'), sub({ startDate: TODAY, endDate: '2027-01-11', cancelledAt: '2026-12-12T00:00:00Z' })], TODAY, R);
+    expect(r.status).toBe('due_soon');
+  });
+  it('class pack: new pack started while the old one has few classes left', () => {
+    const old = pack(9);
+    const fresh = pack(0, { startDate: TODAY, endDate: '2027-03-01' });
+    const r = memberStatus([old, fresh], TODAY, R);
+    expect(r.status).toBe('active');
+    expect(r.renewedBy?.id).toBe(fresh.id);
+  });
+});

@@ -99,11 +99,16 @@ export async function getRemindToday(): Promise<RemindItem[]> {
   return items.sort((a, b) => rank(a) - rank(b) || a.member.name.localeCompare(b.member.name));
 }
 
+/** A plain "Hi <name>, this is <business>." chat link. The member must have a phone. */
+export function greetingUrl(business: Business, member: Member): string {
+  return whatsappUrl(member.phoneE164 ?? "", `Hi ${firstName(member.name)}, this is ${business.name}.`);
+}
+
 export type MemberReminder =
   | { kind: "due"; subscriptionId: string; trigger: ReminderTrigger; url: string }
   | { kind: "plain"; url: string };
 
-/** What the member page's WhatsApp button does: the due reminder (logged), else a plain "expiring" message. */
+/** What the member page's WhatsApp button does: the due reminder (logged), else a plain message (greeting when already renewed). */
 export async function getMemberReminder(member: Member, st: StatusResult): Promise<MemberReminder | null> {
   const business = await requireBusiness();
   if (!member.phoneE164) return null;
@@ -115,8 +120,10 @@ export async function getMemberReminder(member: Member, st: StatusResult): Promi
     // `alreadySent` is re-checked by logReminder on tap; the page only needs the due trigger.
     if (built) return { kind: "due", subscriptionId: sub.id, trigger: trig, url: built.url };
   }
+  // Already renewed or up to date: a plain greeting, never an amount or a date.
+  if (st.upcoming || st.renewedBy || st.status === "active") return { kind: "plain", url: greetingUrl(business, member) };
   const built = buildReminder(business, plans, member, st, "expiring");
   if (built) return { kind: "plain", url: built.url };
   // No plan to talk about: just open the chat with a greeting.
-  return { kind: "plain", url: whatsappUrl(member.phoneE164, `Hi ${firstName(member.name)}, this is ${business.name}.`) };
+  return { kind: "plain", url: greetingUrl(business, member) };
 }

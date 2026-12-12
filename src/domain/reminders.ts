@@ -6,7 +6,7 @@ export type ReminderTrigger = 'before_expiry' | 'expiry_day' | `overdue_${number
 export type TemplateKey = 'expiring' | 'overdue' | 'lowClasses';
 
 export function dueTrigger(st: StatusResult, r: ReminderSettings, today: ISODate): ReminderTrigger | null {
-  if (st.status === 'lapsed' || st.status === 'no_plan' || st.upcoming !== null) return null;
+  if (st.status === 'lapsed' || st.status === 'no_plan' || st.upcoming !== null || st.renewedBy !== null) return null;
   const sub = st.inEffect;
   if (!sub) return null;
 

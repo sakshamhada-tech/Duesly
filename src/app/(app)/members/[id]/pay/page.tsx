@@ -57,6 +57,7 @@ export default async function PayPage({ params }: PageProps<"/members/[id]/pay">
           defaultPlanId={defaultPlanId}
           defaultStart={defaultStart}
           defaultSubscriptionId={inEffect && inEffect.cancelledAt === null ? inEffect.id : null}
+          currentEnd={running[0]?.endDate ?? null}
           today={today}
         />
       )}

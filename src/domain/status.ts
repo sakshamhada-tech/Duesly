@@ -7,6 +7,8 @@ export interface StatusResult {
   status: MemberStatus;
   inEffect: Subscription | null;
   upcoming: Subscription | null;
+  /** A later, non-cancelled subscription that has already started and ends after the one in effect. */
+  renewedBy: Subscription | null;
   classesLeft: number | null;
   lastValidDay: ISODate | null;
   daysToExpiry: number | null;
@@ -42,9 +44,18 @@ export function upcomingSubscription(subs: Subscription[], today: ISODate): Subs
   return future[0] ?? null;
 }
 
+function overlappingRenewal(subs: Subscription[], inEffect: Subscription | null, today: ISODate): Subscription | null {
+  if (!inEffect || isEnded(inEffect, today)) return null;
+  const later = live(subs).filter((s) =>
+    s.id !== inEffect.id && s.startDate <= today && s.startDate >= inEffect.startDate && !isEnded(s, today) && s.endDate > inEffect.endDate,
+  );
+  return later.sort((a, b) => b.endDate.localeCompare(a.endDate))[0] ?? null;
+}
+
 export function memberStatus(subs: Subscription[], today: ISODate, r: ReminderSettings): StatusResult {
   const inEffect = subscriptionInEffect(subs, today);
   const upcoming = upcomingSubscription(subs, today);
+  const renewedBy = overlappingRenewal(subs, inEffect, today);
   const ended = inEffect !== null && isEnded(inEffect, today);
   const lvd = inEffect ? lastValidDay(inEffect) : null;
   const left = inEffect ? classesLeft(inEffect) : null;
@@ -53,12 +64,12 @@ export function memberStatus(subs: Subscription[], today: ISODate, r: ReminderSe
 
   let status: MemberStatus;
   if (!inEffect && !upcoming) status = 'no_plan';
-  else if (upcoming) status = 'active';
+  else if (upcoming || renewedBy) status = 'active';
   else if (!ended) {
     const soon = (daysToExpiry !== null && daysToExpiry <= r.remindDaysBefore) ||
       (left !== null && left <= r.lowClassesThreshold);
     status = soon ? 'due_soon' : 'active';
   } else status = (daysSinceExpiry ?? 0) <= r.lapseAfterDays ? 'overdue' : 'lapsed';
 
-  return { status, inEffect, upcoming, classesLeft: left, lastValidDay: lvd, daysToExpiry, daysSinceExpiry };
+  return { status, inEffect, upcoming, renewedBy, classesLeft: left, lastValidDay: lvd, daysToExpiry, daysSinceExpiry };
 }
