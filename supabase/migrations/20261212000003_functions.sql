@@ -388,9 +388,8 @@ begin
       set start_date = v_new.start_date, end_date = v_new.end_date,
           classes_used = v_new.classes_used, exhausted_on = v_new.exhausted_on
       where id = v_sub.id;
-      if p_restart_start is not null then
-        perform public.write_audit('subscription', v_sub.id, 'edit', to_jsonb(v_sub), to_jsonb(v_new));
-      end if;
+      select * into v_new from public.subscriptions where id = v_sub.id;
+      perform public.write_audit('subscription', v_sub.id, 'edit', to_jsonb(v_sub), to_jsonb(v_new));
     end if;
   end if;
 
@@ -407,6 +406,7 @@ as $$
 declare
   v_att public.attendance;
   v_sub public.subscriptions;
+  v_new public.subscriptions;
 begin
   select * into v_att from public.attendance where id = p_attendance_id for update;
   if not found then
@@ -422,7 +422,9 @@ begin
       update public.subscriptions
       set classes_used = classes_used - 1,
           exhausted_on = case when classes_used - 1 < classes_total then null else exhausted_on end
-      where id = v_sub.id;
+      where id = v_sub.id
+      returning * into v_new;
+      perform public.write_audit('subscription', v_sub.id, 'edit', to_jsonb(v_sub), to_jsonb(v_new));
     end if;
   end if;
 
@@ -529,6 +531,18 @@ begin
 
   delete from public.attendance where member_id = p_member_id and business_id = v_biz;
   delete from public.reminder_log where member_id = p_member_id and business_id = v_biz;
+
+  -- free-text fields on kept payments/subscriptions may name people
+  update public.payments set note = null, void_reason = null
+  where member_id = p_member_id and business_id = v_biz;
+  update public.subscriptions set cancel_reason = null
+  where member_id = p_member_id and business_id = v_biz;
+  update public.audit_log
+  set before = before - 'note' - 'void_reason' - 'cancel_reason',
+      after = after - 'note' - 'void_reason' - 'cancel_reason'
+  where business_id = v_biz
+    and ((entity = 'payment' and entity_id in (select id from public.payments where member_id = p_member_id and business_id = v_biz))
+      or (entity = 'subscription' and entity_id in (select id from public.subscriptions where member_id = p_member_id and business_id = v_biz)));
 
   -- earlier audit rows about this member may carry personal data: blank them
   update public.audit_log set before = null, after = null

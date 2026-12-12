@@ -1,5 +1,5 @@
 begin;
-select plan(80);
+select plan(90);
 
 -- Fixtures (as postgres, bypasses RLS)
 insert into auth.users (id) values
@@ -134,10 +134,13 @@ select is((select id from a1), (select id from a2), 'mark_attended twice same da
 select is((select count(*) from public.attendance where member_id = 'aaaaaaaa-3333-0000-0000-000000000002')::int, 1, 'mark_attended twice: 1 attendance row');
 select is((select classes_used from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r2m)), 1, 'mark_attended twice: classes_used +1 only');
 select is((select exhausted_on from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r2m)), null, 'not exhausted after 1 class');
+select is((select count(*) from public.audit_log where entity = 'subscription' and action = 'edit' and entity_id = (select (r->>'subscription_id')::uuid from r2m))::int, 1, 'first attendance audited once; already-attended no-op adds none');
 select lives_ok($$select public.mark_attended('aaaaaaaa-3333-0000-0000-000000000002', (select (r->>'subscription_id')::uuid from r2m), d::date, null, null) from (select d from generate_series('2027-01-02'::date,'2027-01-10','1 day') d order by d) s$$, 'mark 9 more classes');
 select is((select classes_used from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r2m)), 10, '10 classes used');
 select is((select exhausted_on from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r2m)), '2027-01-10'::date, '10th class sets exhausted_on');
 
+select is((select count(*) from public.audit_log where entity = 'subscription' and action = 'edit' and entity_id = (select (r->>'subscription_id')::uuid from r2m))::int, 10, 'each counted attendance wrote one subscription edit audit row');
+select is((select (before->>'classes_used') || '>' || (after->>'classes_used') from public.audit_log where entity = 'subscription' and action = 'edit' and entity_id = (select (r->>'subscription_id')::uuid from r2m) and after->>'classes_used' = '10'), '9>10', 'attendance audit has before/after classes_used');
 -- undo_attendance
 select throws_ok($$select public.undo_attendance((select id from public.attendance where member_id = 'aaaaaaaa-3333-0000-0000-000000000002' and attended_on = '2027-01-10'), '2020-01-01')$$, null, null, 'undo with a different day raises');
 select is((select classes_used from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r2m)), 10, 'failed undo changes nothing');
@@ -145,6 +148,8 @@ select lives_ok($$select public.undo_attendance((select id from public.attendanc
 select is((select classes_used from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r2m)), 9, 'undo decrements classes_used');
 select is((select exhausted_on from public.subscriptions where id = (select (r->>'subscription_id')::uuid from r2m)), null, 'undo clears exhausted_on');
 select is((select count(*) from public.attendance where member_id = 'aaaaaaaa-3333-0000-0000-000000000002')::int, 9, 'undo deletes the attendance row');
+select is((select count(*) from public.audit_log where entity = 'subscription' and action = 'edit' and entity_id = (select (r->>'subscription_id')::uuid from r2m))::int, 11, 'undo wrote exactly one more audit row');
+select is((select (before->>'classes_used') || '>' || (after->>'classes_used') from public.audit_log where entity = 'subscription' and action = 'edit' and entity_id = (select (r->>'subscription_id')::uuid from r2m) and after->>'classes_used' = '9' and before->>'classes_used' = '10'), '10>9', 'undo audit has before/after classes_used');
 
 -- time plan: attendance recorded, no increment
 create temp table r4 as select public.renew_membership(
@@ -176,6 +181,8 @@ create temp table r3 as select public.renew_membership(
 insert into public.reminder_log (business_id, member_id, subscription_id, trigger) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000003',(select (r->>'subscription_id')::uuid from r3),'before_expiry');
 insert into public.audit_log (business_id, entity, entity_id, action, before, after) values ('aaaaaaaa-1111-0000-0000-000000000001','member','aaaaaaaa-3333-0000-0000-000000000003','edit','{"name":"Secret Name","phone_e164":"+919800000003"}','{"name":"Secret Name"}');
 
+select lives_ok($$select public.void_payment((select (r->>'payment_id')::uuid from r3), 'Ann dad +919800000003', true)$$, 'void payment with PII reason');
+update public.payments set note = 'Ann paid via her dad +919800000003' where id = (select (r->>'payment_id')::uuid from r3);
 set local request.jwt.claims = '{"sub":"bbbbbbbb-0000-0000-0000-000000000001","role":"authenticated"}';
 select throws_ok($$select public.erase_member('aaaaaaaa-3333-0000-0000-000000000003')$$, null, null, 'B cannot erase A member');
 select throws_ok($$select public.void_payment('aaaaaaaa-5555-0000-0000-000000000001', null, false)$$, null, null, 'B voiding a nonexistent/foreign payment raises');
@@ -186,6 +193,10 @@ set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","r
 select lives_ok($$select public.erase_member('aaaaaaaa-3333-0000-0000-000000000003')$$, 'erase_member works for owner');
 select is((select name || '/' || coalesce(phone_e164,'null') || '/' || coalesce(notes,'null') || '/' || (archived_at is not null) from public.members where id = 'aaaaaaaa-3333-0000-0000-000000000003'), 'Erased member/null/null/true', 'erase anonymises and archives');
 select is((select count(*) from public.payments where member_id = 'aaaaaaaa-3333-0000-0000-000000000003')::int, 1, 'erase keeps payments');
+select is((select amount_paise from public.payments where member_id = 'aaaaaaaa-3333-0000-0000-000000000003'), 150000, 'erase keeps payment amount');
+select is((select count(*) from public.payments where member_id = 'aaaaaaaa-3333-0000-0000-000000000003' and (note is not null or void_reason is not null))::int, 0, 'erase clears payment note and void_reason');
+select is((select count(*) from public.subscriptions where member_id = 'aaaaaaaa-3333-0000-0000-000000000003' and cancel_reason is not null)::int, 0, 'erase clears cancel_reason');
+select is((select count(*) from public.audit_log where entity in ('payment','subscription') and entity_id in ((select (r->>'payment_id')::uuid from r3), (select (r->>'subscription_id')::uuid from r3)) and (coalesce(before::text,'') || coalesce(after::text,'')) ~ 'Ann|dad|9198000|"note"|void_reason|cancel_reason')::int, 0, 'no free text left in payment/subscription audit rows');
 select is((select count(*) from public.subscriptions where member_id = 'aaaaaaaa-3333-0000-0000-000000000003')::int, 1, 'erase keeps subscriptions');
 select is((select count(*) from public.attendance where member_id = 'aaaaaaaa-3333-0000-0000-000000000003')::int + (select count(*) from public.reminder_log where member_id = 'aaaaaaaa-3333-0000-0000-000000000003')::int, 0, 'erase deletes attendance and reminders');
 select is((select count(*) from public.audit_log where entity = 'member' and action = 'erase' and entity_id = 'aaaaaaaa-3333-0000-0000-000000000003')::int, 1, 'erase audited');
