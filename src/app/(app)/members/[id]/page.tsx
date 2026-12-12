@@ -4,7 +4,8 @@ import { requireBusiness } from "@/data/business";
 import { getMemberDetail } from "@/data/members";
 import { MemberStatusCard } from "@/components/MemberStatusCard";
 import { formatPhone } from "@/lib/memberDisplay";
-import { formatDateIN } from "@/domain/dates";
+import { formatDateIN, todayIST } from "@/domain/dates";
+import { MarkAttendedButton } from "@/components/MarkAttendedButton";
 import { listPlans } from "@/data/plans";
 import { HistoryList } from "@/components/HistoryList";
 import { ArchiveButton } from "../ArchiveButton";
@@ -38,10 +39,8 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
         <Link href={`/members/${member.id}/pay`} className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground">
           Record payment
         </Link>
-        {/* Mark attended and WhatsApp are filled in by later tasks */}
-        <button type="button" disabled className={disabledBtn}>
-          Mark attended
-        </button>
+        <MarkAttendedButton memberId={member.id} today={todayIST()} prominent={status.inEffect?.kind === "class_pack"} />
+        {/* WhatsApp is filled in by a later task */}
         <button type="button" disabled className={`${disabledBtn} col-span-2`}>
           WhatsApp
         </button>

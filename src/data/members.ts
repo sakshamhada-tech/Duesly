@@ -15,7 +15,7 @@ type MemberRow = {
   archived_at: string | null;
 };
 
-type SubRow = {
+export type SubRow = {
   id: string;
   member_id: string;
   plan_id: string;
@@ -40,7 +40,7 @@ const toMember = (r: MemberRow): Member => ({
   archivedAt: r.archived_at,
 });
 
-const toSub = (r: SubRow): Subscription => ({
+export const toSub = (r: SubRow): Subscription => ({
   id: r.id,
   memberId: r.member_id,
   planId: r.plan_id,
