@@ -20,7 +20,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "Track memberships and send WhatsApp renewal reminders in one tap.",
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  // Listed explicitly: setting `icons` here replaces the automatic src/app/icon.png link.
+  icons: { icon: { url: "/icon.png", type: "image/png" }, apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
 };
 

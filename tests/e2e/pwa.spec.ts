@@ -71,3 +71,12 @@ test("authenticated pages and data are never cached by the service worker", asyn
   }
   expect(cached).toContain("/offline");
 });
+
+test("pages link the new tab icon and the home-screen icon", async ({ page, request }) => {
+  await page.goto("/privacy");
+  const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  expect(icon).toMatch(/^\/icon\.png/);
+  const res = await request.get(icon!);
+  expect(res.headers()["content-type"]).toContain("image/png");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/apple-touch-icon.png");
+});
