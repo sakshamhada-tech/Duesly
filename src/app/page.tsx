@@ -11,5 +11,5 @@ export default async function Landing() {
   } = await supabase.auth.getUser();
   if (user && (await getCurrentBusiness())) redirect("/home");
 
-  return <SignInHero actions={(surface) => <GoogleButton variant={surface === "phone" ? "dark" : "auto"} />} />;
+  return <SignInHero actions={<GoogleButton variant="dark" />} />;
 }
