@@ -103,8 +103,7 @@ with d as (delete from public.subscriptions where id = 'aaaaaaaa-4444-0000-0000-
 select is((select count(*) from d)::int, 0, 'client cannot delete own subscription');
 with d as (delete from public.plans where id = 'aaaaaaaa-2222-0000-0000-000000000001' returning 1)
 select is((select count(*) from d)::int, 0, 'client cannot delete own plan');
-with d as (delete from public.businesses returning 1)
-select is((select count(*) from d)::int, 0, 'client cannot delete own business');
+select throws_ok($$delete from public.businesses$$, '42501', null, 'client cannot delete own business');
 select is((select count(*) from public.payments)::int, 1, 'A payments intact after delete attempts');
 select throws_ok($$update public.members set business_id = 'bbbbbbbb-1111-0000-0000-000000000001' where id = 'aaaaaaaa-3333-0000-0000-000000000001'$$, '42501', null, 'cannot move member to B business');
 
@@ -113,11 +112,9 @@ reset role;
 set local request.jwt.claims = '';
 set local role anon;
 select is(
-  (select count(*) from public.businesses)::int + (select count(*) from public.business_users)::int
-  + (select count(*) from public.plans)::int + (select count(*) from public.members)::int
-  + (select count(*) from public.subscriptions)::int + (select count(*) from public.payments)::int
-  + (select count(*) from public.attendance)::int + (select count(*) from public.reminder_log)::int
-  + (select count(*) from public.audit_log)::int, 0, 'anon sees 0 rows everywhere');
+  (select count(*) from unnest(array['businesses','business_users','plans','members','subscriptions','payments','attendance','reminder_log','audit_log']) t
+   where has_table_privilege('anon', 'public.' || t, 'select'))::int,
+  0, 'anon cannot read any table');
 
 reset role;
 -- Postgres: payments survive

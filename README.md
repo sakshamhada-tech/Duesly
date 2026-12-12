@@ -45,7 +45,7 @@ Always browse at `localhost`, not `127.0.0.1` (auth cookies and redirect URLs ar
 ### 1. Hosted Supabase project
 
 1. Create a project at supabase.com. Note the project ref, URL, anon key and service-role key (Project Settings, API).
-2. Link and push the schema: `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`. Do not run the seed on the hosted project.
+2. Link and push the schema: `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push --remote` (this CLI targets the local stack unless you pass `--remote`). Do not run the seed or `db reset` on the hosted project.
 3. Authentication, Providers, **Email: disable it**, so only Google sign-in works.
 4. Authentication, URL Configuration: set **Site URL** to your production URL (for example `https://renewly.vercel.app`) and add `https://<your-domain>/auth/callback` to **Redirect URLs** (also add `http://localhost:3000/auth/callback` if you want to test Google locally against the hosted project).
 
