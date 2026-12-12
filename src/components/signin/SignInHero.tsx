@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Check, Lock, Sparkles } from "lucide-react";
 import { APP_NAME } from "@/lib/brand";
 import { LogoMark } from "@/components/LogoMark";
+import { AppPreview, WhatsAppPreview } from "./AppPreview";
+
+const MADE_FOR = ["🏋️ Gyms", "📚 Libraries", "🧘 Yoga studios", "💃 Dance classes", "🥋 Coaching"];
 
 const BENEFITS = [
   "See who is overdue or ending soon, at a glance",
@@ -13,7 +16,8 @@ export type SignInSurface = "phone" | "desktop";
 
 /**
  * The sign-in pitch shared by the landing page and /login (design spec: "Sign-in page and landing page").
- * Phone: one navy page. Laptop (lg+): navy story on the left, a sign-in card on the right.
+ * Phone: one navy page. Laptop (lg+): the pitch over a large app preview on the left ("product showcase"),
+ * sign-in on a calm panel on the right.
  * `actions` renders the Google button (and any alerts) for each surface; only one surface is visible at a time.
  */
 export function SignInHero({
@@ -25,29 +29,29 @@ export function SignInHero({
   footer?: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh flex-1 flex-col lg:grid lg:grid-cols-[55fr_45fr] lg:grid-rows-[1fr_auto]">
-      <section className="relative isolate flex flex-1 flex-col overflow-hidden lg:row-span-2 bg-[radial-gradient(120%_70%_at_50%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.75rem+env(safe-area-inset-top))] text-[#eceef5] lg:justify-center lg:bg-[radial-gradient(120%_90%_at_0%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] lg:px-14 lg:py-12">
+    <main className="flex min-h-dvh flex-1 flex-col lg:grid lg:grid-cols-[58fr_42fr] lg:grid-rows-[1fr_auto]">
+      <section className="relative isolate flex flex-1 flex-col overflow-hidden lg:row-span-2 bg-[radial-gradient(120%_70%_at_50%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.75rem+env(safe-area-inset-top))] text-[#eceef5] lg:min-h-[44rem] lg:bg-[radial-gradient(90%_80%_at_20%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] lg:px-14 lg:pb-0 lg:pt-10">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-20 -top-16 -z-10 size-64 rounded-full bg-[radial-gradient(circle,rgb(245_158_11/0.35),transparent_70%)] lg:-top-24 lg:right-0 lg:size-80"
+          className="pointer-events-none absolute -right-20 -top-16 -z-10 size-64 rounded-full bg-[radial-gradient(circle,rgb(245_158_11/0.35),transparent_70%)] lg:-right-24 lg:top-40 lg:size-[28rem]"
         />
-        <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight lg:absolute lg:left-14 lg:top-8">
+        <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
           <LogoMark size={32} />
           {APP_NAME}
         </div>
 
-        <div className="mx-auto w-full max-w-md lg:mx-0">
-          <h1 className="mt-10 text-[1.75rem] font-bold leading-[1.15] tracking-tight lg:mt-0 lg:text-[2.5rem]">
+        <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-xl">
+          <h1 className="mt-10 text-[1.75rem] font-bold leading-[1.15] tracking-tight lg:mt-[clamp(2rem,7vh,5rem)] lg:text-[3.25rem] lg:leading-[1.05]">
             Never miss a <span className="text-[#fbbf24]">renewal</span> again.
           </h1>
-          <p className="mt-3 text-[0.95rem] leading-relaxed text-[#eceef5]/80">
+          <p className="mt-3 text-[0.95rem] leading-relaxed text-[#eceef5]/80 lg:mt-4 lg:max-w-md lg:text-base">
             Track memberships for your gym, library or studio, and send WhatsApp reminders in one tap.
           </p>
 
           {/* An illustration of the Home screen, not real figures. */}
           <div
             aria-hidden
-            className="mt-6 grid grid-cols-3 rounded-2xl border border-white/10 bg-white/[0.07] px-1.5 py-3.5 backdrop-blur-sm"
+            className="mt-6 grid grid-cols-3 rounded-2xl lg:hidden border border-white/10 bg-white/[0.07] px-1.5 py-3.5 backdrop-blur-sm"
           >
             {[
               { label: "Overdue", value: "3", tone: "text-[#f87171]" },
@@ -61,7 +65,7 @@ export function SignInHero({
             ))}
           </div>
 
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-6 space-y-3 lg:hidden">
             {BENEFITS.map((b) => (
               <li key={b} className="flex items-start gap-2.5 text-sm text-[#dfe2ee]">
                 <span aria-hidden className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-[#f59e0b]/20 text-[#f59e0b]">
@@ -71,6 +75,11 @@ export function SignInHero({
               </li>
             ))}
           </ul>
+        </div>
+
+        <div className="relative mt-12 hidden flex-1 lg:block">
+          <WhatsAppPreview className="absolute right-10 top-0 z-10 xl:right-16" />
+          <AppPreview className="absolute inset-x-0 -right-14 bottom-0 top-24" />
         </div>
 
         <div className="mx-auto mt-auto w-full max-w-md space-y-4 pt-8 lg:hidden">
@@ -89,7 +98,7 @@ export function SignInHero({
       </section>
 
       <section className="hidden items-center justify-center bg-background p-10 lg:flex">
-        <div className="w-full max-w-xs">
+        <div className="w-full max-w-sm">
           <LogoMark size={36} />
           <h2 className="mt-4 text-2xl font-bold tracking-tight">Welcome to {APP_NAME}</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">Sign in to manage your members and renewals.</p>
@@ -104,7 +113,18 @@ export function SignInHero({
               Free during beta
             </span>
           </div>
-          <p className="mt-5 border-t pt-4 text-xs text-muted-foreground">
+          <div className="mt-7 border-t pt-5">
+            <p className="text-xs text-muted-foreground">Made for</p>
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {MADE_FOR.map((m) => (
+                <li key={m} className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs">
+                  <span aria-hidden>{m.slice(0, m.indexOf(" "))}</span>
+                  {m.slice(m.indexOf(" ") + 1)}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-6 text-xs text-muted-foreground">
             By continuing you agree to our{" "}
             <Link href="/terms" className="underline underline-offset-2">
               Terms

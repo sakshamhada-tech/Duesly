@@ -63,7 +63,20 @@ for (const path of ["/", "/login"]) {
     await expect(page.getByRole("heading", { level: 1, name: "Never miss a renewal again" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-    await expect(page.getByText("See who is overdue or ending soon, at a glance")).toBeVisible();
+    if (testInfo.project.name === "desktop") {
+      // Laptop: a large preview of the app fills the left side (design A, "product showcase").
+      const preview = page.getByTestId("app-preview");
+      await expect(preview).toBeVisible();
+      const box = (await preview.boundingBox())!;
+      expect(box.height).toBeGreaterThan(250);
+      await expect(preview).toContainText("Remind today");
+      await expect(page.getByTestId("whatsapp-preview")).toContainText("Renew anytime");
+      await expect(page.getByText("Made for")).toBeVisible();
+      await expect(page.getByRole("listitem").filter({ hasText: "Libraries" })).toBeVisible();
+    } else {
+      await expect(page.getByText("See who is overdue or ending soon, at a glance")).toBeVisible();
+      await expect(page.getByTestId("app-preview")).toBeHidden();
+    }
     await expect(page.getByRole("link", { name: "Terms" }).filter({ visible: true }).first()).toHaveAttribute("href", "/terms");
     await expect(page.getByRole("link", { name: "Privacy" }).filter({ visible: true }).first()).toHaveAttribute("href", "/privacy");
     if (testInfo.project.name === "desktop") await expect(page.getByText("Welcome to LekkaLoop")).toBeVisible();
