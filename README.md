@@ -1,26 +1,76 @@
 # Renewly
 
-Mobile-first membership renewal tracker. Next.js + Supabase.
+Mobile-first, installable membership renewal tracker for Indian gyms, libraries and studios. Next.js 16 (App Router, Tailwind 4) + Supabase (Postgres, Auth, RLS).
 
-## Setup
+## Local setup
+
+Needs Node 20+ and Docker (for the local Supabase stack).
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in Supabase values
-npm run dev
+npx supabase start                 # local Postgres + Auth; applies migrations and supabase/seed.sql
+npx supabase status                # shows the API URL and anon key
+cp .env.example .env.local         # then fill it in (below)
+npm run dev                        # http://localhost:3000
 ```
 
-## Scripts
+Always browse at `localhost`, not `127.0.0.1` (auth cookies and redirect URLs are aligned on `localhost`).
 
-- `npm test` unit tests (Vitest)
-- `npm run test:e2e` Playwright
-- `npm run db:test` pgTAP (needs Docker + `npx supabase start`)
-- `npm run typecheck`
+### Environment variables (`.env.local`)
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | API URL from `npx supabase status` (local: `http://127.0.0.1:54321`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key from `npx supabase status` |
+| `SUPABASE_SERVICE_ROLE_KEY` | service-role key. Server only: never prefix with `NEXT_PUBLIC_` and never import it in client code |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` locally; your production URL on Vercel |
+
+### Seed user
+
+`supabase/seed.sql` creates a local-only test user (email and password are in `.env.test.example`). `/login` shows a "Dev sign in" form for it only when `NODE_ENV !== 'production'`. The seed only runs on a local `supabase db reset`, never on the hosted project.
+
+### Tests
+
+- `npm test` unit tests (Vitest, pure domain logic)
+- `npm run db:test` pgTAP tests for RLS and Postgres functions (needs `npx supabase start`)
+- `npm run test:e2e` Playwright on a Pixel 7 (`mobile`) and Desktop Chrome (`desktop`) project; starts `npm run dev` itself and needs the local Supabase stack and seed user
+- `npm run typecheck`, `npm run build`
 
 ## Auth
 
-- **Production** sign-in is Google only. **Local** auth keeps email + password enabled solely for e2e tests: `supabase/seed.sql` creates the test user (credentials in `.env.test.example`), and `/login` shows a "Dev sign in" form only when `NODE_ENV !== 'production'`.
-- Local URLs are aligned on `http://localhost:3000` (`NEXT_PUBLIC_SITE_URL`, `site_url`, and the `/auth/callback` redirect URL in `supabase/config.jsonc`). Always browse the app at `localhost`, not `127.0.0.1`.
-- Google provider is configured in `supabase/config.jsonc` reading `SUPABASE_AUTH_GOOGLE_CLIENT_ID` / `SUPABASE_AUTH_GOOGLE_SECRET`, but `enabled: false` locally (no credentials).
-- Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (values from `npx supabase status`) and `NEXT_PUBLIC_SITE_URL` in `.env.local`.
-- Production auth: in the hosted Supabase dashboard disable the Email provider (Authentication → Providers → Email) so only Google sign-in works.
+- **Production** sign-in is Google only. **Local** auth keeps email + password enabled solely for e2e tests.
+- Google is configured in `supabase/config.jsonc` (reads `SUPABASE_AUTH_GOOGLE_CLIENT_ID` / `SUPABASE_AUTH_GOOGLE_SECRET`) but `enabled: false` locally (no credentials).
+
+## Deploy
+
+### 1. Hosted Supabase project
+
+1. Create a project at supabase.com. Note the project ref, URL, anon key and service-role key (Project Settings, API).
+2. Link and push the schema: `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`. Do not run the seed on the hosted project.
+3. Authentication, Providers, **Email: disable it**, so only Google sign-in works.
+4. Authentication, URL Configuration: set **Site URL** to your production URL (for example `https://renewly.vercel.app`) and add `https://<your-domain>/auth/callback` to **Redirect URLs** (also add `http://localhost:3000/auth/callback` if you want to test Google locally against the hosted project).
+
+### 2. Google OAuth
+
+1. Google Cloud Console, APIs & Services, OAuth consent screen: configure it (External, app name, support email).
+2. Credentials, Create credentials, OAuth client ID, type **Web application**.
+3. Under **Authorized redirect URIs** add the callback shown in Supabase (Authentication, Providers, Google), which looks like `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. Copy the client ID and secret into Supabase, Authentication, Providers, Google, enable it and save.
+
+### 3. Vercel
+
+1. Import the repository in Vercel (framework: Next.js; default build command `npm run build`).
+2. Add the four environment variables from the table above using the hosted Supabase values and `NEXT_PUBLIC_SITE_URL=https://<your-domain>`.
+3. Deploy. Then update the Supabase Site URL / Redirect URLs if the final domain differs.
+4. Smoke test: open the site on a phone, sign in with Google, finish onboarding, and use "Add to Home Screen".
+
+## PWA
+
+- `src/app/manifest.ts` serves `/manifest.webmanifest` (standalone, starts at `/home`). Placeholder icons live in `public/icons/` and are generated by `node scripts/generate-icons.mjs` (Node built-ins only); replace them with real artwork, keeping the file names.
+- `public/sw.js` is a small hand-written service worker, registered from `src/components/ServiceWorkerRegister.tsx`. We use it instead of Serwist, as suggested by the Next.js PWA guide, because it needs no extra dependency and no webpack build. `next build` stays on Turbopack.
+- It caches only the app shell: the `/offline` page, icons and hashed `/_next/static/*` assets (production only). It never caches page HTML, RSC or Server Action requests, Supabase responses, or any non-GET request, and there are no offline writes. When a page navigation fails because the device is offline, it shows `/offline` ("You're offline — connect to save changes").
+- Bump `VERSION` in `public/sw.js` if you change what it caches.
+
+## Performance and accessibility
+
+Lighthouse 13.8.0, mobile emulation (default simulated throttling), run headless against a local production build (`next build` then `next start`) of the signed-in `/home` page, three runs: Performance 100/100/100, Accessibility 100/100/100. Measured with `npx lighthouse` on localhost, so real-network results on Vercel will differ; re-run against the deployed URL after launch.
