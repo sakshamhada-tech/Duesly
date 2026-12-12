@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(41);
 
 -- Fixtures (as postgres, bypasses RLS)
 insert into auth.users (id) values
@@ -20,6 +20,7 @@ insert into public.plans (id, business_id, name, kind, price_paise, duration_val
 
 insert into public.members (id, business_id, name, phone_e164, joined_on) values
   ('aaaaaaaa-3333-0000-0000-000000000001', 'aaaaaaaa-1111-0000-0000-000000000001', 'Asha', '+919876543210', '2026-12-01'),
+  ('aaaaaaaa-3333-0000-0000-000000000002', 'aaaaaaaa-1111-0000-0000-000000000001', 'Asha2', '+919876543212', '2026-12-01'),
   ('bbbbbbbb-3333-0000-0000-000000000001', 'bbbbbbbb-1111-0000-0000-000000000001', 'Bala', '+919876543211', '2026-12-01');
 
 insert into public.subscriptions (id, business_id, member_id, plan_id, plan_name, kind, price_paise, start_date, end_date) values
@@ -64,7 +65,7 @@ set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","r
 select is((select public.my_business_id()), 'aaaaaaaa-1111-0000-0000-000000000001'::uuid, 'my_business_id resolves A');
 select is((select count(*) from public.businesses)::int, 1, 'A sees exactly 1 business');
 select is((select count(*) from public.members where business_id = 'bbbbbbbb-1111-0000-0000-000000000001')::int, 0, 'A sees none of B members');
-select is((select count(*) from public.members)::int, 1, 'A sees own member');
+select is((select count(*) from public.members)::int, 2, 'A sees own members');
 select is((select count(*) from public.payments)::int, 1, 'A sees only own payments');
 select is((select count(*) from public.business_users)::int, 1, 'A sees only own business_users row');
 select is((select count(*) from public.attendance)::int + (select count(*) from public.reminder_log)::int + (select count(*) from public.audit_log)::int, 0, 'A sees none of B attendance/reminders/audit');
@@ -89,8 +90,27 @@ select is((select count(*) from u)::int, 0, 'audit_log cannot be updated');
 with d as (delete from public.audit_log returning 1)
 select is((select count(*) from d)::int, 0, 'audit_log cannot be deleted');
 
+
+-- Cross-tenant / structural integrity (as A)
+select throws_ok($$insert into public.subscriptions (business_id, member_id, plan_id, plan_name, kind, price_paise, start_date, end_date) values ('aaaaaaaa-1111-0000-0000-000000000001','bbbbbbbb-3333-0000-0000-000000000001','aaaaaaaa-2222-0000-0000-000000000001','Monthly','time',1,'2026-12-01','2026-12-31')$$, '23503', null, 'subscription cannot reference B member');
+select throws_ok($$insert into public.subscriptions (business_id, member_id, plan_id, plan_name, kind, price_paise, start_date, end_date) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000001','bbbbbbbb-2222-0000-0000-000000000001','Monthly','time',1,'2026-12-01','2026-12-31')$$, '23503', null, 'subscription cannot reference B plan');
+select throws_ok($$insert into public.attendance (business_id, member_id, attended_on) values ('aaaaaaaa-1111-0000-0000-000000000001','bbbbbbbb-3333-0000-0000-000000000001','2026-12-05')$$, '23503', null, 'attendance cannot reference B member');
+select throws_ok($$insert into public.payments (business_id, member_id, subscription_id, amount_paise, method, paid_on) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000002','aaaaaaaa-4444-0000-0000-000000000001',100,'cash','2026-12-01')$$, '23503', null, 'payment subscription must belong to same member');
+
+with d as (delete from public.members where id = 'aaaaaaaa-3333-0000-0000-000000000001' returning 1)
+select is((select count(*) from d)::int, 0, 'client cannot delete own member');
+with d as (delete from public.subscriptions where id = 'aaaaaaaa-4444-0000-0000-000000000001' returning 1)
+select is((select count(*) from d)::int, 0, 'client cannot delete own subscription');
+with d as (delete from public.plans where id = 'aaaaaaaa-2222-0000-0000-000000000001' returning 1)
+select is((select count(*) from d)::int, 0, 'client cannot delete own plan');
+with d as (delete from public.businesses returning 1)
+select is((select count(*) from d)::int, 0, 'client cannot delete own business');
+select is((select count(*) from public.payments)::int, 1, 'A payments intact after delete attempts');
+select throws_ok($$update public.members set business_id = 'bbbbbbbb-1111-0000-0000-000000000001' where id = 'aaaaaaaa-3333-0000-0000-000000000001'$$, '42501', null, 'cannot move member to B business');
+
 -- Anon sees nothing
 reset role;
+set local request.jwt.claims = '';
 set local role anon;
 select is(
   (select count(*) from public.businesses)::int + (select count(*) from public.business_users)::int

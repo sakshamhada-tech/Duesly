@@ -23,8 +23,12 @@ alter table public.attendance enable row level security;
 alter table public.reminder_log enable row level security;
 alter table public.audit_log enable row level security;
 
-create policy businesses_own on public.businesses
-  for all to authenticated
+-- No client deletes on businesses/members/subscriptions/plans/payments: deletion goes
+-- through security-definer functions (delete_business, erase_member); the app archives/cancels.
+create policy businesses_select on public.businesses
+  for select to authenticated using (id = (select public.my_business_id()));
+create policy businesses_update on public.businesses
+  for update to authenticated
   using (id = (select public.my_business_id()))
   with check (id = (select public.my_business_id()));
 
@@ -33,18 +37,30 @@ create policy business_users_select_own on public.business_users
   for select to authenticated
   using (user_id = (select auth.uid()));
 
-create policy plans_own on public.plans
-  for all to authenticated
+create policy plans_select on public.plans
+  for select to authenticated using (business_id = (select public.my_business_id()));
+create policy plans_insert on public.plans
+  for insert to authenticated with check (business_id = (select public.my_business_id()));
+create policy plans_update on public.plans
+  for update to authenticated
   using (business_id = (select public.my_business_id()))
   with check (business_id = (select public.my_business_id()));
 
-create policy members_own on public.members
-  for all to authenticated
+create policy members_select on public.members
+  for select to authenticated using (business_id = (select public.my_business_id()));
+create policy members_insert on public.members
+  for insert to authenticated with check (business_id = (select public.my_business_id()));
+create policy members_update on public.members
+  for update to authenticated
   using (business_id = (select public.my_business_id()))
   with check (business_id = (select public.my_business_id()));
 
-create policy subscriptions_own on public.subscriptions
-  for all to authenticated
+create policy subscriptions_select on public.subscriptions
+  for select to authenticated using (business_id = (select public.my_business_id()));
+create policy subscriptions_insert on public.subscriptions
+  for insert to authenticated with check (business_id = (select public.my_business_id()));
+create policy subscriptions_update on public.subscriptions
+  for update to authenticated
   using (business_id = (select public.my_business_id()))
   with check (business_id = (select public.my_business_id()));
 

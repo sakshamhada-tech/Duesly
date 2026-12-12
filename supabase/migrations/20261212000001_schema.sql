@@ -36,7 +36,8 @@ create table public.plans (
   class_count int,
   archived_at timestamptz,
   created_at timestamptz not null default now(),
-  check ((kind = 'class_pack' and class_count is not null and class_count > 0) or (kind = 'time' and class_count is null))
+  check ((kind = 'class_pack' and class_count is not null and class_count > 0) or (kind = 'time' and class_count is null)),
+  unique (business_id, id)
 );
 
 create table public.members (
@@ -48,14 +49,15 @@ create table public.members (
   joined_on date not null,
   archived_at timestamptz,
   created_at timestamptz not null default now(),
-  unique (business_id, phone_e164)
+  unique (business_id, phone_e164),
+  unique (business_id, id)
 );
 
 create table public.subscriptions (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses (id) on delete cascade,
-  member_id uuid not null references public.members (id) on delete cascade,
-  plan_id uuid not null references public.plans (id),
+  member_id uuid not null,
+  plan_id uuid not null,
   plan_name text not null,
   kind text not null check (kind in ('time', 'class_pack')),
   price_paise int not null check (price_paise >= 0),
@@ -69,14 +71,17 @@ create table public.subscriptions (
   created_at timestamptz not null default now(),
   check (end_date >= start_date),
   check ((kind = 'class_pack' and classes_total is not null and classes_total > 0) or (kind = 'time' and classes_total is null)),
-  check (exhausted_on is null or kind = 'class_pack')
+  check (exhausted_on is null or kind = 'class_pack'),
+  unique (business_id, member_id, id),
+  foreign key (business_id, member_id) references public.members (business_id, id) on delete cascade,
+  foreign key (business_id, plan_id) references public.plans (business_id, id)
 );
 
 create table public.payments (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses (id) on delete cascade,
-  member_id uuid not null references public.members (id) on delete cascade,
-  subscription_id uuid not null references public.subscriptions (id) on delete cascade,
+  member_id uuid not null,
+  subscription_id uuid not null,
   amount_paise int not null check (amount_paise > 0),
   method text not null check (method in ('cash', 'upi', 'bank', 'other')),
   paid_on date not null,
@@ -84,27 +89,33 @@ create table public.payments (
   client_request_id uuid unique,
   voided_at timestamptz,
   void_reason text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  foreign key (business_id, member_id) references public.members (business_id, id) on delete cascade,
+  foreign key (business_id, member_id, subscription_id) references public.subscriptions (business_id, member_id, id) on delete cascade
 );
 
 create table public.attendance (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses (id) on delete cascade,
-  member_id uuid not null references public.members (id) on delete cascade,
-  subscription_id uuid references public.subscriptions (id) on delete set null,
+  member_id uuid not null,
+  subscription_id uuid,
   attended_on date not null,
   created_at timestamptz not null default now(),
-  unique (member_id, attended_on)
+  unique (member_id, attended_on),
+  foreign key (business_id, member_id) references public.members (business_id, id) on delete cascade,
+  foreign key (business_id, member_id, subscription_id) references public.subscriptions (business_id, member_id, id) on delete set null (subscription_id)
 );
 
 create table public.reminder_log (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses (id) on delete cascade,
-  member_id uuid not null references public.members (id) on delete cascade,
-  subscription_id uuid not null references public.subscriptions (id) on delete cascade,
+  member_id uuid not null,
+  subscription_id uuid not null,
   trigger text not null check (trigger ~ '^(before_expiry|expiry_day|overdue_[0-9]+|low_classes)$'),
   sent_at timestamptz not null default now(),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  foreign key (business_id, member_id) references public.members (business_id, id) on delete cascade,
+  foreign key (business_id, member_id, subscription_id) references public.subscriptions (business_id, member_id, id) on delete cascade
 );
 
 create table public.audit_log (
