@@ -1,0 +1,206 @@
+# LekkaLoop security audit
+
+Audit of the app against `docs/security/checklist.md`. Update this file whenever a feature
+changes what applies.
+
+- **Last audit:** 2026-12-12, branch `security-hardening`, against the code, the local stack and
+  the live project (Vercel `lekka-loop.vercel.app`, Supabase `zpuhsbomkpumwhmlafxr`, read-only).
+- **Scope of the app today:** Google sign-in only; one owner per business; members, plans,
+  payments, attendance, WhatsApp reminders as owner-tapped `wa.me` links; CSV import (parsed in
+  the browser, re-validated on the server); ZIP-of-CSV export. No file storage, no payments
+  gateway, no staff accounts, no AI, no background jobs, no outbound email or SMS.
+
+Legend: ✅ protected · 🔧 fixed in this audit · 👤 needs an account-settings action by the owner ·
+⏳ not applicable until the named feature ships (re-audit then).
+
+## Summary of fixes in this audit
+
+| # | Fix | Where |
+|---|---|---|
+| 1 | Content Security Policy with a fresh nonce per request; only the app's own scripts run | `src/proxy.ts`, `src/lib/csp.ts`, `src/app/layout.tsx` |
+| 2 | Clickjacking (`X-Frame-Options: DENY`, `frame-ancestors 'none'`), `nosniff`, referrer policy, permissions policy (no camera/mic/location), COOP, HSTS; `X-Powered-By` removed | `next.config.ts` |
+| 3 | Session cookies are HttpOnly (page scripts cannot read or steal them), Secure in production, SameSite=Lax | `src/lib/supabase/env.ts`, `server.ts`, `middleware.ts` |
+| 4 | Payments, subscriptions, attendance and the audit log can only be written through the app's database functions. Before, an owner could edit or un-void a payment through the raw Supabase API with no audit entry | migration `0006` |
+| 5 | Audit entries can no longer be forged by calling `write_audit` directly | migration `0006` |
+| 6 | Table privileges cut to what the app uses (no client deletes, append-only history, `business_users` read-only) | migration `0006` |
+| 7 | Per-business limits: 10,000 members, 200 plans | migration `0006` |
+| 8 | Deleting an account now also deletes the Google sign-in record (email, name); privacy page updated | migration `0006`, `src/app/privacy/page.tsx` |
+| 9 | Public config values are cleaned of invisible copy-paste characters | `src/lib/supabase/env.ts` |
+| 10 | Tests: database tests for refused direct writes, refused audit forging, quotas and full account deletion; browser tests for headers, CSP nonce and HttpOnly cookies; CSP unit tests | `supabase/tests/*`, `tests/e2e/signin.spec.ts`, `tests/domain/security.test.ts` |
+
+## Owner actions (👤), most important first
+
+1. **Apply migration 0006 to the live database:** `npx supabase db push --remote`, then merge and deploy.
+2. **Turn on two-factor sign-in** on every account that controls LekkaLoop: GitHub, Vercel,
+   Supabase, Google Cloud (and the Google account itself). These are the "administrator" accounts.
+3. **Google Cloud → OAuth consent screen:** publish the app (out of "Testing").
+4. **Vercel → Settings → Deployment Protection:** keep "Vercel Authentication" on for Preview
+   deployments, so branch previews (which use the live database) are not public.
+5. **Vercel → Firewall:** add a rate-limit rule (e.g. 300 requests/minute per IP) for basic abuse
+   protection. The app has no rate limiter of its own; Supabase rate-limits sign-ins.
+6. **Backups:** the free Supabase plan has no restorable backups. Until upgrading to Pro (daily
+   backups), download Settings → Export data weekly and keep it somewhere private. Do a test
+   restore before real customers depend on it.
+7. **Local development:** `.env.local` currently points at the live project. Point it back at the
+   local stack (`.env.local.backup`) so development never touches real customer data.
+8. **Supabase → Authentication:** keep only Google enabled (verified: email, phone and anonymous
+   sign-in are off) and keep refresh-token rotation on (the default).
+
+## Category by category
+
+### 1. Secrets and credential exposure — ✅
+- No secret is in the code, the browser bundle or git history (history scanned: only the
+  public, well-known local demo key used by tests). `.env*` files are ignored and were never committed.
+- The app uses only the public anon key. The service-role key and database password are not in
+  the app, Vercel or the repo. Google's client secret lives only in Supabase.
+- Error messages shown to users are generic; the sign-in log line holds error codes, never tokens.
+- 🔧 Config values are stripped of invisible characters.
+- 👤 Rotation: if a key ever leaks, rotate it in Supabase (API keys) or Google Cloud (OAuth
+  client secret), update Vercel, redeploy.
+
+### 2. Broken authentication — ✅
+- Google sign-in is handled by Supabase Auth (maintained provider; it verifies Google's ID
+  token, issuer, audience and expiry). PKCE and OAuth `state` protect the flow.
+- Every server page and action re-checks the user with `getUser()` (validated with Supabase),
+  never a client-supplied flag. Redirect after sign-in only allows same-site paths.
+- Only Google is enabled on the live project; the email/password form exists only in
+  development builds (`devSignIn` refuses in production).
+- Sign-out revokes the session server-side and clears cookies. Access tokens expire after 1 hour.
+- Password recovery and account enumeration do not apply (no passwords).
+- 👤 Administrator MFA: see owner action 2.
+
+### 3. Broken authorisation — ✅
+- Every table has row-level security keyed to the signed-in owner's business; anon has no
+  table or function access (verified live).
+- Every server action validates IDs and re-reads the record through RLS before acting; database
+  functions re-check ownership. Composite foreign keys make cross-business references impossible.
+- Roles are not user-supplied; `tier` and `business_users` cannot be changed by clients.
+- 🔧 Excess table privileges removed; money and history writes only through functions.
+- ⏳ Staff accounts / former employees: re-audit when staff roles are added.
+
+### 4. Multi-tenant data leakage — ✅
+- Isolation is enforced in the database (RLS + composite FKs), not only in app code; tested
+  (`supabase/tests/rls_test.sql`: business A cannot read, write, move or reference B's data).
+- Export reads through RLS, so it only ever contains the caller's business.
+- No shared caches: all app pages are `private, no-store`; the service worker caches no page data.
+- No file storage, real-time subscriptions or background jobs exist yet. ⏳ Re-audit when added.
+
+### 5. Database security — ✅ / 🔧
+- RLS on all 9 tables (verified live); constraints on every money and date field; FKs everywhere.
+- Functions use `set search_path = ''`; security-definer ones check the caller's business.
+- No views, no storage buckets (verified live). Migrations are reviewed SQL in git.
+- 🔧 Least-privilege grants, trusted-write guard, quotas (migration 0006).
+- 👤 Backups and restore test: owner action 6. Production data is not used in development
+  once owner action 7 is done.
+
+### 6. Injection — ✅
+- SQL: all queries go through the Supabase client or parameterised SQL functions; no string-built SQL.
+- CSV/spreadsheet: exported cells starting with `=`, `@`, tab, CR, or a non-numeric `+`/`-`
+  are prefixed with `'` (`src/domain/csv.ts`, tested).
+- Header injection: the only dynamic header is the export filename, built from a date.
+- Log injection: the one log line is JSON-encoded.
+- No shell, templates rendered as HTML, LDAP, XPath or AI. ⏳ Prompt injection: voice assistant.
+
+### 7. Cross-site scripting — ✅ / 🔧
+- React escapes all member names, notes and templates; there is no `dangerouslySetInnerHTML`,
+  Markdown or rich text. WhatsApp links are built with `encodeURIComponent` to a fixed host.
+- No third-party scripts.
+- 🔧 Nonce-based CSP. Note: `style-src` allows inline styles (needed by UI components; styles
+  cannot run code).
+
+### 8. Sessions and cookies — 🔧
+- 🔧 HttpOnly, Secure (production), SameSite=Lax session cookies.
+- Sessions are rotated on sign-in and refresh (Supabase refresh-token rotation); sign-out
+  revokes the session; tokens never appear in URLs (the one-time sign-in code is exchanged
+  immediately; tokens in a `#` fragment are removed from the address bar).
+- Deleting an account deletes the user and all their sessions.
+- Typed-name confirmation guards destructive actions (erase member, delete account).
+
+### 9. API security — ✅
+- Every server action and the export route require a signed-in owner and validate input with
+  zod (lengths, ranges, UUIDs, enums). Updates whitelist fields (no mass assignment). Server
+  derives prices and end dates from the plan; the client never supplies them.
+- Lists are paged; import is capped (rows, columns, cell size); 🔧 per-business quotas.
+- No webhooks, server-side URL fetching or deserialisation of untrusted formats.
+- 👤 Rate limiting: owner action 5.
+
+### 10. Browser and HTTP — 🔧
+- CSRF: Server Actions are POST-only with Next's origin check; cookies are SameSite=Lax; CSP
+  `form-action 'self'`.
+- 🔧 Clickjacking, `nosniff`, referrer policy, permissions policy, COOP, HSTS, CSP.
+- No CORS is opened. Open redirects blocked in the sign-in callback. External windows open with
+  `noopener`. App pages are never cached by shared caches.
+
+### 11. Vercel and deployment — ✅ / 👤
+- Only public `NEXT_PUBLIC_` values are configured (no secrets to leak to previews). Source maps
+  are not served (verified: 403). Production errors show a generic page, no stack traces.
+- No cron jobs or extra serverless functions; no CI with secrets.
+- 👤 Preview deployment protection (owner action 4). Preview and production share the
+  database because previews only come from the owner's own branches; revisit before accepting
+  outside contributors.
+
+### 12. Business logic — ✅
+- Double taps cannot double-record: every payment carries a client request ID, enforced unique
+  and serialised in the database. Renewal + payment happen in one transaction.
+- Dates are IST calendar dates; month-end and class-pack expiry are unit-tested.
+- Prices come from the plan on the server; amounts are validated (₹0 < amount ≤ limit).
+- Voids, edits, cancellations, erasures are written to the audit log; 🔧 the log can no longer
+  be bypassed or forged.
+- Archived members are excluded from active counts; reminders are logged once per trigger.
+- ⏳ Trials and paid subscriptions to LekkaLoop itself: none yet (free beta).
+
+### 13. Payment gateway — ⏳
+No money moves through LekkaLoop. Re-audit before charging the ₹299 subscription: verify
+gateway signatures and webhooks server-side, idempotent webhook handling, never trust the client.
+
+### 14. File uploads and storage — ✅ / ⏳
+- Import reads the CSV in the browser; the server re-validates every cell and never trusts the
+  browser's parse (caps on rows, columns, cell length). No files are stored.
+- ⏳ Member photos, invoices, Excel: re-audit (type sniffing, size limits, private buckets,
+  signed URLs that expire).
+
+### 15. Supply chain — ✅
+- Lockfile committed; `npm audit`: 0 known vulnerabilities (2026-12-12). Every dependency is a
+  well-known maintained package (checked `cn`: published by the shadcn team).
+- No GitHub Actions or automated updates yet. Next.js 16.5 and React 19 are current.
+- Rule: never add a package an AI suggests without checking its npm page, publisher and downloads.
+
+### 16. Denial of service and cost — ✅ / 👤
+- Sign-up needs a Google account; Supabase rate-limits auth. 🔧 Per-business quotas.
+- WhatsApp messages are sent by the owner's own phone (no per-message cost). No email, SMS or AI.
+- Free plans cap spend: Vercel Hobby and Supabase Free cannot bill. 👤 Before upgrading, set
+  spend limits and billing alerts. 👤 Rate limit: owner action 5.
+
+### 17. Privacy — ✅ / 🔧
+- Only what the product needs: member name, phone, notes, plans, payments, attendance.
+- No analytics or third-party trackers. Logs hold no member data.
+- Erase member removes personal data (including from the audit log); export covers everything.
+- 🔧 Account deletion now removes the sign-in record too.
+- Member pages use random IDs in URLs (no names or phones). Referrer policy hides them from other sites.
+- 👤 Never paste real customer data into AI tools or support screenshots.
+
+### 18. Mobile and PWA — ✅
+- The service worker caches only static app files and the offline page, never member data or
+  page HTML (`public/sw.js`); a new version replaces the old cache.
+- No offline writes (no offline sync to go wrong); no notifications; no camera, mic or location
+  (🔧 now denied by Permissions-Policy).
+- After sign-out, app pages require a new sign-in and nothing private is cached.
+
+### 19. Logging, monitoring, recovery — ✅ / 👤
+- Audit log of payments, subscriptions, voids, cancellations and erasures (who and when).
+- Sign-in failures are logged (Vercel logs) and Supabase keeps auth logs.
+- Rollback: Vercel → Deployments → Promote a previous production deployment.
+- 👤 Backups (owner action 6). 👤 Incident steps: (1) rotate any exposed key; (2) check Supabase
+  auth logs and `audit_log` for what changed and which businesses; (3) roll back the deployment
+  or restore data; (4) tell affected owners.
+
+### 20. AI — ⏳
+No AI features yet. Re-audit before the voice assistant: it must act only through the same
+server actions (never direct DB access), confirm every money action, and never share data across businesses.
+
+### 21. Vibe-coding practices — ✅
+- Changes go through branches and pull requests with tests (unit, database, browser).
+- Tests cover refusals, not only success (cross-business access, forged writes, quotas).
+- No security control was weakened to fix an error; the coding agent has no production
+  write access without the owner's go-ahead (live database checks in this audit were read-only).
+- This checklist + audit are the shared reference; keep them in step with the code.

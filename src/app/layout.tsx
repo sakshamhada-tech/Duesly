@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { APP_NAME } from "@/lib/brand";
@@ -23,7 +24,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#171717", viewportFit: "cover" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Every page renders per request so it carries that request's CSP nonce (see src/proxy.ts).
+  await connection();
   return (
     <html
       lang="en"

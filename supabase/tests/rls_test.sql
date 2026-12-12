@@ -1,5 +1,5 @@
 begin;
-select plan(41);
+select plan(46);
 
 -- Fixtures (as postgres, bypasses RLS)
 insert into auth.users (id) values
@@ -76,33 +76,35 @@ select throws_ok($$insert into public.business_users (business_id, user_id) valu
 with u as (update public.members set name = 'Hacked' where id = 'bbbbbbbb-3333-0000-0000-000000000001' returning 1)
 select is((select count(*) from u)::int, 0, 'update of B member affects 0 rows');
 
-with d as (delete from public.members where id = 'bbbbbbbb-3333-0000-0000-000000000001' returning 1)
-select is((select count(*) from d)::int, 0, 'delete of B member affects 0 rows');
+select throws_ok($$delete from public.members where id = 'bbbbbbbb-3333-0000-0000-000000000001'$$, '42501', null, 'client cannot delete B member');
 
-with d as (delete from public.payments returning 1)
-select is((select count(*) from d)::int, 0, 'delete from payments affects 0 rows (no delete policy)');
+select throws_ok($$delete from public.payments$$, '42501', null, 'client cannot delete payments');
 
-select lives_ok($$insert into public.audit_log (business_id, actor_user_id, entity, entity_id, action) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-0000-0000-0000-000000000001','member','aaaaaaaa-3333-0000-0000-000000000001','edit')$$, 'A can insert own audit_log');
+select throws_ok($$insert into public.audit_log (business_id, actor_user_id, entity, entity_id, action) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-0000-0000-0000-000000000001','member','aaaaaaaa-3333-0000-0000-000000000001','edit')$$, '42501', null, 'client cannot write audit_log directly');
+select throws_ok($$select public.write_audit('member', 'aaaaaaaa-3333-0000-0000-000000000001', 'edit', null, null)$$, '42501', null, 'client cannot forge audit rows via write_audit');
 
-with u as (update public.audit_log set action = 'erase' returning 1)
-select is((select count(*) from u)::int, 0, 'audit_log cannot be updated');
+select throws_ok($$update public.audit_log set action = 'erase'$$, '42501', null, 'audit_log cannot be updated');
+select throws_ok($$delete from public.audit_log$$, '42501', null, 'audit_log cannot be deleted');
 
-with d as (delete from public.audit_log returning 1)
-select is((select count(*) from d)::int, 0, 'audit_log cannot be deleted');
+-- Money and history tables: only through the app's functions, never the raw API
+select throws_ok($$update public.payments set voided_at = null, amount_paise = 1$$, '42501', null, 'client cannot edit payments directly');
+select throws_ok($$insert into public.payments (business_id, member_id, subscription_id, amount_paise, method, paid_on) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000001','aaaaaaaa-4444-0000-0000-000000000001',100,'cash','2026-12-01')$$, '42501', null, 'client cannot insert payments directly');
+select throws_ok($$update public.subscriptions set end_date = '2030-01-01'$$, '42501', null, 'client cannot extend a subscription directly');
+select throws_ok($$insert into public.attendance (business_id, member_id, attended_on) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000001','2026-12-09')$$, '42501', null, 'client cannot insert attendance directly');
 
 
--- Cross-tenant / structural integrity (as A)
+-- Cross-tenant / structural integrity (as A). The trusted-write flag is set here only to get
+-- past the guard and prove the foreign keys hold on their own.
+set local lekkaloop.trusted_write = 'on';
 select throws_ok($$insert into public.subscriptions (business_id, member_id, plan_id, plan_name, kind, price_paise, start_date, end_date) values ('aaaaaaaa-1111-0000-0000-000000000001','bbbbbbbb-3333-0000-0000-000000000001','aaaaaaaa-2222-0000-0000-000000000001','Monthly','time',1,'2026-12-01','2026-12-31')$$, '23503', null, 'subscription cannot reference B member');
 select throws_ok($$insert into public.subscriptions (business_id, member_id, plan_id, plan_name, kind, price_paise, start_date, end_date) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000001','bbbbbbbb-2222-0000-0000-000000000001','Monthly','time',1,'2026-12-01','2026-12-31')$$, '23503', null, 'subscription cannot reference B plan');
 select throws_ok($$insert into public.attendance (business_id, member_id, attended_on) values ('aaaaaaaa-1111-0000-0000-000000000001','bbbbbbbb-3333-0000-0000-000000000001','2026-12-05')$$, '23503', null, 'attendance cannot reference B member');
 select throws_ok($$insert into public.payments (business_id, member_id, subscription_id, amount_paise, method, paid_on) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000002','aaaaaaaa-4444-0000-0000-000000000001',100,'cash','2026-12-01')$$, '23503', null, 'payment subscription must belong to same member');
+set local lekkaloop.trusted_write = '';
 
-with d as (delete from public.members where id = 'aaaaaaaa-3333-0000-0000-000000000001' returning 1)
-select is((select count(*) from d)::int, 0, 'client cannot delete own member');
-with d as (delete from public.subscriptions where id = 'aaaaaaaa-4444-0000-0000-000000000001' returning 1)
-select is((select count(*) from d)::int, 0, 'client cannot delete own subscription');
-with d as (delete from public.plans where id = 'aaaaaaaa-2222-0000-0000-000000000001' returning 1)
-select is((select count(*) from d)::int, 0, 'client cannot delete own plan');
+select throws_ok($$delete from public.members where id = 'aaaaaaaa-3333-0000-0000-000000000001'$$, '42501', null, 'client cannot delete own member');
+select throws_ok($$delete from public.subscriptions where id = 'aaaaaaaa-4444-0000-0000-000000000001'$$, '42501', null, 'client cannot delete own subscription');
+select throws_ok($$delete from public.plans where id = 'aaaaaaaa-2222-0000-0000-000000000001'$$, '42501', null, 'client cannot delete own plan');
 select throws_ok($$delete from public.businesses$$, '42501', null, 'client cannot delete own business');
 select is((select count(*) from public.payments)::int, 1, 'A payments intact after delete attempts');
 select throws_ok($$update public.members set business_id = 'bbbbbbbb-1111-0000-0000-000000000001' where id = 'aaaaaaaa-3333-0000-0000-000000000001'$$, '42501', null, 'cannot move member to B business');
