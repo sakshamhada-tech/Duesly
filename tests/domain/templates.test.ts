@@ -1,0 +1,41 @@
+import { describe, it, expect } from 'vitest';
+import { firstName, reminderAmountPaise, renderTemplate, whatsappUrl, DEFAULT_TEMPLATES, DEFAULT_REMINDERS } from '../../src/domain/templates';
+import type { Plan, Subscription } from '../../src/domain/types';
+
+const vars = { name: 'Priya', business: 'FitZone', plan: 'Monthly', endDate: '2026-12-15', amountPaise: 150000, upi: 'fitzone@okaxis' as string | null, classesLeft: 2 as number | null };
+
+function plan(o: Partial<Plan> = {}): Plan {
+  return { id: 'p', name: 'Monthly', kind: 'time', pricePaise: 160000, durationValue: 1, durationUnit: 'month', classCount: null, archivedAt: null, ...o };
+}
+const sub = { pricePaise: 150000 } as Subscription;
+
+describe('templates', () => {
+  it('firstName', () => {
+    expect(firstName('Priya Sharma')).toBe('Priya');
+    expect(firstName('  ')).toBe('');
+  });
+  it('renders with upi', () => {
+    expect(renderTemplate(DEFAULT_TEMPLATES.expiring, vars)).toBe('Hi Priya, your Monthly membership at FitZone ends on 15 Dec 2026. Renew for ₹1,500 — UPI: fitzone@okaxis. Thank you! 🙏');
+  });
+  it('strips upi clause when null', () => {
+    expect(renderTemplate(DEFAULT_TEMPLATES.expiring, { ...vars, upi: null })).toBe('Hi Priya, your Monthly membership at FitZone ends on 15 Dec 2026. Renew for ₹1,500. Thank you! 🙏');
+  });
+  it('leaves unknown placeholders', () => {
+    expect(renderTemplate('Hi {foo} {name}', vars)).toBe('Hi {foo} Priya');
+  });
+  it('whatsappUrl round-trips', () => {
+    const text = 'Hi Priya & co — ₹1,500\nThanks 🙏';
+    const url = whatsappUrl('+919876543210', text);
+    const prefix = 'https://wa.me/919876543210?text=';
+    expect(url.startsWith(prefix)).toBe(true);
+    expect(decodeURIComponent(url.slice(prefix.length))).toBe(text);
+  });
+  it('reminderAmountPaise', () => {
+    expect(reminderAmountPaise(plan(), sub)).toBe(160000);
+    expect(reminderAmountPaise(plan({ archivedAt: '2026-01-01T00:00:00Z' }), sub)).toBe(150000);
+    expect(reminderAmountPaise(undefined, sub)).toBe(150000);
+  });
+  it('default reminders', () => {
+    expect(DEFAULT_REMINDERS).toEqual({ remindDaysBefore: 3, overdueReminderDays: [0, 3, 7], lapseAfterDays: 7, lowClassesThreshold: 2 });
+  });
+});

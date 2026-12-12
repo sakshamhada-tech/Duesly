@@ -1,0 +1,138 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { logReminder } from "@/app/(app)/remind/actions";
+import { cn } from "@/lib/utils";
+
+type Props = {
+  memberId: string;
+  subscriptionId: string;
+  trigger: string;
+  /** Server-built link, used as the href so it can be inspected or long-pressed. */
+  url: string;
+  label?: string;
+  className?: string;
+};
+
+type State =
+  | { kind: "idle" }
+  | { kind: "sent"; url: string; blocked: boolean }
+  | { kind: "already"; url: string }
+  | { kind: "noLongerDue"; url: string };
+
+const linkBtn = "flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium";
+
+/**
+ * Logs the reminder, then opens WhatsApp. On desktop a blank tab is opened synchronously in the click
+ * (so popup blockers allow it) and pointed at WhatsApp once the log is saved.
+ */
+export function SendReminderButton({ memberId, subscriptionId, trigger, url, label = "Send", className }: Props) {
+  const inFlight = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<State>({ kind: "idle" });
+
+  async function onClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setPending(true);
+    setError(null);
+    const desktop = window.matchMedia("(min-width:1024px)").matches;
+    const w = desktop ? window.open("", "_blank") : null;
+    try {
+      const r = await logReminder({ memberId, subscriptionId, trigger });
+      if (!r.ok) {
+        w?.close();
+        setError(r.error);
+        return;
+      }
+      if (r.noLongerDue) {
+        w?.close();
+        setState({ kind: "noLongerDue", url: r.url });
+        return;
+      }
+      if (r.alreadySent) {
+        w?.close();
+        setState({ kind: "already", url: r.url });
+        return;
+      }
+      if (desktop) {
+        if (w) {
+          w.opener = null;
+          w.location.href = r.url;
+          setState({ kind: "sent", url: r.url, blocked: false });
+        } else setState({ kind: "sent", url: r.url, blocked: true });
+      } else {
+        setState({ kind: "sent", url: r.url, blocked: false });
+        window.location.href = r.url;
+      }
+    } catch {
+      w?.close();
+      setError("We could not reach the server. Please try again.");
+    } finally {
+      inFlight.current = false;
+      setPending(false);
+    }
+  }
+
+  if (state.kind === "sent") {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="text-sm font-medium text-green-800">
+          Sent
+        </p>
+        <a href={state.url} target="_blank" rel="noopener noreferrer" className={cn(linkBtn, state.blocked && "bg-primary text-primary-foreground")}>
+          {state.blocked ? "Open WhatsApp" : "Open again"}
+        </a>
+      </div>
+    );
+  }
+  if (state.kind === "noLongerDue") {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="text-sm font-medium">
+          No reminder needed — already renewed or up to date
+        </p>
+        <a href={state.url} target="_blank" rel="noopener noreferrer" className={linkBtn}>
+          Open chat
+        </a>
+      </div>
+    );
+  }
+  if (state.kind === "already") {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="text-sm font-medium">
+          Already sent
+        </p>
+        <a href={state.url} target="_blank" rel="noopener noreferrer" className={linkBtn}>
+          Send again
+        </a>
+      </div>
+    );
+  }
+  return (
+    <>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClick}
+        aria-disabled={pending}
+        className={cn(
+          "flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground",
+          pending && "pointer-events-none opacity-60",
+          className,
+        )}
+      >
+        {label}
+      </a>
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}

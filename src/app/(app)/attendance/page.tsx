@@ -1,0 +1,41 @@
+import { requireBusiness } from "@/data/business";
+import { listAttendanceChecklist } from "@/data/attendance";
+import { AttendanceChecklist } from "@/components/AttendanceChecklist";
+import { addDays, formatDateIN, todayIST } from "@/domain/dates";
+
+export const metadata = { title: "Attendance" };
+
+export default async function AttendancePage({ searchParams }: PageProps<"/attendance">) {
+  await requireBusiness();
+  const sp = await searchParams;
+  const today = todayIST();
+  const dateParam = typeof sp.date === "string" ? sp.date : "";
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) && addDays(dateParam, 0) === dateParam && dateParam <= today ? dateParam : today;
+  const q = (typeof sp.q === "string" ? sp.q : "").trim();
+  const needle = q.toLowerCase();
+  const digits = q.replace(/\D/g, "");
+
+  const all = await listAttendanceChecklist(date);
+  const rows = all.filter((r) => !q || r.name.toLowerCase().includes(needle) || (digits.length > 0 && (r.phone ?? "").replace(/\D/g, "").includes(digits)));
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-2xl font-semibold">Attendance</h2>
+      <form method="get" className="grid grid-cols-2 gap-2">
+        <label className="block text-sm font-medium">
+          Date
+          <input type="date" name="date" defaultValue={date} max={today} className="mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base" />
+        </label>
+        <label className="block text-sm font-medium">
+          Search
+          <input type="search" name="q" defaultValue={q} placeholder="Name or phone" className="mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 text-base" />
+        </label>
+        <button type="submit" className="col-span-2 min-h-11 rounded-lg border px-3 text-sm font-medium">
+          Show
+        </button>
+      </form>
+      <p className="text-sm text-muted-foreground">{date === today ? "Today" : formatDateIN(date)}</p>
+      <AttendanceChecklist key={`${date}|${q}`} rows={rows} date={date} />
+    </section>
+  );
+}

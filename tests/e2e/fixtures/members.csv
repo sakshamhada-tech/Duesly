@@ -1,0 +1,7 @@
+Name,Phone,Plan,Start Date,End Date,Classes Left
+Priya Sharma,98765 43210,Monthly,01/01/2020,05/01/2099,
+Rahul Verma,+91-98765-43211,Monthly,1-1-20,15-3-99,
+Amit Duplicate,9876543210,Monthly,,,
+Bad Phone,12345,Monthly,,,
+Neha Baddate,9876543212,Monthly,,31/02/2099,
+Sana Pack,9876543213,12 class,01/01/2020,10/02/2099,5
