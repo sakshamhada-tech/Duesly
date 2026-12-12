@@ -1,0 +1,44 @@
+import JSZip from "jszip";
+import { requireBusiness } from "@/data/business";
+import { fetchAllPages } from "@/lib/paging";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { toCsv } from "@/domain/csv";
+import { todayIST } from "@/domain/dates";
+
+type Row = Record<string, string | number | null>;
+
+const TABLES = {
+  members: ["id", "name", "phone_e164", "notes", "joined_on", "archived_at", "created_at"],
+  subscriptions: ["id", "member_id", "plan_id", "plan_name", "kind", "price_paise", "classes_total", "classes_used", "start_date", "end_date", "exhausted_on", "cancelled_at", "cancel_reason", "created_at"],
+  payments: ["id", "member_id", "subscription_id", "amount_paise", "method", "paid_on", "note", "voided_at", "void_reason", "created_at"],
+  attendance: ["id", "member_id", "subscription_id", "attended_on", "created_at"],
+} as const;
+
+export async function GET(): Promise<Response> {
+  await requireBusiness();
+  const supabase = await createServerSupabase();
+  const zip = new JSZip();
+  try {
+    for (const [table, cols] of Object.entries(TABLES)) {
+      const rows = await fetchAllPages<Row>((from, to) =>
+        supabase
+          .from(table as keyof typeof TABLES)
+          .select(cols.join(","))
+          .order("id", { ascending: true })
+          .range(from, to)
+          .overrideTypes<Row[], { merge: false }>(),
+      );
+      zip.file(`${table}.csv`, toCsv([...cols], rows.map((r) => cols.map((c) => r[c]))));
+    }
+  } catch {
+    return new Response("We could not prepare your export. Please try again.", { status: 500, headers: { "Cache-Control": "no-store" } });
+  }
+  const bytes = await zip.generateAsync({ type: "uint8array" });
+  return new Response(new Blob([bytes as BlobPart], { type: "application/zip" }), {
+    headers: {
+      "Content-Type": "application/zip",
+      "Content-Disposition": `attachment; filename="renewly-export-${todayIST()}.zip"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

@@ -9,6 +9,7 @@ import { MarkAttendedButton } from "@/components/MarkAttendedButton";
 import { listPlans } from "@/data/plans";
 import { HistoryList } from "@/components/HistoryList";
 import { ArchiveButton } from "../ArchiveButton";
+import { EraseMemberDialog } from "@/components/EraseMemberDialog";
 import { getMemberReminder } from "@/data/reminders";
 import { SendReminderButton } from "@/components/SendReminderButton";
 
@@ -77,6 +78,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
           Edit member
         </Link>
         <ArchiveButton memberId={member.id} name={member.name} />
+        <EraseMemberDialog memberId={member.id} name={member.name} />
       </div>
     </article>
   );

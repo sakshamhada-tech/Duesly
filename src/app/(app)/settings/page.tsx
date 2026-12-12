@@ -1,19 +1,31 @@
 import Link from "next/link";
 import { requireBusiness } from "@/data/business";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
+import { signOut } from "./actions";
 
 export const metadata = { title: "Settings" };
 
+const row = "flex min-h-12 items-center rounded-xl border px-4 font-medium";
+
 export default async function SettingsPage() {
-  await requireBusiness();
+  const business = await requireBusiness();
   return (
-    <section className="space-y-4">
+    <section className="space-y-3">
       <h2 className="text-xl font-semibold">Settings</h2>
-      <Link href="/settings/plans" className="flex min-h-12 items-center rounded-xl border px-4 font-medium">
-        Plans
-      </Link>
-      <Link href="/settings/import" className="flex min-h-12 items-center rounded-xl border px-4 font-medium">
-        Import members
-      </Link>
+      <Link href="/settings/business" className={row}>Business &amp; UPI</Link>
+      <Link href="/settings/plans" className={row}>Plans</Link>
+      <Link href="/settings/reminders" className={row}>Reminder rules</Link>
+      <Link href="/settings/templates" className={row}>Message templates</Link>
+      <Link href="/settings/import" className={row}>Import members</Link>
+      {/* A plain link: this downloads a file, so it must not be client-routed or prefetched. */}
+      <a href="/settings/export" download className={row}>Export data</a>
+      <DeleteAccountDialog businessName={business.name} />
+      <form action={signOut}>
+        <button type="submit" className={`${row} w-full`}>Sign out</button>
+      </form>
+      <p className="pt-2 text-sm text-muted-foreground">
+        <Link href="/privacy" className="underline">Privacy</Link> · <Link href="/terms" className="underline">Terms</Link>
+      </p>
     </section>
   );
 }

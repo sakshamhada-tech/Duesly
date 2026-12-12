@@ -140,6 +140,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
           </table>
         </>
       )}
+      <Link href="/members/archived" className="flex min-h-11 items-center justify-center text-sm text-muted-foreground underline">
+        Archived members
+      </Link>
     </section>
   );
 }
