@@ -83,3 +83,42 @@ test("members list is a table on desktop", async ({ page }, testInfo) => {
   }
   await expect(page.getByRole("row", { name: /Priya Sharma/ })).toContainText("+91 98765 43210");
 });
+
+test("archived members can be opened read-only and restored; re-adding offers a restore link", async ({ page }) => {
+  await page.goto("/members/new");
+  await page.getByLabel("Name").fill("Priya Sharma");
+  await page.getByLabel("Phone").fill("98765 43210");
+  await page.getByRole("button", { name: "Add member" }).click();
+  await expect(page).toHaveURL(/\/members\/[0-9a-f-]{36}$/);
+  const detailUrl = page.url();
+  await page.getByRole("button", { name: "Archive member" }).click();
+  await page.getByRole("button", { name: "Yes, archive" }).click();
+  await expect(page).toHaveURL(/\/members$/);
+
+  // The archived list links to a read-only page.
+  await page.goto("/members/archived");
+  await page.getByRole("link", { name: "Priya Sharma" }).click();
+  await expect(page).toHaveURL(detailUrl);
+  await expect(page.getByTestId("archived-banner")).toContainText("Archived");
+  await expect(page.getByRole("link", { name: "Record payment" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mark attended" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Archive member" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Erase member" })).toBeVisible();
+  expect((await page.goto(`${detailUrl}/pay`))?.status()).toBe(404);
+
+  // Adding the same phone again points to the archived member.
+  await page.goto("/members/new");
+  await page.getByLabel("Name").fill("Priya Again");
+  await page.getByLabel("Phone").fill("+91 98765-43210");
+  await page.getByRole("button", { name: "Add member" }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("archived");
+  await page.getByRole("link", { name: "Restore Priya Sharma" }).click();
+  await expect(page).toHaveURL(detailUrl);
+
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Record payment" })).toBeVisible();
+  await expect(page.getByTestId("archived-banner")).toHaveCount(0);
+  await page.goto("/members");
+  await expect(page.getByRole("link", { name: /Priya Sharma/ })).toBeVisible();
+});

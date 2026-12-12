@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { requireBusiness } from "@/data/business";
 import { getMemberDetail } from "@/data/members";
 import { MemberStatusCard } from "@/components/MemberStatusCard";
-import { formatPhone } from "@/lib/memberDisplay";
-import { formatDateIN, todayIST } from "@/domain/dates";
+import { ERASED_MEMBER_NAME, formatPhone } from "@/lib/memberDisplay";
+import { formatDateIN } from "@/domain/dates";
 import { MarkAttendedButton } from "@/components/MarkAttendedButton";
 import { listPlans } from "@/data/plans";
 import { HistoryList } from "@/components/HistoryList";
 import { ArchiveButton } from "../ArchiveButton";
+import { RestoreButton } from "../RestoreButton";
 import { EraseMemberDialog } from "@/components/EraseMemberDialog";
 import { getMemberReminder } from "@/data/reminders";
 import { SendReminderButton } from "@/components/SendReminderButton";
@@ -21,15 +22,22 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
   await requireBusiness();
   const { id } = await params;
   const [detail, plans] = await Promise.all([getMemberDetail(id), listPlans()]);
-  if (!detail || detail.member.archivedAt) notFound();
+  if (!detail) notFound();
   const { member, status, subscriptions, payments, attendance, audit } = detail;
-  const reminder = await getMemberReminder(member, status);
+  const archived = member.archivedAt !== null;
+  const erased = member.name === ERASED_MEMBER_NAME;
+  const reminder = archived ? null : await getMemberReminder(member, status);
 
   return (
     <article className="space-y-5">
-      <Link href="/members" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">
-        ← Members
+      <Link href={archived ? "/members/archived" : "/members"} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">
+        ← {archived ? "Archived members" : "Members"}
       </Link>
+      {archived && (
+        <p data-testid="archived-banner" className="rounded-xl border bg-muted px-4 py-3 text-sm font-medium">
+          Archived{erased ? " — this member was erased" : ". Restore them to record payments or attendance"}
+        </p>
+      )}
       <header className="space-y-1">
         <h2 className="text-2xl font-semibold">{member.name}</h2>
         <p className="text-muted-foreground">{formatPhone(member.phoneE164)}</p>
@@ -39,11 +47,12 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
 
       <MemberStatusCard status={status} />
 
+      {!archived && (
       <div className="grid grid-cols-2 gap-2">
         <Link href={`/members/${member.id}/pay`} className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground">
           Record payment
         </Link>
-        <MarkAttendedButton memberId={member.id} today={todayIST()} prominent={status.inEffect?.kind === "class_pack"} />
+        <MarkAttendedButton memberId={member.id} prominent={status.inEffect?.kind === "class_pack"} />
         {reminder?.kind === "due" && (
           <div className="space-y-1">
           <SendReminderButton
@@ -67,18 +76,25 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
           </a>
         )}
       </div>
+      )}
 
       <section className="space-y-2">
         <h3 className="font-semibold">History</h3>
-        <HistoryList subscriptions={subscriptions} payments={payments} attendance={attendance} audit={audit} plans={plans.map((p) => ({ id: p.id, name: p.name }))} />
+        <HistoryList subscriptions={subscriptions} payments={payments} attendance={attendance} audit={audit} plans={plans.map((p) => ({ id: p.id, name: p.name }))} readOnly={archived} />
       </section>
 
       <div className="space-y-2">
-        <Link href={`/members/${member.id}/edit`} className="flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium">
-          Edit member
-        </Link>
-        <ArchiveButton memberId={member.id} name={member.name} />
-        <EraseMemberDialog memberId={member.id} name={member.name} />
+        {archived ? (
+          !erased && <RestoreButton memberId={member.id} />
+        ) : (
+          <>
+            <Link href={`/members/${member.id}/edit`} className="flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium">
+              Edit member
+            </Link>
+            <ArchiveButton memberId={member.id} name={member.name} />
+          </>
+        )}
+        {!erased && <EraseMemberDialog memberId={member.id} name={member.name} />}
       </div>
     </article>
   );

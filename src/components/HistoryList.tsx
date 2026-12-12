@@ -16,12 +16,14 @@ export function HistoryList({
   attendance,
   audit,
   plans,
+  readOnly = false,
 }: {
   subscriptions: Subscription[];
   payments: PaymentItem[];
   attendance: AttendanceItem[];
   audit: AuditItem[];
   plans: { id: string; name: string }[];
+  readOnly?: boolean;
 }) {
   // payments arrive newest first, so the last one seen per subscription is the one that created it
   const creator = new Map<string, string>();
@@ -57,7 +59,7 @@ export function HistoryList({
                   <p>{period(s)}</p>
                   {s.cancelledAt && <p>Cancelled</p>}
                 </div>
-                {!s.cancelledAt && (
+                {!s.cancelledAt && !readOnly && (
                   <EditSubscriptionDialog
                     subscription={{ id: s.id, planId: s.planId, kind: s.kind, classesUsed: s.classesUsed, startDate: s.startDate, endDate: s.endDate }}
                     plans={planOptions(s.planId, s.planName)}
@@ -90,7 +92,7 @@ export function HistoryList({
                       </p>
                     )}
                   </div>
-                  {!p.voidedAt && <VoidPaymentDialog paymentId={p.id} amountLabel={formatINR(p.amountPaise)} canCancelPeriod={canCancelPeriod} />}
+                  {!p.voidedAt && !readOnly && <VoidPaymentDialog paymentId={p.id} amountLabel={formatINR(p.amountPaise)} canCancelPeriod={canCancelPeriod} />}
                 </li>
               );
             })}

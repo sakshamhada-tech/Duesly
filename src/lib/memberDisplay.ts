@@ -24,3 +24,6 @@ export function formatPhone(e164: string | null): string {
   const m = /^\+91(\d{5})(\d{5})$/.exec(e164);
   return m ? `+91 ${m[1]} ${m[2]}` : e164;
 }
+
+/** The name `erase_member` leaves behind. */
+export const ERASED_MEMBER_NAME = "Erased member";

@@ -37,6 +37,14 @@ export function MemberForm({
       {state.error && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}
+          {state.restore && (
+            <>
+              {" "}
+              <Link href={`/members/${state.restore.id}`} className="inline-flex min-h-11 items-center font-medium underline">
+                Restore {state.restore.name}
+              </Link>
+            </>
+          )}
         </p>
       )}
       <div className="space-y-2">
