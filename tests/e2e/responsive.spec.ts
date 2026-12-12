@@ -116,3 +116,13 @@ test("desktop: sidebar visible, bottom tabs hidden, no horizontal scroll", async
   await expect(navs.first()).toBeVisible();
   await expect(navs.last()).toBeHidden();
 });
+
+test("Home: a long business name truncates without sideways scrolling", async ({ page }) => {
+  const longName = "Shree Ganesh Fitness and Yoga Studio Pvt"; // 40 characters
+  await resetBusiness();
+  await ensureBusiness(page, longName);
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { level: 1, name: longName })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
