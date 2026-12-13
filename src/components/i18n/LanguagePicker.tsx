@@ -8,8 +8,8 @@ import { setLocale } from "@/i18n/actions";
 import { useLocale, useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
-/** A compact language menu for the dark sign-in page. */
-export function LanguagePicker({ className }: { className?: string }) {
+/** A compact language menu: "dark" for the sign-in page, "light" for app-coloured pages like setup. */
+export function LanguagePicker({ className, variant = "dark" }: { className?: string; variant?: "dark" | "light" }) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
@@ -17,7 +17,10 @@ export function LanguagePicker({ className }: { className?: string }) {
   return (
     <label
       className={cn(
-        "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 pl-3 pr-2 text-sm text-[#eceef5]/85 focus-within:ring-2 focus-within:ring-[#fbbf24]",
+        "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border pl-3 pr-2 text-sm focus-within:ring-2",
+        variant === "dark"
+          ? "border-white/15 bg-white/5 text-[#eceef5]/85 focus-within:ring-[#fbbf24]"
+          : "border-border bg-card text-foreground focus-within:ring-ring",
         pending && "opacity-60",
         className,
       )}
@@ -34,7 +37,10 @@ export function LanguagePicker({ className }: { className?: string }) {
             router.refresh();
           });
         }}
-        className="cursor-pointer appearance-none bg-transparent py-1 pr-1 outline-none [&>option]:text-black"
+        className={cn(
+          "cursor-pointer appearance-none bg-transparent py-1 pr-1 outline-none",
+          variant === "dark" && "[&>option]:text-black",
+        )}
       >
         {LOCALES.map((l) => (
           <option key={l} value={l} lang={l}>

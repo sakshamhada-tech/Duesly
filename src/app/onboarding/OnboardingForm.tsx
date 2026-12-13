@@ -35,6 +35,14 @@ export function OnboardingForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  // Switching language mid-setup renames the suggested plans; prices already typed are kept.
+  const [plansLocale, setPlansLocale] = useState(locale);
+  if (plansLocale !== locale) {
+    setPlansLocale(locale);
+    const renamed = draftsFor(type, locale);
+    setPlans((prev) => prev.map((p, i) => ({ ...p, name: renamed[i]?.name ?? p.name })));
+  }
+
   function pickType(next: BusinessType) {
     setType(next);
     setPlans(draftsFor(next, locale));

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ensureBusiness, ensureUser, E2E_EMAIL, E2E_PASSWORD } from "./helpers/auth";
+import { ensureBusiness, ensureUser, resetBusiness, signIn, E2E_EMAIL, E2E_PASSWORD } from "./helpers/auth";
 
 // The language picker on sign-in, carried into the app, and changed again in Settings.
 test.afterEach(async ({ context }) => {
@@ -50,4 +50,23 @@ test("an unknown language value is ignored", async ({ page, context }) => {
   await context.addCookies([{ name: "lekkaloop-locale", value: "xx", url: "http://localhost:3000" }]);
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("the language can be changed during setup without losing what was typed", async ({ page }) => {
+  await resetBusiness();
+  await signIn(page);
+  await expect(page).toHaveURL(/\/onboarding/);
+  await page.getByLabel("Business name").fill("FitZone");
+
+  await page.getByLabel("Choose language").selectOption("hi");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await expect(page.getByRole("heading", { name: "अपने व्यवसाय के बारे में बताएँ" })).toBeVisible();
+  await expect(page.getByLabel("व्यवसाय का नाम")).toHaveValue("FitZone");
+
+  await page.getByRole("radio", { name: "जिम" }).check();
+  await page.getByRole("button", { name: "आगे बढ़ें" }).click();
+  await expect(page.getByRole("heading", { name: "आपके प्लान" })).toBeVisible();
+  // The suggested plans follow the new language too.
+  await expect(page.getByLabel("मासिक की कीमत", { exact: true })).toHaveValue("1500");
+  await resetBusiness();
 });
