@@ -3,7 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Papa from "papaparse";
-import { guessMapping, importSizeError, MAX_IMPORT_ROWS, parseTable, planImport, projectToMapped, type ImportField } from "@/domain/importer";
+import { guessMapping, importSizeError, MAX_IMPORT_ROWS, parseTable, planImport, projectToMapped, type ImportField, type ImportProblem } from "@/domain/importer";
+import { useT } from "@/i18n/client";
 import { todayIST } from "@/domain/dates";
 import { commitImport } from "@/app/(app)/settings/import/actions";
 import { SourceStep, primaryBtn, secondaryBtn } from "./SourceStep";
@@ -12,7 +13,7 @@ import { MapPlansStep, type ImportPlan } from "./MapPlansStep";
 import { PreviewStep } from "./PreviewStep";
 
 type Table = { headers: string[]; rows: string[][]; rowNumbers: number[]; fromContacts: boolean };
-type Done = { created: number; skipped: number; failures: { rowIndex: number; errors: string[] }[] };
+type Done = { created: number; skipped: number; failures: { rowIndex: number; errors: ImportProblem[] }[] };
 
 /** Spreadsheet formulas in a downloaded CSV: neutralise cells that start with = or @ (or a +/- that is not a phone/number). */
 function safeCell(v: string): string {
@@ -38,15 +39,16 @@ export function ImportWizard({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const submitting = useRef(false);
+  const t = useT();
 
-  function load(t: Table) {
-    if (t.rows.length === 0) return setSourceError("We could not find any member rows. The first row should be the column headings.");
-    if (t.rows.length > MAX_IMPORT_ROWS) {
-      return setSourceError(`That list has ${t.rows.length} rows. Please import at most ${MAX_IMPORT_ROWS} at a time.`);
+  function load(next: Table) {
+    if (next.rows.length === 0) return setSourceError(t("importer.source.noRows"));
+    if (next.rows.length > MAX_IMPORT_ROWS) {
+      return setSourceError(t("importer.size.tooManyRows", { rows: next.rows.length, max: MAX_IMPORT_ROWS }));
     }
     setSourceError(null);
-    setTable(t);
-    setMapping(guessMapping(t.headers));
+    setTable(next);
+    setMapping(guessMapping(next.headers));
     setPlanMap({});
     setDefaultPlanId(null);
     setStep(2);
@@ -94,7 +96,10 @@ export function ImportWizard({
   );
 
   const rowLabel = (rowIndex: number) =>
-    table?.fromContacts ? `Contact ${rowIndex + 1}` : `Row ${table?.rowNumbers[rowIndex] ?? rowIndex + 2}`;
+    table?.fromContacts
+      ? t("importer.contactLabel", { n: rowIndex + 1 })
+      : t("importer.rowLabel", { row: table?.rowNumbers[rowIndex] ?? rowIndex + 2 });
+  const problemText = (p: ImportProblem) => t(`importer.problem.${p.code}`, p.vars);
 
   async function onImport() {
     if (!table || submitting.current) return;
@@ -105,12 +110,12 @@ export function ImportWizard({
       // Send only the mapped columns: whole spreadsheets can exceed the request size limit.
       const slim = projectToMapped(table.rows, mapping);
       const tooBig = importSizeError(slim.rows, slim.mapping);
-      if (tooBig) return setError(tooBig);
+      if (tooBig) return setError(t(`importer.size.${tooBig.code}`, tooBig.vars));
       const out = await commitImport({ rows: slim.rows, mapping: slim.mapping, planMap: cleanPlanMap, defaultPlanId });
       if (!out.ok) return setError(out.error);
       setDone({ created: out.created, skipped: out.skipped, failures: out.failures });
     } catch {
-      setError("Something went wrong, so nothing was confirmed. Please check your members list before trying again.");
+      setError(t("importer.errors.unknown"));
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -119,31 +124,31 @@ export function ImportWizard({
 
   const problemsUrl = useMemo(() => {
     if (!done || !table || done.failures.length === 0) return null;
-    const header = [...table.headers, "Row", "Problem"];
+    const header = [...table.headers, t("importer.done.csvRow"), t("importer.done.csvProblem")];
     const lines = done.failures.map((f) => [
       ...table.rows[f.rowIndex].map(safeCell),
-      table.fromContacts ? `Contact ${f.rowIndex + 1}` : String(table.rowNumbers[f.rowIndex]),
-      f.errors.join("; "),
+      table.fromContacts ? t("importer.contactLabel", { n: f.rowIndex + 1 }) : String(table.rowNumbers[f.rowIndex]),
+      f.errors.map((p) => t(`importer.problem.${p.code}`, p.vars)).join("; "),
     ]);
     const csv = Papa.unparse([header, ...lines]);
     return URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  }, [done, table]);
+  }, [done, table, t]);
 
   if (done) {
     const n = done.created;
     return (
       <section className="space-y-5">
-        <h1 className="text-xl font-semibold tracking-tight">Import finished</h1>
+        <h1 className="text-xl font-semibold tracking-tight">{t("importer.done.title")}</h1>
         <p data-testid="import-result" className="text-lg font-medium">
-          Imported {n} {n === 1 ? "member" : "members"} · {done.skipped} skipped
+          {t("importer.done.result", { count: n, skipped: done.skipped })}
         </p>
         {problemsUrl && (
-          <a href={problemsUrl} download="rows-with-problems.csv" className={secondaryBtn}>
-            Download rows with problems (CSV)
+          <a href={problemsUrl} download={t("importer.done.downloadFile")} className={secondaryBtn}>
+            {t("importer.done.download")}
           </a>
         )}
         <Link href={fromOnboarding ? "/home" : "/members"} className={primaryBtn}>
-          {fromOnboarding ? "Go to Home" : "View members"}
+          {fromOnboarding ? t("importer.done.goHome") : t("importer.done.viewMembers")}
         </Link>
       </section>
     );
@@ -153,13 +158,13 @@ export function ImportWizard({
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-muted-foreground">Step {step} of 4 · Import members</p>
+      <p className="text-sm text-muted-foreground">{t("importer.stepOf", { step })}</p>
       {step === 1 && (
         <>
           <SourceStep
             onText={(text) => load({ ...parseTable(text), fromContacts: false })}
             onContacts={(rows) =>
-              load({ headers: ["Name", "Phone"], rows, rowNumbers: rows.map((_, i) => i + 1), fromContacts: true })
+              load({ headers: [t("importer.source.contactHeaderName"), t("importer.source.contactHeaderPhone")], rows, rowNumbers: rows.map((_, i) => i + 1), fromContacts: true })
             }
           />
           {sourceError && (
@@ -195,6 +200,7 @@ export function ImportWizard({
         <PreviewStep
           results={results}
           label={rowLabel}
+          problemText={problemText}
           planNames={planNames}
           busy={busy}
           error={error}

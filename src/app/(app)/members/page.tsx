@@ -1,22 +1,27 @@
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { requireBusiness } from "@/data/business";
 import { listMembersWithStatus, type MemberWithStatus } from "@/data/members";
 import { MemberRow } from "@/components/MemberRow";
 import { StatusBadge } from "@/components/StatusBadge";
-import { endsText, formatPhone, planName } from "@/lib/memberDisplay";
+import { ERASED_MEMBER_NAME, endsShort, formatPhone, planName } from "@/lib/memberDisplay";
 import type { MemberStatus } from "@/domain/status";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Members" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("members.list.pageTitle") };
+}
 
+/** `label` is a text key. */
 const FILTERS: { value: MemberStatus | null; label: string }[] = [
-  { value: null, label: "All" },
-  { value: "overdue", label: "Overdue" },
-  { value: "due_soon", label: "Due soon" },
-  { value: "active", label: "Active" },
-  { value: "lapsed", label: "Lapsed" },
-  { value: "no_plan", label: "No plan" },
+  { value: null, label: "members.list.all" },
+  { value: "overdue", label: "status.overdue" },
+  { value: "due_soon", label: "status.due_soon" },
+  { value: "active", label: "status.active" },
+  { value: "lapsed", label: "status.lapsed" },
+  { value: "no_plan", label: "status.no_plan" },
 ];
 
 const ORDER: Record<MemberStatus, number> = { overdue: 0, due_soon: 1, active: 2, lapsed: 3, no_plan: 4 };
@@ -32,6 +37,8 @@ function urgency(a: MemberWithStatus, b: MemberWithStatus): number {
 
 export default async function MembersPage({ searchParams }: PageProps<"/members">) {
   await requireBusiness();
+  const { t, locale } = await getT();
+  const displayName = (name: string) => (name === ERASED_MEMBER_NAME ? t("plan.erasedMember") : name);
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim();
   const statusParam = typeof sp.status === "string" ? sp.status : null;
@@ -61,9 +68,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">Members</h1>
+        <h1 className="text-xl font-semibold tracking-tight">{t("members.list.title")}</h1>
         <Link href="/members/new" className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
-          Add member
+          {t("members.list.addMember")}
         </Link>
       </div>
 
@@ -73,16 +80,16 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
           name="q"
           defaultValue={q}
           type="search"
-          aria-label="Search members"
-          placeholder="Search by name or phone"
+          aria-label={t("members.list.searchLabel")}
+          placeholder={t("members.list.searchPlaceholder")}
           className="min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base"
         />
         <button type="submit" className="min-h-11 rounded-xl border bg-card shadow-card px-4 text-sm font-medium">
-          Search
+          {t("members.list.search")}
         </button>
       </form>
 
-      <nav aria-label="Filter by status" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <nav aria-label={t("members.list.filterLabel")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {FILTERS.map((f) => (
           <Link
             key={f.label}
@@ -93,14 +100,14 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
               statusFilter === f.value && "border-primary bg-primary text-primary-foreground",
             )}
           >
-            {f.label}
+            {t(f.label)}
           </Link>
         ))}
       </nav>
 
       {items.length === 0 ? (
         <p className="text-muted-foreground">
-          {all.length === 0 ? "No members yet. Add your first member to get started." : "No members match your search."}
+          {all.length === 0 ? t("members.list.empty") : t("members.list.noMatch")}
         </p>
       ) : (
         <>
@@ -114,9 +121,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
           <table className="hidden w-full text-left text-sm lg:table">
             <thead className="border-b text-muted-foreground">
               <tr>
-                {["Name", "Phone", "Plan", "Ends", "Status"].map((h) => (
+                {(["name", "phone", "plan", "ends", "status"] as const).map((h) => (
                   <th key={h} scope="col" className="px-3 py-2 font-medium">
-                    {h}
+                    {t(`members.list.columns.${h}`)}
                   </th>
                 ))}
               </tr>
@@ -126,13 +133,13 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                 <tr key={member.id} className="border-b hover:bg-muted/50">
                   <td className="px-3 py-1">
                     <Link href={`/members/${member.id}`} className="flex min-h-11 items-center gap-3 font-medium">
-                      <Avatar name={member.name} size={32} />
-                      {member.name}
+                      <Avatar name={displayName(member.name)} size={32} />
+                      {displayName(member.name)}
                     </Link>
                   </td>
                   <td className="px-3 py-1">{formatPhone(member.phoneE164)}</td>
                   <td className="px-3 py-1">{planName(status)}</td>
-                  <td className="px-3 py-1">{endsText(status).replace(/^ends /, "") || "—"}</td>
+                  <td className="px-3 py-1">{endsShort(status, t, locale) || "—"}</td>
                   <td className="px-3 py-1">
                     <StatusBadge status={status} />
                   </td>
@@ -143,7 +150,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
         </>
       )}
       <Link href="/members/archived" className="flex min-h-11 items-center justify-center text-sm text-muted-foreground underline">
-        Archived members
+        {t("members.list.archivedLink")}
       </Link>
     </section>
   );

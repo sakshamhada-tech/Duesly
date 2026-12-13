@@ -4,6 +4,7 @@ import { fetchAllPages } from "@/lib/paging";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { toCsv, withRupeeColumns } from "@/domain/csv";
 import { todayIST } from "@/domain/dates";
+import { getT } from "@/i18n/server";
 
 type Row = Record<string, string | number | null>;
 
@@ -33,7 +34,8 @@ export async function GET(): Promise<Response> {
       zip.file(`${table}.csv`, toCsv(out.header, out.rows));
     }
   } catch {
-    return new Response("We could not prepare your export. Please try again.", { status: 500, headers: { "Cache-Control": "no-store" } });
+    const { t } = await getT();
+    return new Response(t("settings.errors.exportFailed"), { status: 500, headers: { "Cache-Control": "no-store" } });
   }
   const bytes = await zip.generateAsync({ type: "uint8array" });
   return new Response(new Blob([bytes as BlobPart], { type: "application/zip" }), {

@@ -1,13 +1,17 @@
+"use client";
+
 import type { StatusResult } from "@/domain/status";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
+/** Badge keys; their text is `status.<key>`. */
 const LABELS = {
-  active: "Active",
-  due_soon: "Due soon",
-  overdue: "Overdue",
-  lapsed: "Lapsed",
-  no_plan: "No plan",
-  renewed: "Renewed",
+  active: "status.active",
+  due_soon: "status.due_soon",
+  overdue: "status.overdue",
+  lapsed: "status.lapsed",
+  no_plan: "status.no_plan",
+  renewed: "status.renewed",
 } as const;
 
 // Colours come from the theme's status tokens (globals.css), so they adapt to light and dark.
@@ -25,11 +29,12 @@ export function badgeKey(s: StatusResult): keyof typeof LABELS {
 }
 
 export function StatusBadge({ status, className }: { status: StatusResult; className?: string }) {
+  const t = useT();
   const key = badgeKey(status);
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", STYLES[key].pill, className)}>
       <span aria-hidden className={cn("size-1.5 rounded-full", STYLES[key].dot)} />
-      {LABELS[key]}
+      {t(LABELS[key])}
     </span>
   );
 }

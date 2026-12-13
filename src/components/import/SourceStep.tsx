@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { useT } from "@/i18n/client";
 
 import { inputClass } from "@/lib/ui";
 export { inputClass };
@@ -22,6 +23,7 @@ export function SourceStep({
   onText: (text: string) => void;
   onContacts: (rows: string[][]) => void;
 }) {
+  const t = useT();
   const [paste, setPaste] = useState("");
   const [error, setError] = useState<string | null>(null);
   // Decided after mount so server and client markup match.
@@ -34,7 +36,7 @@ export function SourceStep({
     try {
       onText(await file.text());
     } catch {
-      setError("We could not read that file. Please try another one.");
+      setError(t("importer.source.fileError"));
     }
   }
 
@@ -47,35 +49,35 @@ export function SourceStep({
       const rows = contacts
         .map((c) => [(c.name?.[0] ?? "").trim(), (c.tel?.[0] ?? "").trim()])
         .filter((r) => r[0] || r[1]);
-      if (rows.length === 0) return setError("No contacts were picked.");
+      if (rows.length === 0) return setError(t("importer.source.noContacts"));
       onContacts(rows);
     } catch {
-      setError("We could not open your contacts. You can upload or paste a list instead.");
+      setError(t("importer.source.contactsError"));
     }
   }
 
   return (
     <section className="space-y-5">
-      <h1 className="text-xl font-semibold tracking-tight">Where are your members?</h1>
+      <h1 className="text-xl font-semibold tracking-tight">{t("importer.source.title")}</h1>
       <label className="block text-sm font-medium">
-        Choose a CSV file
+        {t("importer.source.fileLabel")}
         <input type="file" accept=".csv,text/csv" onChange={onFile} className={inputClass + " py-2"} />
       </label>
       <label className="block text-sm font-medium">
-        Or paste rows from a spreadsheet
+        {t("importer.source.pasteLabel")}
         <textarea
           className={inputClass + " min-h-32 py-2 font-mono text-sm"}
           value={paste}
           onChange={(e) => setPaste(e.target.value)}
-          placeholder={"Name\tPhone\nPriya Sharma\t98765 43210"}
+          placeholder={t("importer.source.pastePlaceholder")}
         />
       </label>
       <button type="button" className={secondaryBtn} disabled={!paste.trim()} onClick={() => onText(paste)}>
-        Use pasted rows
+        {t("importer.source.usePasted")}
       </button>
       {canPick && (
         <button type="button" className={secondaryBtn} onClick={pick}>
-          Pick from contacts
+          {t("importer.source.pickContacts")}
         </button>
       )}
       {error && (

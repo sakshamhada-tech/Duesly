@@ -6,68 +6,76 @@ import { revalidatePath } from "next/cache";
 import { getCurrentBusiness, requireBusiness } from "@/data/business";
 import type { TablesUpdate } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getT } from "@/i18n/server";
+import type { T } from "@/i18n/translate";
 
 export type SettingsState = { error: string | null; saved?: boolean };
 
-const GENERIC = "We could not save your changes. Please try again.";
 const str = (f: FormData, k: string) => (typeof f.get(k) === "string" ? (f.get(k) as string) : "");
 
 /** Updates the caller's business row; detects "nothing updated". */
 async function updateBusiness(values: TablesUpdate<"businesses">, businessId: string): Promise<SettingsState> {
+  const { t } = await getT();
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.from("businesses").update(values).eq("id", businessId).select("id");
-  if (error) return { error: GENERIC };
-  if (!data || data.length === 0) return { error: "We could not find your business. Please sign in again." };
+  if (error) return { error: t("settings.errors.generic") };
+  if (!data || data.length === 0) return { error: t("settings.errors.businessNotFound") };
   revalidatePath("/", "layout");
   return { error: null, saved: true };
 }
 
-const businessSchema = z.object({
-  name: z.string().trim().min(1, "Please enter your business name").max(100, "That name is too long"),
-  type: z.enum(["gym", "library", "yoga", "dance", "other"], { message: "Please choose a business type" }),
-  upi: z.string().trim().max(100, "That UPI ID is too long"),
-});
+const businessSchema = (t: T) =>
+  z.object({
+    name: z.string().trim().min(1, t("settings.business.nameRequired")).max(100, t("settings.business.nameTooLong")),
+    type: z.enum(["gym", "library", "yoga", "dance", "other"], { message: t("settings.business.typeRequired") }),
+    upi: z.string().trim().max(100, t("settings.business.upiTooLong")),
+  });
 
 export async function saveBusiness(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const business = await requireBusiness();
-  const p = businessSchema.safeParse({ name: str(formData, "name"), type: str(formData, "type"), upi: str(formData, "upi") });
-  if (!p.success) return { error: p.error.issues[0]?.message ?? GENERIC };
+  const { t } = await getT();
+  const p = businessSchema(t).safeParse({ name: str(formData, "name"), type: str(formData, "type"), upi: str(formData, "upi") });
+  if (!p.success) return { error: p.error.issues[0]?.message ?? t("settings.errors.generic") };
   return updateBusiness({ name: p.data.name, type: p.data.type, upi_id: p.data.upi === "" ? null : p.data.upi }, business.id);
 }
 
-const intIn = (label: string, min: number, max: number) =>
-  z
+const intIn = (t: T, field: string, min: number, max: number) => {
+  const label = t(`settings.reminders.fields.${field}`);
+  return z
     .string()
     .trim()
-    .regex(/^\d+$/, `${label} must be a whole number`)
+    .regex(/^\d+$/, t("settings.reminders.wholeNumber", { label }))
     .transform(Number)
-    .refine((n) => n >= min && n <= max, `${label} must be between ${min} and ${max}`);
+    .refine((n) => n >= min && n <= max, t("settings.reminders.between", { label, min, max }));
+};
 
-const rulesSchema = z.object({
-  remindDaysBefore: intIn("Remind days before", 0, 30),
-  overdue: z.string(),
-  lapseAfterDays: intIn("Days until lapsed", 1, 90),
-  lowClassesThreshold: intIn("Low classes threshold", 0, 20),
-});
+const rulesSchema = (t: T) =>
+  z.object({
+    remindDaysBefore: intIn(t, "remindDaysBefore", 0, 30),
+    overdue: z.string(),
+    lapseAfterDays: intIn(t, "lapseAfterDays", 1, 90),
+    lowClassesThreshold: intIn(t, "lowClassesThreshold", 0, 20),
+  });
 
 export async function saveReminderRules(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const business = await requireBusiness();
-  const p = rulesSchema.safeParse({
+  const { t } = await getT();
+  const p = rulesSchema(t).safeParse({
     remindDaysBefore: str(formData, "remindDaysBefore"),
     overdue: str(formData, "overdueReminderDays"),
     lapseAfterDays: str(formData, "lapseAfterDays"),
     lowClassesThreshold: str(formData, "lowClassesThreshold"),
   });
-  if (!p.success) return { error: p.error.issues[0]?.message ?? GENERIC };
+  if (!p.success) return { error: p.error.issues[0]?.message ?? t("settings.errors.generic") };
   const parts = p.data.overdue.split(",").map((s) => s.trim()).filter((s) => s !== "");
   const days: number[] = [];
   for (const part of parts) {
-    const n = intIn("Overdue reminder days", 0, 60).safeParse(part);
-    if (!n.success) return { error: "Overdue reminder days must be whole numbers from 0 to 60, separated by commas, like 0, 3, 7" };
+    const n = intIn(t, "overdueDays", 0, 60).safeParse(part);
+    if (!n.success) return { error: t("settings.reminders.overdueInvalid") };
     days.push(n.data);
   }
   const overdue = [...new Set(days)].sort((a, b) => a - b);
-  if (overdue.length > 10) return { error: "Please use at most 10 overdue reminder days" };
+  if (overdue.length > 10) return { error: t("settings.reminders.overdueTooMany") };
   return updateBusiness(
     {
       remind_days_before: p.data.remindDaysBefore,
@@ -79,13 +87,17 @@ export async function saveReminderRules(_prev: SettingsState, formData: FormData
   );
 }
 
-const tpl = (label: string) => z.string().trim().min(1, `The ${label} template cannot be empty`).max(1000, `The ${label} template is too long`);
-const templatesSchema = z.object({ expiring: tpl("ending soon"), overdue: tpl("overdue"), lowClasses: tpl("low classes") });
+const tpl = (t: T, key: string) => {
+  const label = t(`templates.names.${key}`);
+  return z.string().trim().min(1, t("templates.empty", { label })).max(1000, t("templates.tooLong", { label }));
+};
+const templatesSchema = (t: T) => z.object({ expiring: tpl(t, "expiring"), overdue: tpl(t, "overdue"), lowClasses: tpl(t, "lowClasses") });
 
 export async function saveTemplates(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const business = await requireBusiness();
-  const p = templatesSchema.safeParse({ expiring: str(formData, "expiring"), overdue: str(formData, "overdue"), lowClasses: str(formData, "lowClasses") });
-  if (!p.success) return { error: p.error.issues[0]?.message ?? GENERIC };
+  const { t } = await getT();
+  const p = templatesSchema(t).safeParse({ expiring: str(formData, "expiring"), overdue: str(formData, "overdue"), lowClasses: str(formData, "lowClasses") });
+  if (!p.success) return { error: p.error.issues[0]?.message ?? t("settings.errors.generic") };
   return updateBusiness(
     { template_expiring: p.data.expiring, template_overdue: p.data.overdue, template_low_classes: p.data.lowClasses },
     business.id,
@@ -106,9 +118,10 @@ export async function deleteAccount(_prev: SettingsState, formData: FormData): P
   if (!user) redirect("/login");
   const business = await getCurrentBusiness();
   if (!business) redirect("/onboarding");
-  if (str(formData, "confirm").trim() !== business.name.trim()) return { error: "The name does not match. Type your business name exactly." };
+  const { t } = await getT();
+  if (str(formData, "confirm").trim() !== business.name.trim()) return { error: t("settings.deleteAccount.mismatch") };
   const { error } = await supabase.rpc("delete_business");
-  if (error) return { error: "We could not delete your account. Please try again." };
+  if (error) return { error: t("settings.deleteAccount.failed") };
   await supabase.auth.signOut({ scope: "local" });
   redirect("/");
 }

@@ -6,33 +6,39 @@ import { requireBusiness } from "@/data/business";
 import { getPlan } from "@/data/plans";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { addDays, planEndDate, todayIST } from "@/domain/dates";
+import { getT } from "@/i18n/server";
+import type { Vars } from "@/i18n/translate";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
-const fail = (error: string): ActionResult => ({ ok: false, error });
+/** `key` is a text key (`payments.errors.*`); the message is translated into the request's language. */
+async function fail(key: string, vars?: Vars): Promise<ActionResult> {
+  const { t } = await getT();
+  return { ok: false, error: t(key, vars) };
+}
 /** RPC args generated from SQL are non-nullable, but these functions accept NULL ("keep"/"none"); keys must be present. */
 const sqlNull = <T>(v: T | null | undefined): T => (v ?? null) as T;
-const GENERIC = "Something went wrong. Please try again.";
+const GENERIC = "payments.errors.generic";
 
 const isoDate = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Please enter a valid date")
-  .refine((d) => addDays(d, 0) === d, "Please enter a valid date");
-const uuid = z.string().uuid("We could not find that record.");
-const method = z.enum(["cash", "upi", "bank", "other"], { message: "Please choose how it was paid" });
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "payments.errors.invalidDate")
+  .refine((d) => addDays(d, 0) === d, "payments.errors.invalidDate");
+const uuid = z.string().uuid("payments.errors.recordNotFound");
+const method = z.enum(["cash", "upi", "bank", "other"], { message: "payments.errors.chooseMethod" });
 const amountPaise = z
-  .number({ message: "Please enter the amount paid" })
-  .int("Please enter the amount paid")
-  .min(1, "The amount must be more than ₹0")
-  .max(1_000_000_000, "That amount is too large");
+  .number({ message: "payments.errors.amountRequired" })
+  .int("payments.errors.amountRequired")
+  .min(1, "payments.errors.amountMin")
+  .max(1_000_000_000, "payments.errors.amountMax");
 const note = z
   .string()
   .trim()
-  .max(500, "That note is too long")
+  .max(500, "payments.errors.noteTooLong")
   .nullish()
   .transform((v) => v || null);
 
-const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? "Please check the details and try again.";
+const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? "payments.errors.checkDetails";
 
 function revalidateMember(memberId: string) {
   revalidatePath(`/members/${memberId}`);
@@ -60,13 +66,13 @@ export async function renewMembership(input: z.input<typeof renewSchema>): Promi
 
   const { data: member, error: mErr } = await supabase.from("members").select("id, archived_at").eq("id", v.memberId).maybeSingle();
   if (mErr) return fail(GENERIC);
-  if (!member) return fail("We could not find this member.");
-  if (member.archived_at) return fail("This member is archived, so payments cannot be recorded for them.");
+  if (!member) return fail("payments.errors.memberNotFound");
+  if (member.archived_at) return fail("payments.errors.memberArchived");
 
   const plan = await getPlan(v.planId).catch(() => undefined);
   if (plan === undefined) return fail(GENERIC);
-  if (!plan) return fail("We could not find that plan.");
-  if (plan.archivedAt) return fail("That plan is archived. Please choose another plan.");
+  if (!plan) return fail("payments.errors.planNotFound");
+  if (plan.archivedAt) return fail("payments.errors.planArchived");
 
   // The end date is always derived here from the plan; the client never supplies it.
   const endDate = planEndDate(v.startDate, plan.durationValue, plan.durationUnit);
@@ -81,7 +87,7 @@ export async function renewMembership(input: z.input<typeof renewSchema>): Promi
     p_note: sqlNull(v.note),
     p_client_request_id: v.clientRequestId,
   });
-  if (error || !data) return fail("We could not save this payment. Please try again.");
+  if (error || !data) return fail("payments.errors.saveFailed");
   revalidateMember(v.memberId);
   return { ok: true };
 }
@@ -108,12 +114,12 @@ export async function recordPaymentOnly(input: z.input<typeof paymentOnlySchema>
     .eq("id", v.subscriptionId)
     .maybeSingle();
   if (sErr) return fail(GENERIC);
-  if (!sub) return fail("We could not find that membership period.");
-  if (sub.cancelled_at) return fail("That membership period was cancelled, so a payment cannot be added to it.");
+  if (!sub) return fail("payments.errors.periodNotFound");
+  if (sub.cancelled_at) return fail("payments.errors.periodCancelledPay");
   const { data: member, error: mErr } = await supabase.from("members").select("id, archived_at").eq("id", sub.member_id).maybeSingle();
   if (mErr) return fail(GENERIC);
-  if (!member) return fail("We could not find this member.");
-  if (member.archived_at) return fail("This member is archived, so payments cannot be recorded for them.");
+  if (!member) return fail("payments.errors.memberNotFound");
+  if (member.archived_at) return fail("payments.errors.memberArchived");
 
   const { data, error } = await supabase.rpc("record_payment_only", {
     p_subscription_id: v.subscriptionId,
@@ -123,14 +129,14 @@ export async function recordPaymentOnly(input: z.input<typeof paymentOnlySchema>
     p_note: sqlNull(v.note),
     p_client_request_id: v.clientRequestId,
   });
-  if (error || !data) return fail("We could not save this payment. Please try again.");
+  if (error || !data) return fail("payments.errors.saveFailed");
   revalidateMember(sub.member_id);
   return { ok: true };
 }
 
 const voidSchema = z.object({
   paymentId: uuid,
-  reason: z.string().trim().max(300, "That reason is too long").nullish(),
+  reason: z.string().trim().max(300, "payments.errors.reasonTooLong").nullish(),
   cancelSubscription: z.boolean(),
 });
 
@@ -147,8 +153,8 @@ export async function voidPayment(input: z.input<typeof voidSchema>): Promise<Ac
     .eq("id", v.paymentId)
     .maybeSingle();
   if (pErr) return fail(GENERIC);
-  if (!pay) return fail("We could not find that payment.");
-  if (pay.voided_at) return fail("This payment has already been voided.");
+  if (!pay) return fail("payments.errors.paymentNotFound");
+  if (pay.voided_at) return fail("payments.errors.alreadyVoided");
 
   // Only the payment that created a membership period may cancel it; top-ups never do.
   let cancel = false;
@@ -170,7 +176,7 @@ export async function voidPayment(input: z.input<typeof voidSchema>): Promise<Ac
     p_reason: sqlNull(v.reason || null),
     p_cancel_subscription: cancel,
   });
-  if (error) return fail("We could not void this payment. Please try again.");
+  if (error) return fail("payments.errors.voidFailed");
   revalidateMember(pay.member_id);
   return { ok: true };
 }
@@ -180,7 +186,7 @@ const editSchema = z.object({
   planId: uuid.nullish(),
   startDate: isoDate.nullish(),
   endDate: isoDate.nullish(),
-  classesUsed: z.number().int("Classes used must be a whole number").min(0, "Classes used cannot be negative").max(100000).nullish(),
+  classesUsed: z.number().int("payments.errors.classesWhole").min(0, "payments.errors.classesNegative").max(100000).nullish(),
 });
 
 /** Null/omitted fields mean "keep as is". */
@@ -197,30 +203,30 @@ export async function editSubscription(input: z.input<typeof editSchema>): Promi
     .eq("id", v.subscriptionId)
     .maybeSingle();
   if (sErr) return fail(GENERIC);
-  if (!sub) return fail("We could not find that membership period.");
-  if (sub.cancelled_at) return fail("That membership period was cancelled, so it cannot be edited.");
+  if (!sub) return fail("payments.errors.periodNotFound");
+  if (sub.cancelled_at) return fail("payments.errors.periodCancelledEdit");
 
   const planChanged = !!v.planId && v.planId !== sub.plan_id;
   const startChanged = !!v.startDate && v.startDate !== sub.start_date;
   const endChanged = !!v.endDate && v.endDate !== sub.end_date;
   const usedChanged = v.classesUsed != null && v.classesUsed !== sub.classes_used;
-  if (!planChanged && !startChanged && !endChanged && !usedChanged) return fail("Nothing was changed.");
+  if (!planChanged && !startChanged && !endChanged && !usedChanged) return fail("payments.errors.nothingChanged");
 
   let kind = sub.kind;
   let classesTotal = sub.classes_total;
   if (planChanged) {
     const plan = await getPlan(v.planId!).catch(() => undefined);
     if (plan === undefined) return fail(GENERIC);
-    if (!plan) return fail("We could not find that plan.");
-    if (plan.archivedAt) return fail("That plan is archived. Please choose another plan.");
+    if (!plan) return fail("payments.errors.planNotFound");
+    if (plan.archivedAt) return fail("payments.errors.planArchived");
     kind = plan.kind;
     classesTotal = plan.kind === "class_pack" ? plan.classCount : null;
   }
   const start = v.startDate ?? sub.start_date;
   const end = v.endDate ?? sub.end_date;
-  if (end < start) return fail("The end date cannot be before the start date.");
+  if (end < start) return fail("payments.errors.endBeforeStart");
   if (usedChanged && kind === "class_pack" && classesTotal !== null && v.classesUsed! > classesTotal) {
-    return fail(`This pack only has ${classesTotal} classes.`);
+    return fail("payments.errors.packLimit", { total: classesTotal });
   }
 
   const { error } = await supabase.rpc("edit_subscription", {
@@ -230,14 +236,14 @@ export async function editSubscription(input: z.input<typeof editSchema>): Promi
     p_end_date: sqlNull(endChanged ? v.endDate : null),
     p_classes_used: sqlNull(usedChanged ? v.classesUsed : null),
   });
-  if (error) return fail("We could not save the changes. Please try again.");
+  if (error) return fail("payments.errors.editFailed");
   revalidateMember(sub.member_id);
   return { ok: true };
 }
 
 const cancelSchema = z.object({
   subscriptionId: uuid,
-  reason: z.string().trim().max(300, "That reason is too long").nullish(),
+  reason: z.string().trim().max(300, "payments.errors.reasonTooLong").nullish(),
 });
 
 export async function cancelSubscription(input: z.input<typeof cancelSchema>): Promise<ActionResult> {
@@ -253,11 +259,11 @@ export async function cancelSubscription(input: z.input<typeof cancelSchema>): P
     .eq("id", v.subscriptionId)
     .maybeSingle();
   if (sErr) return fail(GENERIC);
-  if (!sub) return fail("We could not find that membership period.");
-  if (sub.cancelled_at) return fail("This membership period is already cancelled.");
+  if (!sub) return fail("payments.errors.periodNotFound");
+  if (sub.cancelled_at) return fail("payments.errors.alreadyCancelled");
 
   const { error } = await supabase.rpc("cancel_subscription", { p_subscription_id: sub.id, p_reason: sqlNull(v.reason || null) });
-  if (error) return fail("We could not cancel this membership period. Please try again.");
+  if (error) return fail("payments.errors.cancelFailed");
   revalidateMember(sub.member_id);
   return { ok: true };
 }

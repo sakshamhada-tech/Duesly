@@ -3,7 +3,8 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { requireBusiness } from "@/data/business";
 import { listPlans } from "@/data/plans";
 import { todayIST } from "@/domain/dates";
-import { MAX_IMPORT_ROWS, planImport, type ImportField, type ImportRowResult } from "@/domain/importer";
+import { MAX_IMPORT_ROWS, planImport, type ImportField, type ImportProblem, type ImportRowResult } from "@/domain/importer";
+import { getT } from "@/i18n/server";
 
 /** Every phone already on file for this business, archived members included (phone is unique per business). */
 export async function listExistingPhones(): Promise<string[]> {
@@ -22,7 +23,7 @@ export type ImportInput = {
 };
 
 export type ImportOutcome =
-  | { ok: true; created: number; skipped: number; failures: { rowIndex: number; errors: string[] }[] }
+  | { ok: true; created: number; skipped: number; failures: { rowIndex: number; errors: ImportProblem[] }[] }
   | { ok: false; error: string };
 
 /**
@@ -32,9 +33,10 @@ export type ImportOutcome =
  */
 export async function runImport(input: ImportInput): Promise<ImportOutcome> {
   await requireBusiness();
-  if (input.rows.length === 0) return { ok: false, error: "There are no rows to import." };
+  const { t } = await getT();
+  if (input.rows.length === 0) return { ok: false, error: t("importer.errors.noRows") };
   if (input.rows.length > MAX_IMPORT_ROWS) {
-    return { ok: false, error: `Please import at most ${MAX_IMPORT_ROWS} rows at a time.` };
+    return { ok: false, error: t("importer.errors.tooManyRows", { max: MAX_IMPORT_ROWS }) };
   }
   const supabase = await createServerSupabase();
   let plans;
@@ -43,7 +45,7 @@ export async function runImport(input: ImportInput): Promise<ImportOutcome> {
     plans = await listPlans(); // non-archived plans of this business (RLS-scoped)
     existingPhones = new Set(await listExistingPhones());
   } catch {
-    return { ok: false, error: "We could not check your existing members. Please try again." };
+    return { ok: false, error: t("importer.errors.checkFailed") };
   }
 
   const results: ImportRowResult[] = planImport(input.rows, {
@@ -68,7 +70,7 @@ export async function runImport(input: ImportInput): Promise<ImportOutcome> {
   if (payload.length === 0) return { ok: true, created: 0, skipped: failures.length, failures };
 
   const { data, error } = await supabase.rpc("import_members", { p_rows: payload });
-  if (error) return { ok: false, error: "The import did not go through, so nothing was added. Please try again." };
+  if (error) return { ok: false, error: t("importer.errors.importFailed") };
   const res = data as { created?: number; skipped?: number } | null;
   const created = res?.created ?? 0;
   return { ok: true, created, skipped: failures.length + (res?.skipped ?? 0), failures };

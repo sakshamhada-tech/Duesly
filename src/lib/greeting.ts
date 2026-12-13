@@ -1,8 +1,8 @@
-export type Greeting = "Good morning" | "Good afternoon" | "Good evening";
+export type Greeting = "morning" | "afternoon" | "evening";
 
-/** Greeting for an hour of the day (0–23). */
+/** Part of the day for an hour (0–23); the text is `home.greeting.<part>`. */
 export function greetingFor(hour: number): Greeting {
-  if (hour >= 5 && hour <= 11) return "Good morning";
-  if (hour >= 12 && hour <= 16) return "Good afternoon";
-  return "Good evening";
+  if (hour >= 5 && hour <= 11) return "morning";
+  if (hour >= 12 && hour <= 16) return "afternoon";
+  return "evening";
 }

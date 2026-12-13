@@ -1,21 +1,22 @@
 import { Avatar } from "@/components/Avatar";
+import type { T } from "@/i18n/translate";
 
 // Illustrations for the laptop sign-in page: made-up members and figures, not real data.
 const CARD = "rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-4 text-left";
 const BARS = [40, 55, 48, 70, 92];
 
 /** Three cards under the sign-in headline: who's due, the WhatsApp reminder, money collected. */
-export function FeatureCards({ className = "" }: { className?: string }) {
+export function FeatureCards({ t, className = "" }: { t: T; className?: string }) {
   return (
     <div data-testid="feature-cards" className={`w-full grid-cols-3 gap-4 ${className}`}>
       <div className={CARD}>
-        <h2 className="text-sm font-semibold">See who&apos;s due</h2>
-        <p className="mt-0.5 text-xs text-[#eceef5]/65">Overdue and ending soon, at a glance.</p>
+        <h2 className="text-sm font-semibold">{t("signin.cards.dueTitle")}</h2>
+        <p className="mt-0.5 text-xs text-[#eceef5]/65">{t("signin.cards.dueBody")}</p>
         <div aria-hidden className="mt-3">
           {[
-            { name: "Rahul Sharma", status: "Due soon", pill: "bg-[#fdecc8] text-[#8a4b05]" },
-            { name: "Priya Kulkarni", status: "Overdue", pill: "bg-[#fde2e2] text-[#9f1d1d]" },
-            { name: "Arjun Mehta", status: "Active", pill: "bg-[#d8f3e3] text-[#14643a]" },
+            { name: "Rahul Sharma", status: t("signin.cards.statusDueSoon"), pill: "bg-[#fdecc8] text-[#8a4b05]" },
+            { name: "Priya Kulkarni", status: t("signin.cards.statusOverdue"), pill: "bg-[#fde2e2] text-[#9f1d1d]" },
+            { name: "Arjun Mehta", status: t("signin.cards.statusActive"), pill: "bg-[#d8f3e3] text-[#14643a]" },
           ].map((m) => (
             <div key={m.name} className="flex items-center gap-2.5 border-t border-white/[0.07] py-2 text-xs">
               <Avatar name={m.name} size={24} />
@@ -27,23 +28,23 @@ export function FeatureCards({ className = "" }: { className?: string }) {
       </div>
 
       <div className={CARD}>
-        <h2 className="text-sm font-semibold">Remind on WhatsApp</h2>
-        <p className="mt-0.5 text-xs text-[#eceef5]/65">A ready message, sent from your own number.</p>
+        <h2 className="text-sm font-semibold">{t("signin.cards.remindTitle")}</h2>
+        <p className="mt-0.5 text-xs text-[#eceef5]/65">{t("signin.cards.remindBody")}</p>
         <div
           aria-hidden
           className="mt-4 rounded-2xl rounded-br-sm bg-[#dcf8c6] px-3.5 py-2.5 text-[0.8rem] leading-snug text-[#111b21] shadow-[0_10px_30px_rgb(0_0_0/0.35)]"
         >
-          Hi Rahul 👋 your Monthly plan at Iron Temple Gym ends on 15 Dec. Renew anytime: ₹1,500 via UPI.
+          {t("signin.cards.sampleMessage")}
           <div className="mt-1 text-right text-[0.65rem] text-[#111b21]/55">10:02 ✓✓</div>
         </div>
       </div>
 
       <div className={CARD}>
-        <h2 className="text-sm font-semibold">Know what came in</h2>
-        <p className="mt-0.5 text-xs text-[#eceef5]/65">Payments, class packs and attendance.</p>
+        <h2 className="text-sm font-semibold">{t("signin.cards.collectedTitle")}</h2>
+        <p className="mt-0.5 text-xs text-[#eceef5]/65">{t("signin.cards.collectedBody")}</p>
         <div aria-hidden className="mt-3">
           <div className="text-2xl font-bold tabular-nums">
-            ₹1.8L <span className="text-xs font-medium text-[#eceef5]/60">this month</span>
+            ₹1.8L <span className="text-xs font-medium text-[#eceef5]/60">{t("signin.cards.thisMonth")}</span>
           </div>
           <div className="mt-3 flex h-16 items-end gap-2">
             {BARS.map((h, i) => (

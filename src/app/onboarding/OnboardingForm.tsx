@@ -6,20 +6,16 @@ import Link from "next/link";
 import { presetFor } from "@/domain/businessTemplates";
 import { formatINR, parseRupeesToPaise } from "@/domain/money";
 import type { BusinessType } from "@/domain/types";
+import { useLocale, useT } from "@/i18n/client";
+import type { Locale } from "@/i18n/config";
 import { completeOnboarding } from "./actions";
 
-const TYPES: { value: BusinessType; label: string }[] = [
-  { value: "gym", label: "Gym" },
-  { value: "library", label: "Library" },
-  { value: "yoga", label: "Yoga" },
-  { value: "dance", label: "Dance" },
-  { value: "other", label: "Other" },
-];
+const TYPES: BusinessType[] = ["gym", "library", "yoga", "dance", "other"];
 
 type PlanDraft = ReturnType<typeof presetFor>["plans"][number] & { price: string };
 
-function draftsFor(type: BusinessType): PlanDraft[] {
-  return presetFor(type).plans.map((p) => ({ ...p, price: String(p.pricePaise / 100) }));
+function draftsFor(type: BusinessType, locale: Locale): PlanDraft[] {
+  return presetFor(type, locale).plans.map((p) => ({ ...p, price: String(p.pricePaise / 100) }));
 }
 
 const inputClass = "mt-1 block min-h-11 w-full rounded-xl border border-input bg-card px-3 outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring text-base";
@@ -28,26 +24,28 @@ const primaryBtn =
 const secondaryBtn = "min-h-12 w-full rounded-xl border bg-card shadow-card px-4 text-base font-medium";
 
 export function OnboardingForm() {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [type, setType] = useState<BusinessType>("gym");
-  const [plans, setPlans] = useState<PlanDraft[]>(() => draftsFor("gym"));
+  const [plans, setPlans] = useState<PlanDraft[]>(() => draftsFor("gym", locale));
   const [upi, setUpi] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function pickType(next: BusinessType) {
     setType(next);
-    setPlans(draftsFor(next));
+    setPlans(draftsFor(next, locale));
   }
 
   function next() {
     setError(null);
-    if (step === 1 && !name.trim()) return setError("Please enter your business name.");
+    if (step === 1 && !name.trim()) return setError(t("onboarding.errors.name"));
     if (step === 2) {
       if (plans.some((p) => parseRupeesToPaise(p.price) === null)) {
-        return setError("Please enter a valid price for every plan, like 1500.");
+        return setError(t("onboarding.errors.price"));
       }
     }
     setStep(step + 1);
@@ -70,13 +68,13 @@ export function OnboardingForm() {
 
   return (
     <div className="mt-2 space-y-6">
-      <p className="text-sm text-muted-foreground">Step {Math.min(step, 4)} of 4</p>
+      <p className="text-sm text-muted-foreground">{t("onboarding.step", { step: Math.min(step, 4) })}</p>
 
       {step === 1 && (
         <section className="space-y-5">
-          <h1 className="text-2xl font-semibold tracking-tight">Tell us about your business</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("onboarding.about.title")}</h1>
           <label className="block text-sm font-medium">
-            Business name
+            {t("onboarding.about.name")}
             <input
               className={inputClass}
               value={name}
@@ -86,21 +84,21 @@ export function OnboardingForm() {
             />
           </label>
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">What kind of business is it?</legend>
+            <legend className="text-sm font-medium">{t("onboarding.about.kind")}</legend>
             <div className="grid grid-cols-2 gap-2">
-              {TYPES.map((t) => (
+              {TYPES.map((value) => (
                 <label
-                  key={t.value}
+                  key={value}
                   className="flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3 has-[:checked]:border-accent-text has-[:checked]:bg-accent"
                 >
                   <input
                     type="radio"
                     name="type"
-                    value={t.value}
-                    checked={type === t.value}
-                    onChange={() => pickType(t.value)}
+                    value={value}
+                    checked={type === value}
+                    onChange={() => pickType(value)}
                   />
-                  {t.label}
+                  {t(`onboarding.types.${value}`)}
                 </label>
               ))}
             </div>
@@ -110,20 +108,20 @@ export function OnboardingForm() {
 
       {step === 2 && (
         <section className="space-y-5">
-          <h1 className="text-2xl font-semibold tracking-tight">Your plans</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("onboarding.plans.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            We added the usual plans for this kind of business. Change the prices to match yours.
+            {t("onboarding.plans.intro")}
           </p>
           <ul className="space-y-3">
             {plans.map((p, i) => (
               <li key={p.name} className="rounded-2xl bg-card p-3 shadow-card">
                 <label className="block text-sm font-medium" htmlFor={`price-${i}`}>
-                  {p.name} price
+                  {t("onboarding.plans.price", { plan: p.name })}
                 </label>
                 <p className="text-xs text-muted-foreground">
                   {p.kind === "class_pack"
-                    ? `${p.classCount} classes, valid ${p.durationValue} days`
-                    : `${p.durationValue} ${p.durationUnit}${p.durationValue > 1 ? "s" : ""}`}
+                    ? t("plan.classPack", { classes: p.classCount ?? 0, duration: t("plan.unit.day", { count: p.durationValue }) })
+                    : t(`plan.unit.${p.durationUnit}`, { count: p.durationValue })}
                   {" · "}
                   {formatINR(parseRupeesToPaise(p.price) ?? 0)}
                 </p>
@@ -147,12 +145,12 @@ export function OnboardingForm() {
 
       {step === 3 && (
         <section className="space-y-5">
-          <h1 className="text-2xl font-semibold tracking-tight">How do members pay you?</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("onboarding.pay.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Your UPI ID goes into reminder messages so members can pay quickly. You can skip this and add it later.
+            {t("onboarding.pay.intro")}
           </p>
           <label className="block text-sm font-medium">
-            UPI ID
+            {t("onboarding.pay.upi")}
             <input
               className={inputClass}
               value={upi}
@@ -167,9 +165,9 @@ export function OnboardingForm() {
 
       {step === 4 && (
         <section className="space-y-5">
-          <h1 className="text-2xl font-semibold tracking-tight">Add your members</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("onboarding.members.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Bring in your existing members from a spreadsheet, or add them later from the Members tab.
+            {t("onboarding.members.intro")}
           </p>
           <Link
             href="/settings/import?from=onboarding"
@@ -180,7 +178,7 @@ export function OnboardingForm() {
               submit("/settings/import?from=onboarding");
             }}
           >
-            Import from a spreadsheet
+            {t("onboarding.members.import")}
           </Link>
         </section>
       )}
@@ -194,16 +192,16 @@ export function OnboardingForm() {
       <div className="space-y-2">
         {step < 4 ? (
           <button type="button" className={primaryBtn} onClick={next}>
-            Continue
+            {t("onboarding.continue")}
           </button>
         ) : (
           <button type="button" className={secondaryBtn} onClick={() => submit("/home")} disabled={pending}>
-            {pending ? "Setting up…" : "Skip for now"}
+            {pending ? t("onboarding.settingUp") : t("onboarding.skipForNow")}
           </button>
         )}
         {step === 3 && (
           <button type="button" className={secondaryBtn} onClick={() => (setUpi(""), next())}>
-            Skip
+            {t("onboarding.skip")}
           </button>
         )}
         {step > 1 && (
@@ -212,7 +210,7 @@ export function OnboardingForm() {
             className="min-h-11 w-full text-sm text-muted-foreground"
             onClick={() => (setError(null), setStep(step - 1))}
           >
-            Back
+            {t("onboarding.back")}
           </button>
         )}
       </div>

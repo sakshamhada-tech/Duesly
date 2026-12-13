@@ -8,6 +8,7 @@ import { parseRupeesToPaise } from "@/domain/money";
 import type { DurationUnit, PaymentMethod } from "@/domain/types";
 import { recordPaymentOnly, renewMembership } from "@/app/(app)/members/[id]/pay/actions";
 import { inputClass } from "@/lib/ui";
+import { useT, useLocale } from "@/i18n/client";
 
 export type PlanOption = { id: string; name: string; pricePaise: number; durationValue: number; durationUnit: DurationUnit; label: string };
 export type SubscriptionOption = { id: string; label: string };
@@ -38,6 +39,8 @@ export function PaymentForm({
   currentEnd: string | null;
   today: string;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const [clientRequestId] = useState(() => crypto.randomUUID());
   const submitting = useRef(false);
@@ -64,7 +67,7 @@ export function PaymentForm({
     if (submitting.current) return;
     const paise = parseRupeesToPaise(amount);
     if (paise === null || paise <= 0) {
-      setError("Please enter the amount paid, for example 1500");
+      setError(t("payments.form.amountHint"));
       return;
     }
     submitting.current = true;
@@ -81,7 +84,7 @@ export function PaymentForm({
       }
       setError(result.error);
     } catch {
-      setError("We could not reach the server. Please check your connection and try again.");
+      setError(t("payments.errors.networkLong"));
     }
     submitting.current = false;
     setBusy(false);
@@ -92,13 +95,13 @@ export function PaymentForm({
       {subscriptions.length > 0 && (
         <label className="flex min-h-11 items-center gap-3 rounded-xl border bg-card shadow-card px-3 text-sm font-medium">
           <input type="checkbox" checked={paymentOnly} onChange={(e) => setPaymentOnly(e.target.checked)} className="size-5" />
-          Payment only — no renewal
+          {t("payments.form.paymentOnly")}
         </label>
       )}
 
       {paymentOnly ? (
         <label className="block text-sm font-medium">
-          Membership period
+          {t("payments.form.period")}
           <select value={subscriptionId} onChange={(e) => setSubscriptionId(e.target.value)} className={input}>
             {subscriptions.map((s) => (
               <option key={s.id} value={s.id}>
@@ -110,7 +113,7 @@ export function PaymentForm({
       ) : (
         <>
           <label className="block text-sm font-medium">
-            Plan
+            {t("payments.form.plan")}
             <select
               value={planId}
               onChange={(e) => {
@@ -128,40 +131,40 @@ export function PaymentForm({
             </select>
           </label>
           <label className="block text-sm font-medium">
-            Start date
+            {t("payments.form.startDate")}
             <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className={input} />
           </label>
           {currentEnd && overlapsCurrentPeriod(startDate, currentEnd) && (
             <p role="alert" className="-mt-3 text-sm text-status-due-soon-fg">
-              This overlaps the current period, which ends on {formatDateIN(currentEnd)}.
+              {t("payments.form.overlaps", { date: formatDateIN(currentEnd, locale) })}
             </p>
           )}
-          {endPreview && <p className="-mt-3 text-sm text-muted-foreground">Ends {formatDateIN(endPreview)}</p>}
+          {endPreview && <p className="-mt-3 text-sm text-muted-foreground">{t("payments.form.ends", { date: formatDateIN(endPreview, locale) })}</p>}
         </>
       )}
 
       <label className="block text-sm font-medium">
-        Amount (₹)
+        {t("payments.form.amount")}
         <input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" className={input} />
       </label>
       <label className="block text-sm font-medium">
-        Method
+        {t("payments.form.method")}
         <select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)} className={input}>
-          <option value="cash">Cash</option>
-          <option value="upi">UPI</option>
-          <option value="bank">Bank transfer</option>
-          <option value="other">Other</option>
+          <option value="cash">{t("payments.method.cash")}</option>
+          <option value="upi">{t("payments.method.upi")}</option>
+          <option value="bank">{t("payments.method.bank")}</option>
+          <option value="other">{t("payments.method.other")}</option>
         </select>
       </label>
       <label className="block text-sm font-medium">
-        Paid on
+        {t("payments.form.paidOn")}
         <input type="date" required value={paidOn} onChange={(e) => {
             setPaidOn(e.target.value);
             setPaidOnEdited(true);
           }} className={input} />
       </label>
       <label className="block text-sm font-medium">
-        Note (optional)
+        {t("payments.form.note")}
         <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} autoComplete="off" className={input} />
       </label>
 
@@ -171,7 +174,7 @@ export function PaymentForm({
         </p>
       )}
       <button type="submit" disabled={busy} className="min-h-12 w-full rounded-xl bg-primary px-4 text-base font-medium text-primary-foreground disabled:opacity-60">
-        {busy ? "Saving…" : "Save payment"}
+        {busy ? t("payments.form.saving") : t("payments.form.save")}
       </button>
     </form>
   );

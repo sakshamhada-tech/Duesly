@@ -38,4 +38,8 @@ describe("planEndDate", () => {
 describe("daysBetween / formatDateIN", () => {
   it("counts days", () => expect(daysBetween("2026-12-12", "2026-12-15")).toBe(3));
   it("formats dd Mon yyyy", () => expect(formatDateIN("2026-12-05")).toBe("05 Dec 2026"));
+  it("writes Hindi and Kannada dates day, month, year with spaces", () => {
+    expect(formatDateIN("2026-12-05", "hi")).toBe("05 दिस॰ 2026");
+    expect(formatDateIN("2026-12-05", "kn")).toBe("05 ಡಿಸೆಂ 2026");
+  });
 });

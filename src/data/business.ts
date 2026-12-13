@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { DEFAULT_REMINDERS, DEFAULT_TEMPLATES } from "@/domain/templates";
+import { DEFAULT_REMINDERS, defaultTemplates } from "@/domain/templates";
+import { getLocale } from "@/i18n/server";
 import type { Business, BusinessType } from "@/domain/types";
 
 /** The signed-in user's business (derived from the session via RLS), or null. */
@@ -11,6 +12,9 @@ export const getCurrentBusiness = cache(async (): Promise<Business | null> => {
   // Never treat a failed read as "no business": that would send an existing owner back to onboarding.
   if (error) throw new Error("Could not load your business");
   if (!row) return null;
+  // A template never saved falls back to the default wording in the current language; saved wording is never changed.
+  const needsDefault = row.template_expiring === null || row.template_overdue === null || row.template_low_classes === null;
+  const defaults = defaultTemplates(needsDefault ? await getLocale() : "en");
   return {
     id: row.id,
     name: row.name,
@@ -24,9 +28,9 @@ export const getCurrentBusiness = cache(async (): Promise<Business | null> => {
       lowClassesThreshold: row.low_classes_threshold ?? DEFAULT_REMINDERS.lowClassesThreshold,
     },
     templates: {
-      expiring: row.template_expiring ?? DEFAULT_TEMPLATES.expiring,
-      overdue: row.template_overdue ?? DEFAULT_TEMPLATES.overdue,
-      lowClasses: row.template_low_classes ?? DEFAULT_TEMPLATES.lowClasses,
+      expiring: row.template_expiring ?? defaults.expiring,
+      overdue: row.template_overdue ?? defaults.overdue,
+      lowClasses: row.template_low_classes ?? defaults.lowClasses,
     },
   };
 });

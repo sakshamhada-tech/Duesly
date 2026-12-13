@@ -3,21 +3,24 @@ import { devSignIn } from "./actions";
 import { SignInErrorDetails } from "./SignInErrorDetails";
 import { SignInHero } from "@/components/signin/SignInHero";
 import { inputClass } from "@/lib/ui";
+import { getT } from "@/i18n/server";
 
-const ERROR_MESSAGES: Record<string, string> = {
-  provider: "Google sign-in was cancelled or refused. Please try again.",
-  verifier_missing:
-    "Sign in has to finish in the same browser it started in. Please start again from this page, and make sure cookies are allowed.",
+const ERROR_KEYS: Record<string, string> = {
+  provider: "signin.errors.provider",
+  verifier_missing: "signin.errors.verifierMissing",
 };
-const DEFAULT_ERROR = "Sign in did not work. Please try again.";
 
-export const metadata = { title: "Sign in" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("signin.pageTitle") };
+}
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
   const showDevForm = process.env.NODE_ENV !== "production";
 
-  const message = error ? (ERROR_MESSAGES[String(error)] ?? DEFAULT_ERROR) : null;
+  const { t } = await getT();
+  const message = error ? t(ERROR_KEYS[String(error)] ?? "signin.errors.default") : null;
 
   return (
     <SignInHero
@@ -36,17 +39,17 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       footer={
         showDevForm && (
           <form action={devSignIn} className="w-full max-w-xs space-y-3 rounded-2xl bg-card p-4 text-card-foreground shadow-card">
-            <p className="text-xs text-muted-foreground">Development only</p>
+            <p className="text-xs text-muted-foreground">{t("signin.dev.only")}</p>
             <label className="block text-sm">
-              Email
+              {t("signin.dev.email")}
               <input name="email" type="email" required className={inputClass} />
             </label>
             <label className="block text-sm">
-              Password
+              {t("signin.dev.password")}
               <input name="password" type="password" required className={inputClass} />
             </label>
             <button type="submit" className="min-h-11 w-full rounded-xl border bg-card px-3 text-sm font-medium shadow-card">
-              Dev sign in
+              {t("signin.dev.submit")}
             </button>
           </form>
         )

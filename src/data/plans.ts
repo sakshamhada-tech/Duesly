@@ -1,4 +1,5 @@
 import { UUID_RE } from "@/lib/uuid";
+import type { T } from "@/i18n/translate";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { DurationUnit, Plan, PlanKind } from "@/domain/types";
 
@@ -44,11 +45,13 @@ export async function getPlan(id: string): Promise<Plan | null> {
   return data ? toPlan(data) : null;
 }
 
-export function describePlan(p: Plan): string {
-  if (p.kind === "class_pack") return `${p.classCount} classes, valid ${p.durationValue} ${unitLabel(p.durationUnit, p.durationValue)}`;
-  return `${p.durationValue} ${unitLabel(p.durationUnit, p.durationValue)}`;
+/** "1 month", or "8 classes, valid 45 days", in the given language. */
+export function describePlan(p: Plan, t: T): string {
+  const duration = durationLabel(p.durationUnit, p.durationValue, t);
+  if (p.kind === "class_pack") return t("plan.classPack", { classes: p.classCount ?? 0, duration });
+  return duration;
 }
 
-function unitLabel(unit: DurationUnit, n: number): string {
-  return n === 1 ? unit : `${unit}s`;
+export function durationLabel(unit: DurationUnit, n: number, t: T): string {
+  return t(`plan.unit.${unit}`, { count: n });
 }

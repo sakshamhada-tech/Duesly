@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { presetFor } from '../../src/domain/businessTemplates';
-import { renderTemplate, DEFAULT_TEMPLATES } from '../../src/domain/templates';
+import { renderTemplate, DEFAULT_TEMPLATES, defaultTemplates } from '../../src/domain/templates';
 import type { BusinessType } from '../../src/domain/types';
 
 const types: BusinessType[] = ['gym', 'library', 'yoga', 'dance', 'other'];
@@ -21,5 +21,13 @@ describe('presetFor', () => {
       const out = renderTemplate(tpl, { name: 'A', business: 'B', plan: 'C', endDate: '2026-12-15', amountPaise: 150000, upi: 'x@y', classesLeft: 1 });
       expect(out).not.toContain('{');
     }
+  });
+  it('names plans and templates in the owner language; English unchanged', () => {
+    expect(presetFor('yoga').plans.map((p) => p.name)).toEqual(['Monthly', '8-class pack', '12-class pack']);
+    const hi = presetFor('gym', 'hi');
+    expect(hi.plans.map((p) => p.pricePaise)).toEqual(presetFor('gym').plans.map((p) => p.pricePaise));
+    expect(hi.plans[0].name).not.toBe('Monthly');
+    expect(hi.templates).toEqual(defaultTemplates('hi'));
+    expect(presetFor('library', 'kn').templates).toEqual(defaultTemplates('kn'));
   });
 });

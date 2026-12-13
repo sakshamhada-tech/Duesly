@@ -8,15 +8,17 @@ import { cn } from "@/lib/utils";
 import { APP_NAME } from "@/lib/brand";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LogoMark } from "@/components/LogoMark";
+import { useT } from "@/i18n/client";
 
 const TABS = [
-  { href: "/home", label: "Home", Icon: Home },
-  { href: "/members", label: "Members", Icon: Users },
-  { href: "/attendance", label: "Attendance", Icon: CalendarCheck },
-  { href: "/settings", label: "Settings", Icon: Settings },
+  { href: "/home", key: "shell.home", Icon: Home },
+  { href: "/members", key: "shell.members", Icon: Users },
+  { href: "/attendance", key: "shell.attendance", Icon: CalendarCheck },
+  { href: "/settings", key: "shell.settings", Icon: Settings },
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const [fabOpen, setFabOpen] = useState(false);
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -29,8 +31,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <LogoMark size={30} />
           {APP_NAME}
         </Link>
-        <nav aria-label="Main" className="flex flex-col gap-1">
-          {TABS.map(({ href, label, Icon }) => (
+        <nav aria-label={t("shell.mainNav")} className="flex flex-col gap-1">
+          {TABS.map(({ href, key, Icon }) => (
             <Link
               key={href}
               href={href}
@@ -41,7 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             >
               <Icon className="size-5" aria-hidden />
-              {label}
+              {t(key)}
             </Link>
           ))}
         </nav>
@@ -64,7 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {fabOpen && (
         <button
           type="button"
-          aria-label="Close menu"
+          aria-label={t("shell.closeMenu")}
           className="fixed inset-0 z-20 bg-black/30 backdrop-blur-[1px]"
           onClick={() => setFabOpen(false)}
         />
@@ -78,7 +80,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setFabOpen(false)}
               className="flex min-h-11 items-center rounded-full bg-card px-5 text-sm font-medium shadow-card ring-1 ring-border"
             >
-              Add member
+              {t("shell.addMember")}
             </Link>
             <Link
               role="menuitem"
@@ -86,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setFabOpen(false)}
               className="flex min-h-11 items-center rounded-full bg-card px-5 text-sm font-medium shadow-card ring-1 ring-border"
             >
-              Import members
+              {t("shell.importMembers")}
             </Link>
             <Link
               role="menuitem"
@@ -94,13 +96,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setFabOpen(false)}
               className="flex min-h-11 items-center rounded-full bg-card px-5 text-sm font-medium shadow-card ring-1 ring-border"
             >
-              Record payment
+              {t("shell.recordPayment")}
             </Link>
           </div>
         )}
         <button
           type="button"
-          aria-label={fabOpen ? "Close add menu" : "Add"}
+          aria-label={fabOpen ? t("shell.closeAddMenu") : t("shell.add")}
           aria-expanded={fabOpen}
           onClick={() => setFabOpen((o) => !o)}
           className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-primary-foreground shadow-lg shadow-brand/30 outline-none focus-visible:ring-3 focus-visible:ring-saffron"
@@ -111,10 +113,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom tab bar: under 1024px */}
       <nav
-        aria-label="Main"
+        aria-label={t("shell.mainNav")}
         className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
-        {TABS.map(({ href, label, Icon }) => (
+        {TABS.map(({ href, key, Icon }) => (
           <Link
             key={href}
             href={href}
@@ -126,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             {isActive(href) && <span aria-hidden className="absolute top-0 h-[3px] w-8 rounded-b-full bg-accent-text" />}
             <Icon className="size-5" aria-hidden />
-            {label}
+            {t(key)}
           </Link>
         ))}
       </nav>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { useT } from "@/i18n/client";
 
 // The fragment is read once per page load and kept here, because it is removed from the address bar right after.
 let capturedHash: string | null = null;
@@ -16,6 +17,7 @@ const noSubscribe = () => () => {};
  * then removes the fragment from the address bar so no token stays visible.
  */
 export function SignInErrorDetails({ reason }: { reason: string }) {
+  const t = useT();
   const hash = useSyncExternalStore(noSubscribe, readHash, () => "");
 
   useEffect(() => {
@@ -26,5 +28,5 @@ export function SignInErrorDetails({ reason }: { reason: string }) {
 
   const hashKeys = hash ? [...new URLSearchParams(hash).keys()] : [];
   const code = hashKeys.length ? `${reason} · ${hashKeys.join(",")}` : reason;
-  return <p className="text-xs opacity-80">Error code: {code}</p>;
+  return <p className="text-xs opacity-80">{t("signin.errors.code", { code })}</p>;
 }

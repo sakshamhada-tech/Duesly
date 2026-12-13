@@ -1,6 +1,7 @@
 "use client";
 
 import type { Plan } from "@/domain/types";
+import { useT } from "@/i18n/client";
 import { inputClass, primaryBtn, secondaryBtn } from "./SourceStep";
 
 export type ImportPlan = Pick<Plan, "id" | "name" | "kind" | "classCount" | "durationValue" | "durationUnit">;
@@ -24,21 +25,22 @@ export function MapPlansStep({
   onBack: () => void;
   onNext: () => void;
 }) {
+  const t = useT();
   return (
     <section className="space-y-5">
-      <h1 className="text-xl font-semibold tracking-tight">Match your plans</h1>
+      <h1 className="text-xl font-semibold tracking-tight">{t("importer.plans.title")}</h1>
       {values.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Your list has no plan column, so members will be added without a plan unless you pick one below.</p>
+        <p className="text-sm text-muted-foreground">{t("importer.plans.noPlanColumn")}</p>
       ) : (
-        <p className="text-sm text-muted-foreground">Tell us which of your plans each value in the file means.</p>
+        <p className="text-sm text-muted-foreground">{t("importer.plans.lead")}</p>
       )}
       <ul className="space-y-3">
         {values.map((v) => (
           <li key={v}>
             <label className="block text-sm font-medium">
-              {`Plan for "${v}"`}
+              {t("importer.plans.planFor", { value: v })}
               <select className={inputClass} value={Object.hasOwn(planMap, v) ? planMap[v] : ""} onChange={(e) => onChange(v, e.target.value)}>
-                <option value="">Not matched</option>
+                <option value="">{t("importer.plans.notMatched")}</option>
                 {plans.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -50,9 +52,9 @@ export function MapPlansStep({
         ))}
       </ul>
       <label className="block text-sm font-medium">
-        Plan for rows with no plan value (optional)
+        {t("importer.plans.defaultLabel")}
         <select className={inputClass} value={defaultPlanId ?? ""} onChange={(e) => onDefault(e.target.value || null)}>
-          <option value="">No plan</option>
+          <option value="">{t("importer.plans.noPlan")}</option>
           {plans.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -61,10 +63,10 @@ export function MapPlansStep({
         </select>
       </label>
       <button type="button" className={primaryBtn} onClick={onNext}>
-        Continue
+        {t("importer.continue")}
       </button>
       <button type="button" className={secondaryBtn} onClick={onBack}>
-        Back
+        {t("importer.back")}
       </button>
     </section>
   );
