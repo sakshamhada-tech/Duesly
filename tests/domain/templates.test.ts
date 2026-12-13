@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { firstName, reminderAmountPaise, renderTemplate, whatsappUrl, DEFAULT_TEMPLATES, DEFAULT_REMINDERS } from '../../src/domain/templates';
+import { firstName, reminderAmountPaise, renderTemplate, whatsappUrl, DEFAULT_TEMPLATES, DEFAULT_REMINDERS, defaultTemplates } from '../../src/domain/templates';
 import type { Plan, Subscription } from '../../src/domain/types';
 
 const vars = { name: 'Priya', business: 'FitZone', plan: 'Monthly', endDate: '2026-12-15', amountPaise: 150000, upi: 'fitzone@okaxis' as string | null, classesLeft: 2 as number | null };
@@ -37,5 +37,20 @@ describe('templates', () => {
   });
   it('default reminders', () => {
     expect(DEFAULT_REMINDERS).toEqual({ remindDaysBefore: 3, overdueReminderDays: [0, 3, 7], lapseAfterDays: 7, lowClassesThreshold: 2 });
+  });
+  it('English defaults are DEFAULT_TEMPLATES', () => {
+    expect(defaultTemplates('en')).toEqual(DEFAULT_TEMPLATES);
+    expect(defaultTemplates()).toEqual(DEFAULT_TEMPLATES);
+  });
+  const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  it.each(['hi', 'kn'] as const)('%s defaults keep the English placeholders and drop the UPI clause when there is none', (locale) => {
+    const tpls = defaultTemplates(locale);
+    for (const key of ['expiring', 'overdue', 'lowClasses'] as const) {
+      expect(tpls[key]).not.toBe(DEFAULT_TEMPLATES[key]);
+      expect(placeholders(tpls[key])).toBe(placeholders(DEFAULT_TEMPLATES[key]));
+      const out = renderTemplate(tpls[key], { ...vars, upi: null }, locale);
+      expect(out).not.toContain('{');
+      expect(out).not.toContain('UPI');
+    }
   });
 });

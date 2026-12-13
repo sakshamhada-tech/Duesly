@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { markAttended, type MarkResult } from "@/app/(app)/attendance/actions";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 type Blocked = Extract<MarkResult, { reason: "no_active_subscription" | "pack_exhausted" | "expired" | "before_pack_start" }>["reason"];
 
 export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | null; memberId: string; onClose: () => void }) {
+  const t = useT();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -18,25 +20,24 @@ export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | 
   }, [reason]);
   const copy =
     reason === "before_pack_start"
-      ? { text: "This date is before the renewed pack starts. Mark it from today, or edit the pack's start date.", link: "Open member", q: "", href: `/members/${memberId}` }
+      ? { text: t("attendance.blocked.beforePackStart"), link: t("attendance.blocked.openMember"), href: `/members/${memberId}` }
       : reason === "pack_exhausted"
-      ? { text: "Pack used up", link: "Renew now", q: " — Renew now?", href: `/members/${memberId}/pay` }
+      ? { text: t("attendance.blocked.packUsedUp"), link: t("attendance.blocked.renewNow"), href: `/members/${memberId}/pay` }
       : reason === "expired"
-        ? { text: "Membership ended", link: "Renew now", q: " — Renew now?", href: `/members/${memberId}/pay` }
-        : { text: "No active membership", link: "Record a payment", q: " — Record a payment first", href: `/members/${memberId}/pay` };
+        ? { text: t("attendance.blocked.expired"), link: t("attendance.blocked.renewNow"), href: `/members/${memberId}/pay` }
+        : { text: t("attendance.blocked.noMembership"), link: t("attendance.blocked.recordPayment"), href: `/members/${memberId}/pay` };
   return (
-    <dialog ref={ref} aria-label="Cannot mark attendance" onClose={onClose} className="m-auto w-[min(92vw,24rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
+    <dialog ref={ref} aria-label={t("attendance.blocked.dialogLabel")} onClose={onClose} className="m-auto w-[min(92vw,24rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
       <div className="space-y-4">
         <p className="font-semibold">
           {copy.text}
-          {copy.q}
         </p>
         <div className="grid grid-cols-2 gap-2">
           <Link href={copy.href} className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">
             {copy.link}
           </Link>
           <button type="button" onClick={onClose} className="min-h-11 rounded-xl border bg-card shadow-card px-3 text-sm">
-            Close
+            {t("attendance.blocked.close")}
           </button>
         </div>
       </div>
@@ -46,6 +47,7 @@ export function BlockedSheet({ reason, memberId, onClose }: { reason: Blocked | 
 
 /** Member-page button. Prominent for class packs; secondary for time plans. */
 export function MarkAttendedButton({ memberId, prominent }: { memberId: string; prominent: boolean }) {
+  const t = useT();
   const router = useRouter();
   const inFlight = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -60,13 +62,14 @@ export function MarkAttendedButton({ memberId, prominent }: { memberId: string; 
     try {
       const r = await markAttended({ memberId }) // the server uses today's IST date at this moment;
       if (r.ok) {
-        const left = r.classesLeft === null ? "" : ` ${Math.max(r.classesLeft, 0)} ${r.classesLeft === 1 ? "class" : "classes"} left.`;
-        setMessage(`${r.alreadyMarked ? "Already marked today." : "Marked attended."}${left}`);
+        const done = r.alreadyMarked ? t("attendance.result.alreadyMarked") : t("attendance.result.marked");
+        const left = r.classesLeft === null ? "" : ` ${t("attendance.result.classesLeft", { count: Math.max(r.classesLeft, 0) })}`;
+        setMessage(`${done}${left}`);
         router.refresh();
       } else if (r.reason === "error") setMessage(r.error);
       else setBlocked(r.reason);
     } catch {
-      setMessage("We could not reach the server. Please try again.");
+      setMessage(t("errors.network"));
     }
     inFlight.current = false;
     setBusy(false);
@@ -83,7 +86,7 @@ export function MarkAttendedButton({ memberId, prominent }: { memberId: string; 
           prominent ? "col-span-2 bg-primary text-primary-foreground" : "border",
         )}
       >
-        Mark attended
+        {t("attendance.markAttended")}
       </button>
       {message && (
         <p role="status" className="col-span-2 text-sm text-muted-foreground">

@@ -8,6 +8,11 @@ const sub = {
 
 vi.mock('@/data/business', () => ({ requireBusiness: async () => ({ id: 'b1' }) }));
 vi.mock('next/cache', () => ({ revalidatePath: () => {} }));
+vi.mock('@/i18n/server', async () => {
+  const { makeT } = await import('@/i18n/translate');
+  const { MESSAGES } = await import('@/i18n/messages');
+  return { getT: async () => ({ t: makeT('en', MESSAGES.en), locale: 'en' }) };
+});
 vi.mock('@/data/plans', () => ({
   listPlans: async () => [],
   getPlan: async () => ({ id: 'p1', name: 'Monthly', kind: 'time', pricePaise: 100000, durationValue: 1, durationUnit: 'month', classCount: null, archivedAt: null }),

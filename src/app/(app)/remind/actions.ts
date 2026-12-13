@@ -11,24 +11,27 @@ import { dueTrigger, needsReminder, templateKeyFor } from "@/domain/reminders";
 import { memberStatus } from "@/domain/status";
 import { toSub } from "@/data/members";
 import type { SubRow } from "@/data/members";
+import { getT } from "@/i18n/server";
+import type { T } from "@/i18n/translate";
 
 export type LogReminderResult = { ok: true; url: string; alreadySent: boolean; noLongerDue?: boolean } | { ok: false; error: string };
 
-const GENERIC = "Something went wrong. Please try again.";
-
-const schema = z.object({
-  memberId: z.string().uuid("We could not find that member."),
-  subscriptionId: z.string().uuid("We could not find that membership."),
-  trigger: z.string().regex(/^(before_expiry|expiry_day|overdue_[0-9]+|low_classes)$/, "That reminder is not valid."),
-});
+const makeSchema = (t: T) =>
+  z.object({
+    memberId: z.string().uuid(t("errors.memberNotFound")),
+    subscriptionId: z.string().uuid(t("remind.errors.membershipNotFound")),
+    trigger: z.string().regex(/^(before_expiry|expiry_day|overdue_[0-9]+|low_classes)$/, t("remind.errors.invalidReminder")),
+  });
 
 /**
  * Record that a reminder was sent and return the WhatsApp link. The due trigger is recomputed here;
  * the client's trigger is ignored (it may be stale), and the one whose template is returned is logged.
  */
-export async function logReminder(input: z.input<typeof schema>): Promise<LogReminderResult> {
+export async function logReminder(input: z.input<ReturnType<typeof makeSchema>>): Promise<LogReminderResult> {
   const business = await requireBusiness();
-  const parsed = schema.safeParse(input);
+  const { t } = await getT();
+  const GENERIC = t("errors.generic");
+  const parsed = makeSchema(t).safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC };
   const { memberId } = parsed.data;
 
@@ -36,8 +39,8 @@ export async function logReminder(input: z.input<typeof schema>): Promise<LogRem
     const supabase = await createServerSupabase();
     const { data: member, error: mErr } = await supabase.from("members").select("*").eq("id", memberId).maybeSingle();
     if (mErr) return { ok: false, error: GENERIC };
-    if (!member || member.archived_at) return { ok: false, error: "We could not find that member." };
-    if (!member.phone_e164) return { ok: false, error: "This member has no phone number." };
+    if (!member || member.archived_at) return { ok: false, error: t("errors.memberNotFound") };
+    if (!member.phone_e164) return { ok: false, error: t("remind.errors.noPhone") };
 
     const [subRows, logRows, plans] = await Promise.all([
       fetchAllPages<SubRow>((from, to) =>
@@ -65,7 +68,7 @@ export async function logReminder(input: z.input<typeof schema>): Promise<LogRem
       return { ok: true, url: greetingUrl(business, domainMember), alreadySent: false, noLongerDue: true };
     }
     const built = buildReminder(business, plans, domainMember, status, trig !== null ? templateKeyFor(trig, status) : "expiring");
-    if (!built) return { ok: false, error: "This member has no current plan to remind about." };
+    if (!built) return { ok: false, error: t("remind.errors.noPlan") };
 
     // Log the trigger whose template was just built, even if this page was opened before it changed.
     if (due && status.inEffect) {

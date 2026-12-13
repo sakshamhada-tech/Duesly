@@ -8,6 +8,7 @@ import { dueTrigger, needsReminder, templateKeyFor, type ReminderLogEntry, type 
 import type { StatusResult } from "@/domain/status";
 import { firstName, reminderAmountPaise, renderTemplate, whatsappUrl } from "@/domain/templates";
 import type { Business, Member, Plan } from "@/domain/types";
+import type { T } from "@/i18n/translate";
 
 export type RemindItem = {
   member: Member;
@@ -15,7 +16,6 @@ export type RemindItem = {
   subscriptionId: string;
   trigger: ReminderTrigger;
   templateKey: TemplateKey;
-  reason: string;
   message: string;
   url: string;
 };
@@ -28,16 +28,15 @@ export const toLogEntry = (r: LogRow): ReminderLogEntry => ({
   sentAt: r.sent_at,
 });
 
-/** "Ends in 2 days", "Ends today", "Overdue 3 days", "Ended today", "1 class left". */
-export function reasonLabel(trigger: ReminderTrigger, st: StatusResult): string {
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** "Ends in 2 days", "Ends today", "Overdue 3 days", "Ended today", "1 class left" (in the reader's language). */
+export function reasonLabel(trigger: ReminderTrigger, st: StatusResult, t: T): string {
   const overdue = () => {
     const n = st.daysSinceExpiry ?? 0;
-    return n === 0 ? "Ended today" : `Overdue ${plural(n, "day", "days")}`;
+    return n === 0 ? t("remind.reason.endedToday") : t("remind.reason.overdue", { count: n });
   };
-  if (trigger === "low_classes") return `${plural(Math.max(st.classesLeft ?? 0, 0), "class", "classes")} left`;
-  if (trigger === "before_expiry") return `Ends in ${plural(st.daysToExpiry ?? 0, "day", "days")}`;
-  if (trigger === "expiry_day") return st.daysSinceExpiry === null ? "Ends today" : overdue();
+  if (trigger === "low_classes") return t("remind.reason.classesLeft", { count: Math.max(st.classesLeft ?? 0, 0) });
+  if (trigger === "before_expiry") return t("remind.reason.endsIn", { count: st.daysToExpiry ?? 0 });
+  if (trigger === "expiry_day") return st.daysSinceExpiry === null ? t("remind.reason.endsToday") : overdue();
   return overdue();
 }
 
@@ -91,7 +90,6 @@ export async function getRemindToday(): Promise<RemindItem[]> {
       subscriptionId: status.inEffect.id,
       trigger: due.trigger,
       templateKey: due.templateKey,
-      reason: reasonLabel(due.trigger, status),
       ...built,
     });
   }

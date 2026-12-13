@@ -1,5 +1,19 @@
 import type { Shape } from "../types";
 import type en from "../en/errors";
 
-const errors: Shape<typeof en> = {};
+const errors: Shape<typeof en> = {
+  generic: "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
+  network: "सर्वर से संपर्क नहीं हो सका। कृपया फिर से कोशिश करें।",
+  memberNotFound: "हमें वह सदस्य नहीं मिला।",
+  route: {
+    title: "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
+    body: "आपका डेटा सुरक्षित है। अपना इंटरनेट कनेक्शन जाँचें और एक बार फिर कोशिश करें।",
+    retry: "फिर से कोशिश करें",
+  },
+  offline: {
+    pageTitle: "ऑफ़लाइन",
+    title: "आप ऑफ़लाइन हैं — बदलाव सेव करने के लिए इंटरनेट से जुड़ें",
+    body: "LekkaLoop को आपके सदस्य दिखाने और भुगतान सेव करने के लिए इंटरनेट चाहिए। अपना मोबाइल डेटा या Wi-Fi जाँचें, फिर से कोशिश करें।",
+  },
+};
 export default errors;

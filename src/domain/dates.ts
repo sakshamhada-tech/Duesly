@@ -43,10 +43,11 @@ export function daysBetween(from: ISODate, to: ISODate): number {
 
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** e.g. "05 Dec 2026"; in Hindi "05 दिस॰ 2026", in Kannada "ಡಿಸೆಂ 05,2026". `locale` is "en" | "hi" | "kn". */
+/** e.g. "05 Dec 2026"; in Hindi "05 दिस॰ 2026", in Kannada "05 ಡಿಸೆಂ 2026" (always day, month, year). `locale` is "en" | "hi" | "kn". */
 export function formatDateIN(d: ISODate, locale: string = 'en'): string {
   if (locale === 'en') return format(parse(d), 'dd MMM yyyy');
   let f = dateFormats.get(locale);
   if (!f) dateFormats.set(locale, (f = new Intl.DateTimeFormat(`${locale}-IN`, { day: '2-digit', month: 'short', year: 'numeric' })));
-  return f.format(parse(d));
+  const part = (type: string) => f.formatToParts(parse(d)).find((p) => p.type === type)?.value ?? '';
+  return `${part('day')} ${part('month')} ${part('year')}`;
 }

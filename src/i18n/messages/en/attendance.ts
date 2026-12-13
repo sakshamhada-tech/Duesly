@@ -1,2 +1,37 @@
-const attendance = {};
+const attendance = {
+  pageTitle: "Attendance",
+  title: "Attendance",
+  date: "Date",
+  search: "Search",
+  searchPlaceholder: "Name or phone",
+  show: "Show",
+  today: "Today",
+  empty: "No members to mark for this search.",
+  marked: "✓ Marked",
+  markAttended: "Mark attended",
+  result: {
+    marked: "Marked attended.",
+    alreadyMarked: "Already marked today.",
+    classesLeft: { one: "{count} class left.", other: "{count} classes left." },
+  },
+  blocked: {
+    dialogLabel: "Cannot mark attendance",
+    beforePackStart: "This date is before the renewed pack starts. Mark it from today, or edit the pack's start date.",
+    packUsedUp: "Pack used up — Renew now?",
+    expired: "Membership ended — Renew now?",
+    noMembership: "No active membership — Record a payment first",
+    openMember: "Open member",
+    renewNow: "Renew now",
+    recordPayment: "Record a payment",
+    close: "Close",
+  },
+  errors: {
+    invalidDate: "Please pick a valid date",
+    checkDetails: "Please check the details and try again.",
+    futureDate: "You can't mark attendance for a future date.",
+    recordNotFound: "We could not find that record.",
+    undoSameDay: "Attendance can only be undone on the day it was marked.",
+    alreadyRemoved: "That attendance was already removed.",
+  },
+};
 export default attendance;

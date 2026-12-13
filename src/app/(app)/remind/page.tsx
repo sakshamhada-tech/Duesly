@@ -1,10 +1,13 @@
 import { getT } from "@/i18n/server";
 import { requireBusiness } from "@/data/business";
-import { getRemindToday } from "@/data/reminders";
+import { getRemindToday, reasonLabel } from "@/data/reminders";
 import { RemindRow } from "@/components/RemindRow";
 import { endsText, planName } from "@/lib/memberDisplay";
 
-export const metadata = { title: "Remind today" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("remind.pageTitle") };
+}
 
 export default async function RemindPage() {
   await requireBusiness();
@@ -12,9 +15,9 @@ export default async function RemindPage() {
   const items = await getRemindToday();
   return (
     <section className="space-y-4">
-      <h1 className="text-xl font-semibold tracking-tight">Remind today</h1>
+      <h1 className="text-xl font-semibold tracking-tight">{t("remind.title")}</h1>
       {items.length === 0 ? (
-        <p className="text-muted-foreground">Nobody needs a reminder right now. Nice work!</p>
+        <p className="text-muted-foreground">{t("remind.empty")}</p>
       ) : (
         <ul className="space-y-3">
           {items.map((i) => (
@@ -23,7 +26,7 @@ export default async function RemindPage() {
               memberId={i.member.id}
               name={i.member.name}
               planLine={[planName(i.status), endsText(i.status, t, locale)].filter(Boolean).join(" · ")}
-              reason={i.reason}
+              reason={reasonLabel(i.trigger, i.status, t)}
               subscriptionId={i.subscriptionId}
               trigger={i.trigger}
               message={i.message}

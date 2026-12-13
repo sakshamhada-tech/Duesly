@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { logReminder } from "@/app/(app)/remind/actions";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
 
 type Props = {
   memberId: string;
@@ -26,7 +27,8 @@ const linkBtn = "flex min-h-11 items-center justify-center rounded-xl border bg-
  * Logs the reminder, then opens WhatsApp. On desktop a blank tab is opened synchronously in the click
  * (so popup blockers allow it) and pointed at WhatsApp once the log is saved.
  */
-export function SendReminderButton({ memberId, subscriptionId, trigger, url, label = "Send", className }: Props) {
+export function SendReminderButton({ memberId, subscriptionId, trigger, url, label, className }: Props) {
+  const t = useT();
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +71,7 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
       }
     } catch {
       w?.close();
-      setError("We could not reach the server. Please try again.");
+      setError(t("errors.network"));
     } finally {
       inFlight.current = false;
       setPending(false);
@@ -80,10 +82,10 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
     return (
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-sm font-semibold text-status-active-fg">
-          Sent
+          {t("remind.button.sent")}
         </p>
         <a href={state.url} target="_blank" rel="noopener noreferrer" className={cn(linkBtn, state.blocked && "border-transparent bg-whatsapp text-whatsapp-foreground")}>
-          {state.blocked ? "Open WhatsApp" : "Open again"}
+          {state.blocked ? t("remind.button.openWhatsApp") : t("remind.button.openAgain")}
         </a>
       </div>
     );
@@ -92,10 +94,10 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
     return (
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-sm font-medium">
-          No reminder needed — already renewed or up to date
+          {t("remind.button.noLongerDue")}
         </p>
         <a href={state.url} target="_blank" rel="noopener noreferrer" className={linkBtn}>
-          Open chat
+          {t("remind.button.openChat")}
         </a>
       </div>
     );
@@ -104,10 +106,10 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
     return (
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-sm font-medium">
-          Already sent
+          {t("remind.button.alreadySent")}
         </p>
         <a href={state.url} target="_blank" rel="noopener noreferrer" className={linkBtn}>
-          Send again
+          {t("remind.button.sendAgain")}
         </a>
       </div>
     );
@@ -126,7 +128,7 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
           className,
         )}
       >
-        {label}
+        {label ?? t("remind.button.send")}
       </a>
       {error && (
         <p role="alert" className="text-sm text-destructive">

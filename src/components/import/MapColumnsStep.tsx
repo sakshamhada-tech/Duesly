@@ -1,17 +1,10 @@
 "use client";
 
 import type { ImportField } from "@/domain/importer";
+import { useT } from "@/i18n/client";
 import { inputClass, primaryBtn, secondaryBtn } from "./SourceStep";
 
-const OPTIONS: { value: ImportField; label: string }[] = [
-  { value: "name", label: "Name" },
-  { value: "phone", label: "Phone" },
-  { value: "plan", label: "Plan" },
-  { value: "start_date", label: "Start date" },
-  { value: "end_date", label: "End date" },
-  { value: "classes_left", label: "Classes left" },
-  { value: "ignore", label: "Skip this column" },
-];
+const OPTIONS: ImportField[] = ["name", "phone", "plan", "start_date", "end_date", "classes_left", "ignore"];
 
 export function MapColumnsStep({
   headers,
@@ -28,45 +21,46 @@ export function MapColumnsStep({
   onBack: () => void;
   onNext: () => void;
 }) {
-  const missing = [
-    mapping.includes("name") ? null : "Name",
-    mapping.includes("phone") ? null : "Phone",
-  ].filter(Boolean);
+  const t = useT();
+  const field = (f: ImportField) => t(`importer.columns.field.${f}`);
+  const missing = (["name", "phone"] as const).filter((f) => !mapping.includes(f)).map(field);
   return (
     <section className="space-y-5">
-      <h1 className="text-xl font-semibold tracking-tight">Match your columns</h1>
-      <p className="text-sm text-muted-foreground">We guessed what each column is. Change any that look wrong.</p>
+      <h1 className="text-xl font-semibold tracking-tight">{t("importer.columns.title")}</h1>
+      <p className="text-sm text-muted-foreground">{t("importer.columns.lead")}</p>
       <ul className="space-y-3">
         {headers.map((h, i) => (
           <li key={i}>
             <label className="block text-sm font-medium">
-              {`What is "${h || `Column ${i + 1}`}"?`}
+              {t("importer.columns.whatIs", { column: h || t("importer.columns.columnN", { n: i + 1 }) })}
               <select
                 className={inputClass}
                 value={mapping[i]}
                 onChange={(e) => onChange(mapping.map((m, j) => (j === i ? (e.target.value as ImportField) : m)))}
               >
                 {OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
+                  <option key={o} value={o}>
+                    {field(o)}
                   </option>
                 ))}
               </select>
             </label>
-            {sample[i] && <p className="mt-1 text-xs text-muted-foreground">e.g. {sample[i]}</p>}
+            {sample[i] && <p className="mt-1 text-xs text-muted-foreground">{t("importer.columns.example", { value: sample[i] })}</p>}
           </li>
         ))}
       </ul>
       {missing.length > 0 && (
         <p role="alert" className="text-sm text-destructive">
-          Please choose a column for {missing.join(" and ")}.
+          {missing.length === 1
+            ? t("importer.columns.missingOne", { field: missing[0] })
+            : t("importer.columns.missingTwo", { first: missing[0], second: missing[1] })}
         </p>
       )}
       <button type="button" className={primaryBtn} disabled={missing.length > 0} onClick={onNext}>
-        Continue
+        {t("importer.continue")}
       </button>
       <button type="button" className={secondaryBtn} onClick={onBack}>
-        Back
+        {t("importer.back")}
       </button>
     </section>
   );

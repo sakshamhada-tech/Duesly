@@ -3,8 +3,12 @@ import { getCurrentBusiness } from "@/data/business";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { APP_NAME } from "@/lib/brand";
 import { OnboardingForm } from "./OnboardingForm";
+import { getT } from "@/i18n/server";
 
-export const metadata = { title: "Set up your business" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("onboarding.pageTitle") };
+}
 
 export default async function OnboardingPage() {
   const supabase = await createServerSupabase();

@@ -3,8 +3,12 @@ import { requireBusiness } from "@/data/business";
 import { listPlans } from "@/data/plans";
 import { listExistingPhones } from "@/data/imports";
 import { ImportWizard } from "@/components/import/ImportWizard";
+import { getT } from "@/i18n/server";
 
-export const metadata = { title: "Import members" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("importer.pageTitle") };
+}
 
 export default async function ImportPage({
   searchParams,
@@ -12,6 +16,7 @@ export default async function ImportPage({
   searchParams: Promise<{ from?: string }>;
 }) {
   await requireBusiness();
+  const { t } = await getT();
   const [plans, existingPhones, { from }] = await Promise.all([
     listPlans(),
     listExistingPhones(),
@@ -19,7 +24,7 @@ export default async function ImportPage({
   ]);
   return (
     <section className="space-y-2">
-      {from !== "onboarding" && <BackLink href="/settings" label="Settings" />}
+      {from !== "onboarding" && <BackLink href="/settings" label={t("shell.settings")} />}
       <ImportWizard
         existingPhones={existingPhones}
         fromOnboarding={from === "onboarding"}

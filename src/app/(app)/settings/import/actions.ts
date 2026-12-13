@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireBusiness } from "@/data/business";
 import { MAX_IMPORT_CELL_CHARS, MAX_IMPORT_COLUMNS, MAX_IMPORT_ROWS } from "@/domain/importer";
 import { runImport, type ImportOutcome } from "@/data/imports";
+import { getT } from "@/i18n/server";
 
 const FIELDS = ["name", "phone", "plan", "start_date", "end_date", "classes_left", "ignore"] as const;
 
@@ -18,7 +19,10 @@ const schema = z.object({
 export async function commitImport(input: unknown): Promise<ImportOutcome> {
   await requireBusiness();
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "That import could not be read. Please start again." };
+  if (!parsed.success) {
+    const { t } = await getT();
+    return { ok: false, error: t("importer.errors.unreadable") };
+  }
   const outcome = await runImport(parsed.data);
   if (outcome.ok && outcome.created > 0) {
     revalidatePath("/members");

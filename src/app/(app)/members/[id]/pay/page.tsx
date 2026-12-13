@@ -10,7 +10,10 @@ import { isEnded } from "@/domain/status";
 import { formatDateIN, todayIST } from "@/domain/dates";
 import { formatINR } from "@/domain/money";
 
-export const metadata = { title: "Record payment" };
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("payments.pageTitle") };
+}
 
 export default async function PayPage({ params }: PageProps<"/members/[id]/pay">) {
   await requireBusiness();
@@ -28,21 +31,21 @@ export default async function PayPage({ params }: PageProps<"/members/[id]/pay">
   const defaultStart = defaultRenewalStart(running[0] ?? null, today);
   const inEffect = detail.status.inEffect;
   const defaultPlanId = plans.find((p) => p.id === inEffect?.planId)?.id ?? plans[0]?.id ?? "";
-  const subscriptions = live.map((s) => ({ id: s.id, label: `${s.planName} · ${formatDateIN(s.startDate)} to ${formatDateIN(s.endDate)}` }));
+  const subscriptions = live.map((s) => ({ id: s.id, label: `${s.planName} · ${t("payments.periodRange", { from: formatDateIN(s.startDate, locale), to: formatDateIN(s.endDate, locale) })}` }));
 
   return (
     <section className="space-y-4">
       <Link href={`/members/${id}`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">
         ← {detail.member.name}
       </Link>
-      <h1 className="text-xl font-semibold tracking-tight">Record payment</h1>
+      <h1 className="text-xl font-semibold tracking-tight">{t("payments.title")}</h1>
       {plans.length === 0 ? (
         <p className="text-muted-foreground">
-          You have no active plans yet.{" "}
+          {t("payments.noPlansBefore")}{" "}
           <Link href="/settings/plans/new" className="underline">
-            Add a plan
+            {t("payments.addPlan")}
           </Link>{" "}
-          first.
+          {t("payments.noPlansAfter")}
         </p>
       ) : (
         <PaymentForm

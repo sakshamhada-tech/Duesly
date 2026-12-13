@@ -9,6 +9,12 @@ vi.mock('@/lib/supabase/server', () => ({
     rpc: async () => ({ data: null, error: state.rpcError }),
   }),
 }));
+// No request scope in unit tests: the language comes from this cookie value (none means English).
+const lang: { cookie: string | undefined } = { cookie: undefined };
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: () => (lang.cookie ? { value: lang.cookie } : undefined) }),
+  headers: async () => ({ get: () => null }),
+}));
 vi.mock('next/navigation', () => ({ redirect: (to: string) => { throw new Error(`REDIRECT ${to}`); } }));
 
 import { getCurrentBusiness, requireBusiness } from '../../src/data/business';

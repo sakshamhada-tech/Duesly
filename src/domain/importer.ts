@@ -17,12 +17,24 @@ export function projectToMapped(rows: string[][], mapping: ImportField[]): { row
   return { rows: rows.map((r) => keep.map((i) => r[i] ?? '')), mapping: keep.map((i) => mapping[i]) };
 }
 
-/** A plain-English reason the (already projected) data is too big to send, or null. */
-export function importSizeError(rows: string[][], mapping: ImportField[]): string | null {
-  if (rows.length > MAX_IMPORT_ROWS) return `That list has ${rows.length} rows. Please import at most ${MAX_IMPORT_ROWS} at a time.`;
-  if (mapping.length > MAX_IMPORT_COLUMNS) return `Too many columns are matched (${mapping.length}). Set the ones you do not need to "Ignore".`;
+/**
+ * Something the owner should be told about, as a text key plus its values (this module has no
+ * language): the screen shows it with `t("importer.problem.<code>", vars)`.
+ */
+export type ImportProblemCode =
+  | 'tooManyRows' | 'nameMissing' | 'badPhone' | 'duplicatePhone' | 'planNotMatched' | 'unknownDate'
+  | 'endBeforeStart' | 'classesLeftNotPack' | 'classesLeftNotNumber' | 'packUsedUp' | 'classesLeftRange' | 'datesNoPlan';
+export type ImportProblem = { code: ImportProblemCode; vars?: Record<string, string | number> };
+
+export type ImportSizeCode = 'tooManyRows' | 'tooManyColumns' | 'longCell';
+export type ImportSizeError = { code: ImportSizeCode; vars: Record<string, number> };
+
+/** Why the (already projected) data is too big to send (text key `importer.size.<code>`), or null. */
+export function importSizeError(rows: string[][], mapping: ImportField[]): ImportSizeError | null {
+  if (rows.length > MAX_IMPORT_ROWS) return { code: 'tooManyRows', vars: { rows: rows.length, max: MAX_IMPORT_ROWS } };
+  if (mapping.length > MAX_IMPORT_COLUMNS) return { code: 'tooManyColumns', vars: { columns: mapping.length } };
   const bad = rows.findIndex((r) => r.some((c) => c.length > MAX_IMPORT_CELL_CHARS));
-  if (bad >= 0) return `Row ${bad + 1} has a very long entry (over ${MAX_IMPORT_CELL_CHARS} characters). Please shorten it or set that column to "Ignore".`;
+  if (bad >= 0) return { code: 'longCell', vars: { row: bad + 1, max: MAX_IMPORT_CELL_CHARS } };
   return null;
 }
 
@@ -55,6 +67,10 @@ export function guessMapping(headers: string[]): ImportField[] {
     if (/phone|mobile|contact|number/.test(h)) return 'phone';
     if (/plan|package/.test(h)) return 'plan';
     if (/name|member/.test(h)) return 'name';
+    // Common Hindi and Kannada headings.
+    if (/फ़ोन|फोन|मोबाइल|ಫೋನ್|ಮೊಬೈಲ್/.test(h)) return 'phone';
+    if (/प्लान|ಪ್ಲಾನ್/.test(h)) return 'plan';
+    if (/नाम|सदस्य|ಹೆಸರು|ಸದಸ್ಯ/.test(h)) return 'name';
     return 'ignore';
   });
 }
@@ -105,7 +121,7 @@ export interface ImportOptions {
 export interface ImportRowResult {
   rowIndex: number;
   ok: boolean;
-  errors: string[];
+  errors: ImportProblem[];
   member?: { name: string; phoneE164: string };
   subscription?: { planId: string; startDate: ISODate; endDate: ISODate; classesUsed: number };
 }
@@ -125,7 +141,7 @@ function subDuration(end: ISODate, plan: Plan): ISODate {
 
 export function planImport(rows: string[][], o: ImportOptions): ImportRowResult[] {
   if (rows.length > MAX_IMPORT_ROWS) {
-    return rows.map((_, rowIndex) => ({ rowIndex, ok: false, errors: ['Too many rows (max 1000)'] }));
+    return rows.map((_, rowIndex) => ({ rowIndex, ok: false, errors: [{ code: 'tooManyRows', vars: { max: MAX_IMPORT_ROWS } }] }));
   }
   const seen = new Set<string>(o.existingPhones);
   return rows.map((row, rowIndex): ImportRowResult => {
@@ -133,48 +149,48 @@ export function planImport(rows: string[][], o: ImportOptions): ImportRowResult[
       const i = o.mapping.indexOf(f);
       return i >= 0 ? (row[i] ?? '').trim() : '';
     };
-    const errors: string[] = [];
+    const errors: ImportProblem[] = [];
     const name = cell('name');
-    if (!name) errors.push('Name is missing');
+    if (!name) errors.push({ code: 'nameMissing' });
 
     const phoneRaw = cell('phone');
     const phone = phoneRaw ? normalizeIndianPhone(phoneRaw) : null;
-    if (!phone) errors.push('Phone number is not a valid Indian mobile');
-    else if (seen.has(phone)) errors.push('Duplicate phone');
+    if (!phone) errors.push({ code: 'badPhone' });
+    else if (seen.has(phone)) errors.push({ code: 'duplicatePhone' });
 
     const planCell = cell('plan');
     const mappedPlan = planCell && Object.hasOwn(o.planMap, planCell) ? o.planMap[planCell] : '';
     const planId = mappedPlan || o.defaultPlanId;
     const plan = planId ? o.plans.find((p) => p.id === planId) : undefined;
     if (planCell && !mappedPlan && !o.defaultPlanId) {
-      errors.push(`Plan not matched: ${planCell}`);
+      errors.push({ code: 'planNotMatched', vars: { value: planCell } });
     }
 
     const startRaw = cell('start_date');
     const endRaw = cell('end_date');
     let start = startRaw ? parseIndianDate(startRaw) : null;
     let end = endRaw ? parseIndianDate(endRaw) : null;
-    if (startRaw && !start) errors.push(`Unknown date: ${startRaw}`);
-    if (endRaw && !end) errors.push(`Unknown date: ${endRaw}`);
-    if (start && end && end < start) errors.push('End date is before start date');
+    if (startRaw && !start) errors.push({ code: 'unknownDate', vars: { value: startRaw } });
+    if (endRaw && !end) errors.push({ code: 'unknownDate', vars: { value: endRaw } });
+    if (start && end && end < start) errors.push({ code: 'endBeforeStart' });
 
     const leftRaw = cell('classes_left');
     let classesUsed = 0;
     let wantsSub = Boolean(start || end);
     if (leftRaw) {
       if (!plan || plan.kind !== 'class_pack' || plan.classCount === null) {
-        errors.push('Classes left only applies to a class pack plan');
+        errors.push({ code: 'classesLeftNotPack' });
       } else {
         const left = /^-?\d+$/.test(leftRaw) ? Number(leftRaw) : NaN;
-        if (Number.isNaN(left)) errors.push(`Classes left is not a number: ${leftRaw}`);
-        else if (left === 0) errors.push('Pack already used up — leave classes left empty or renew after import');
-        else if (left < 0 || left > plan.classCount) errors.push(`Classes left must be between 1 and ${plan.classCount}`);
+        if (Number.isNaN(left)) errors.push({ code: 'classesLeftNotNumber', vars: { value: leftRaw } });
+        else if (left === 0) errors.push({ code: 'packUsedUp' });
+        else if (left < 0 || left > plan.classCount) errors.push({ code: 'classesLeftRange', vars: { max: plan.classCount } });
         else classesUsed = plan.classCount - left;
         wantsSub = true;
       }
     }
-    if (wantsSub && !plan && !errors.some((e) => e.startsWith('Plan not matched'))) {
-      errors.push('Dates given but no plan chosen');
+    if (wantsSub && !plan && !errors.some((e) => e.code === 'planNotMatched')) {
+      errors.push({ code: 'datesNoPlan' });
     }
 
     if (errors.length > 0 || !phone) return { rowIndex, ok: false, errors };

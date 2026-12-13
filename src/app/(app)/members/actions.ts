@@ -8,6 +8,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { normalizeIndianPhone } from "@/domain/phone";
 import { todayIST } from "@/domain/dates";
 import { ERASED_MEMBER_NAME } from "@/lib/memberDisplay";
+import { getT } from "@/i18n/server";
 
 export type FormState = {
   error: string | null;
@@ -26,14 +27,15 @@ function echo(formData: FormData): Record<string, string> {
   return out;
 }
 
-const INVALID_PHONE = "Please enter a valid 10-digit Indian mobile number";
-const DUPLICATE = "A member with this phone already exists";
+// Error messages are text keys, translated just before they are returned.
+const INVALID_PHONE = "members.errors.invalidPhone";
+const DUPLICATE = "members.errors.duplicate";
 
 const memberSchema = z.object({
   id: z.string().uuid().optional(),
-  name: z.string().trim().min(1, "Please enter the member's name").max(100, "That name is too long"),
+  name: z.string().trim().min(1, "members.errors.nameRequired").max(100, "members.errors.nameTooLong"),
   phone: z.string().trim().min(1, INVALID_PHONE).max(30, INVALID_PHONE),
-  notes: z.string().trim().max(1000, "Notes are too long").optional(),
+  notes: z.string().trim().max(1000, "members.errors.notesTooLong").optional(),
 });
 
 type Read = { ok: false; error: string } | { ok: true; data: { id?: string; name: string; phone: string; notes: string | null } };
@@ -47,7 +49,7 @@ function readMember(formData: FormData): Read {
     phone: formData.get("phone") ?? "",
     notes: typeof notes === "string" ? notes : undefined,
   });
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the details and try again." };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "members.errors.checkDetails" };
   const phone = normalizeIndianPhone(parsed.data.phone);
   if (!phone) return { ok: false, error: INVALID_PHONE };
   return { ok: true, data: { ...parsed.data, phone, notes: parsed.data.notes || null } };
@@ -56,7 +58,8 @@ function readMember(formData: FormData): Read {
 export async function createMember(_prev: FormState, formData: FormData): Promise<FormState> {
   const business = await requireBusiness();
   const r = readMember(formData);
-  if (!r.ok) return { error: r.error, values: echo(formData) };
+  const { t } = await getT();
+  if (!r.ok) return { error: t(r.error), values: echo(formData) };
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("members")
@@ -64,7 +67,7 @@ export async function createMember(_prev: FormState, formData: FormData): Promis
     .select("id")
     .single();
   if (error) {
-    if (error.code !== "23505") return { error: "We could not add this member. Please try again.", values: echo(formData) };
+    if (error.code !== "23505") return { error: t("members.errors.addFailed"), values: echo(formData) };
     // The phone is taken: if the member is a returning, archived member, offer to restore them instead.
     const { data: existing, error: lookupError } = await supabase
       .from("members")
@@ -72,9 +75,9 @@ export async function createMember(_prev: FormState, formData: FormData): Promis
       .eq("phone_e164", r.data.phone)
       .maybeSingle();
     if (!lookupError && existing?.archived_at && existing.name !== ERASED_MEMBER_NAME) {
-      return { error: `${DUPLICATE}, but they are archived.`, values: echo(formData), restore: { id: existing.id, name: existing.name } };
+      return { error: t("members.errors.duplicateArchived"), values: echo(formData), restore: { id: existing.id, name: existing.name } };
     }
-    return { error: DUPLICATE, values: echo(formData) };
+    return { error: t(DUPLICATE), values: echo(formData) };
   }
   revalidatePath("/members");
   redirect(`/members/${data.id}`);
@@ -83,24 +86,26 @@ export async function createMember(_prev: FormState, formData: FormData): Promis
 export async function updateMember(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireBusiness();
   const r = readMember(formData);
-  if (!r.ok) return { error: r.error, values: echo(formData) };
-  if (!r.data.id) return { error: "We could not find this member." };
+  const { t } = await getT();
+  if (!r.ok) return { error: t(r.error), values: echo(formData) };
+  if (!r.data.id) return { error: t("members.errors.notFound") };
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("members")
     .update({ name: r.data.name, phone_e164: r.data.phone, notes: r.data.notes })
     .eq("id", r.data.id)
     .select("id");
-  if (error) return { error: error.code === "23505" ? DUPLICATE : "We could not save the changes. Please try again.", values: echo(formData) };
-  if (!data || data.length === 0) return { error: "We could not find this member." };
+  if (error) return { error: error.code === "23505" ? t(DUPLICATE) : t("members.errors.saveFailed"), values: echo(formData) };
+  if (!data || data.length === 0) return { error: t("members.errors.notFound") };
   revalidatePath("/members");
   redirect(`/members/${r.data.id}`);
 }
 
 export async function archiveMember(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireBusiness();
+  const { t } = await getT();
   const id = z.string().uuid().safeParse(formData.get("id"));
-  if (!id.success) return { error: "We could not find this member." };
+  if (!id.success) return { error: t("members.errors.notFound") };
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("members")
@@ -108,16 +113,17 @@ export async function archiveMember(_prev: FormState, formData: FormData): Promi
     .eq("id", id.data)
     .is("archived_at", null)
     .select("id");
-  if (error) return { error: "We could not archive this member. Please try again." };
-  if (!data || data.length === 0) return { error: "We could not find this member. They may already be archived." };
+  if (error) return { error: t("members.errors.archiveFailed") };
+  if (!data || data.length === 0) return { error: t("members.errors.alreadyArchived") };
   revalidatePath("/members");
   redirect("/members");
 }
 
 export async function restoreMember(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireBusiness();
+  const { t } = await getT();
   const id = z.string().uuid().safeParse(formData.get("id"));
-  if (!id.success) return { error: "We could not find this member." };
+  if (!id.success) return { error: t("members.errors.notFound") };
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("members")
@@ -126,8 +132,8 @@ export async function restoreMember(_prev: FormState, formData: FormData): Promi
     .not("archived_at", "is", null)
     .neq("name", ERASED_MEMBER_NAME) // erased members cannot come back
     .select("id");
-  if (error) return { error: "We could not restore this member. Please try again." };
-  if (!data || data.length === 0) return { error: "We could not restore this member. They may already be restored or erased." };
+  if (error) return { error: t("members.errors.restoreFailed") };
+  if (!data || data.length === 0) return { error: t("members.errors.alreadyRestored") };
   revalidatePath("/members");
   revalidatePath("/members/archived");
   revalidatePath("/home");

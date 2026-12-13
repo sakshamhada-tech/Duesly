@@ -38,13 +38,13 @@ export function AttendanceChecklist({ rows, date }: { rows: ChecklistRow[]; date
       }
       router.refresh();
     } catch {
-      setError("We could not reach the server. Please try again.");
+      setError(t("errors.network"));
     }
     inFlight.current.delete(row.memberId);
     setBusyIds((b) => b.filter((id) => id !== row.memberId));
   }
 
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">No members to mark for this search.</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t("attendance.empty")}</p>;
 
   return (
     <>
@@ -71,7 +71,7 @@ export function AttendanceChecklist({ rows, date }: { rows: ChecklistRow[]; date
                 aria-pressed={marked}
                 className={`min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium disabled:opacity-60 ${marked ? "bg-status-active-bg text-status-active-fg" : "bg-primary text-primary-foreground"}`}
               >
-                {marked ? "✓ Marked" : "Mark attended"}
+                {marked ? t("attendance.marked") : t("attendance.markAttended")}
               </button>
             </li>
           );
