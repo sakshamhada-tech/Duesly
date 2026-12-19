@@ -10,7 +10,7 @@ const errors = {
   offline: {
     pageTitle: "Offline",
     title: "You're offline — connect to save changes",
-    body: "LekkaLoop needs an internet connection to show your members and save payments. Check your mobile data or Wi-Fi, then try again.",
+    body: "Duesly needs an internet connection to show your members and save payments. Check your mobile data or Wi-Fi, then try again.",
   },
 };
 export default errors;

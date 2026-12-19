@@ -1,6 +1,6 @@
-# LekkaLoop security checklist
+# Duesly security checklist
 
-The list of vulnerabilities LekkaLoop must be immune to. Every change, and every new
+The list of vulnerabilities Duesly must be immune to. Every change, and every new
 feature (payments, uploads, voice assistant), is checked against the categories that
 apply. The latest audit of the app against this list is in `docs/security/audit.md`.
 
@@ -57,7 +57,7 @@ Use a maintained authentication library or managed provider for Google sign-in.
 - Authorisation checks that fail open.
 
 ## 4. Multi-tenant data leakage — 🔴 Critical
-The most important category for LekkaLoop: many independent businesses share one app and
+The most important category for Duesly: many independent businesses share one app and
 database, and every business must stay isolated from every other.
 - Missing business ownership restrictions.
 - Cross-business database queries.
@@ -199,7 +199,7 @@ authentication and authorisation checks.
 An owner tapping the renewal button twice on a slow connection must never create two payment records.
 
 ## 13. Payment gateway vulnerabilities — 🔴 Critical
-Relevant when LekkaLoop starts collecting its own subscription payments.
+Relevant when Duesly starts collecting its own subscription payments.
 - Trusting frontend payment confirmation.
 - Missing payment signature verification.
 - Unverified webhook events.

@@ -1,1 +1,1 @@
-export const APP_NAME = "LekkaLoop";
+export const APP_NAME = "Duesly";

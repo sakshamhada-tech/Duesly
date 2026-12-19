@@ -5,9 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarCheck, Home, Plus, Settings, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { APP_NAME } from "@/lib/brand";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { LogoMark } from "@/components/LogoMark";
+import { Wordmark } from "@/components/brand/Logo";
 import { useT } from "@/i18n/client";
 
 const TABS = [
@@ -27,9 +26,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
       {/* Sidebar: desktop only */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-1 border-r bg-sidebar p-4 lg:flex">
-        <Link href="/home" className="mb-4 flex items-center gap-2.5 rounded-xl px-3 py-2 text-lg font-bold tracking-tight">
-          <LogoMark size={30} />
-          {APP_NAME}
+        <Link href="/home" className="mb-4 flex items-center rounded-xl px-3 py-2">
+          <Wordmark className="h-9" />
         </Link>
         <nav aria-label={t("shell.mainNav")} className="flex flex-col gap-1">
           {TABS.map(({ href, key, Icon }) => (
@@ -51,9 +49,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2.5 border-b bg-background/85 px-4 backdrop-blur-md">
-          <Link href="/home" className="flex min-h-11 items-center gap-2.5 font-bold tracking-tight lg:hidden">
-            <LogoMark size={28} />
-            {APP_NAME}
+          <Link href="/home" className="flex min-h-11 items-center lg:hidden">
+            <Wordmark className="h-8" />
           </Link>
           <div className="ml-auto">
             <ThemeToggle />

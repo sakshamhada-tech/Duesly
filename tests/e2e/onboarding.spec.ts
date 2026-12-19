@@ -33,12 +33,12 @@ test("a new owner sets up a gym and lands on home", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/home/);
   await expect(page.getByRole("heading", { level: 1, name: "FitZone" })).toBeVisible();
-  await expect(page.getByRole("banner")).toContainText("LekkaLoop");
+  await expect(page.getByRole("banner")).toContainText("Duesly");
 
   await page.reload();
   await expect(page).toHaveURL(/\/home/);
   await expect(page.getByRole("heading", { level: 1, name: "FitZone" })).toBeVisible();
-  await expect(page.getByRole("banner")).toContainText("LekkaLoop");
+  await expect(page.getByRole("banner")).toContainText("Duesly");
 });
 
 test("logged-out visit to /home goes to /login", async ({ page }) => {

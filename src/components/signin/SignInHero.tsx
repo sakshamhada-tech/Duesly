@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { APP_NAME } from "@/lib/brand";
-import { LogoMark } from "@/components/LogoMark";
+import { Wordmark } from "@/components/brand/Logo";
 import { FeatureCards } from "./FeatureCards";
 import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { getT } from "@/i18n/server";
@@ -41,10 +40,7 @@ export async function SignInHero({
         />
 
         <header className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
-            <LogoMark size={32} />
-            {APP_NAME}
-          </div>
+          <Wordmark tone="onDark" className="h-9" />
           <div className="flex items-center gap-6">
             <nav className="hidden gap-6 text-sm text-[#eceef5]/70 lg:flex">
               <Link href="/privacy" className="hover:text-white">

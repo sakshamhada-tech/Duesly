@@ -4,7 +4,10 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
 /** Cookie holding the chosen language (set by the language picker; read on the server). */
-export const LOCALE_COOKIE = "lekkaloop-locale";
+export const LOCALE_COOKIE = "duesly-locale";
+
+/** The same cookie from before the app was renamed (LekkaLoop → Duesly), still read so nobody loses their choice. */
+const LEGACY_LOCALE_COOKIE = "lekkaloop-locale";
 
 /** Each language's name in its own script, as shown in the picker. */
 export const LOCALE_NAMES: Record<Locale, string> = { en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ" };
@@ -14,6 +17,11 @@ export const INTL_LOCALE: Record<Locale, string> = { en: "en-IN", hi: "hi-IN", k
 
 export function parseLocale(value: string | null | undefined): Locale | null {
   return (LOCALES as readonly string[]).includes(value ?? "") ? (value as Locale) : null;
+}
+
+/** The language saved in the cookies, under the current name or else the old one; null if none. */
+export function readSavedLocale(get: (name: string) => string | undefined): Locale | null {
+  return parseLocale(get(LOCALE_COOKIE)) ?? parseLocale(get(LEGACY_LOCALE_COOKIE));
 }
 
 /** The first supported language in an Accept-Language header, by preference order; else English. */

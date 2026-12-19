@@ -11,7 +11,7 @@ import {
 } from "@/lib/theme";
 import { runThemeTransition } from "./transition";
 
-const CHANGE_EVENT = "lekkaloop-theme-change";
+const CHANGE_EVENT = "duesly-theme-change";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 // Used when storage is blocked (e.g. private browsing): the choice lasts for this page session.

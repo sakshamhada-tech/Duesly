@@ -1,11 +1,11 @@
-/* LekkaLoop service worker: app shell only.
+/* Duesly service worker: app shell only.
  *
  * Caches: /offline (fallback page), /icons/*, and hashed /_next/static/* assets (production only).
  * Never caches: HTML of any other page, RSC / Server Action requests, Supabase or any other API
  * response, or any non-GET request. There are no offline writes.
  */
 const VERSION = "v1";
-const CACHE = `lekkaloop-shell-${VERSION}`;
+const CACHE = `duesly-shell-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
 const isDev = new URL(self.location.href).searchParams.get("mode") === "dev";
