@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccountId } from "@/components/account/AccountContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { commitImport } from "@/app/(app)/settings/import/actions";
@@ -18,6 +19,7 @@ type Props = { plans: Plan[]; existingPhones: string[]; today: string };
 
 export function QuickAddGrid({ plans, existingPhones, today }: Props) {
   const t = useT();
+  const account = useAccountId();
   const blank = (): QuickRow => ({ name: "", phone: "", planId: plans[0]?.id ?? "", lastPaid: today });
   const [rows, setRows] = useState<QuickRow[]>(() => Array.from({ length: START_ROWS }, blank));
   const [phones, setPhones] = useState(existingPhones);
@@ -67,7 +69,7 @@ export function QuickAddGrid({ plans, existingPhones, today }: Props) {
     if (toSave.length === 0) return;
     setSaving(true);
     setError(null);
-    const out = await commitImport({ ...toImportInput(toSave) });
+    const out = await commitImport({ ...toImportInput(toSave), account: account ?? undefined });
     setSaving(false);
     if (!out.ok) return setError(out.error);
     const failed = new Set(out.failures.map((f) => f.rowIndex));

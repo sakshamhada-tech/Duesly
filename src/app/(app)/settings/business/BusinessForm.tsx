@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountField } from "@/components/account/AccountContext";
 import { useActionState } from "react";
 import { saveBusiness, type SettingsState } from "../actions";
 import { SaveStatus } from "../SaveStatus";
@@ -14,6 +15,7 @@ export function BusinessForm({ name, type, upi }: { name: string; type: string; 
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveBusiness, { error: null });
   return (
     <form action={action} className="space-y-5">
+      <AccountField />
       <label className="block text-sm font-medium">
         {t("settings.business.name")}
         <input name="name" required maxLength={100} defaultValue={name} className={input} />

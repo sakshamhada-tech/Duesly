@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccountId } from "@/components/account/AccountContext";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Papa from "papaparse";
@@ -29,6 +30,7 @@ export function ImportWizard({
   existingPhones: string[];
   fromOnboarding: boolean;
 }) {
+  const account = useAccountId();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [table, setTable] = useState<Table | null>(null);
   const [mapping, setMapping] = useState<ImportField[]>([]);
@@ -111,7 +113,7 @@ export function ImportWizard({
       const slim = projectToMapped(table.rows, mapping);
       const tooBig = importSizeError(slim.rows, slim.mapping);
       if (tooBig) return setError(t(`importer.size.${tooBig.code}`, tooBig.vars));
-      const out = await commitImport({ rows: slim.rows, mapping: slim.mapping, planMap: cleanPlanMap, defaultPlanId });
+      const out = await commitImport({ rows: slim.rows, mapping: slim.mapping, planMap: cleanPlanMap, defaultPlanId, account: account ?? undefined });
       if (!out.ok) return setError(out.error);
       setDone({ created: out.created, skipped: out.skipped, failures: out.failures });
     } catch {

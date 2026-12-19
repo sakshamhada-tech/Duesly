@@ -6,6 +6,7 @@ import { SendReminderButton } from "./SendReminderButton";
 import { Avatar } from "./Avatar";
 import { queueState } from "@/domain/sendAll";
 import { useT } from "@/i18n/client";
+import { useAccountId } from "@/components/account/AccountContext";
 
 export type QueueItem = {
   memberId: string;
@@ -47,7 +48,8 @@ const btn = "flex min-h-11 items-center justify-center rounded-xl border bg-card
 export function SendAllQueue({ items, day, children }: { items: QueueItem[]; day: string; children: ReactNode }) {
   const t = useT();
   const router = useRouter();
-  const key = `duesly:sendAll:${day}`;
+  const account = useAccountId();
+  const key = `duesly:sendAll:${account}:${day}`;
   const raw = useSyncExternalStore(subscribe, () => sessionStorage.getItem(key), () => null);
   const run = parseRun(raw);
   const [result, setResult] = useState<{ id: string; kind: "sent" | "already" | "noLongerDue" } | null>(null);
