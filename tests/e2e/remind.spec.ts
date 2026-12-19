@@ -102,8 +102,8 @@ test("Remind today lists due members, sends, and Home reflects it", async ({ pag
   await expect(asha.getByRole("link", { name: "Open again" })).toHaveAttribute("href", href!);
   if (popupPromise) {
     const popup = await popupPromise;
-    await popup.waitForLoadState();
-    expect(popup.url()).toBe(href);
+    // The tab opens blank first and is pointed at WhatsApp once the reminder is logged.
+    await expect.poll(() => popup.url()).toBe(href);
   }
   await expect.poll(() => opened.length).toBe(1);
   expect(opened[0]).toBe(href);

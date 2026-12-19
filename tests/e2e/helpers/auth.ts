@@ -14,24 +14,24 @@ const ANON_KEY =
  * Make sure the e2e user exists. Deleting the account deletes the sign-in record too, so after a
  * delete the user is signed up again (the local stack auto-confirms email sign-ups).
  */
-export async function ensureUser(): Promise<void> {
+export async function ensureUser(email = E2E_EMAIL): Promise<void> {
   const supabase = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
-  const { error } = await supabase.auth.signInWithPassword({ email: E2E_EMAIL, password: E2E_PASSWORD });
+  const { error } = await supabase.auth.signInWithPassword({ email, password: E2E_PASSWORD });
   if (!error) {
     await supabase.auth.signOut({ scope: "local" });
     return;
   }
-  const { error: signUpError } = await supabase.auth.signUp({ email: E2E_EMAIL, password: E2E_PASSWORD });
+  const { error: signUpError } = await supabase.auth.signUp({ email, password: E2E_PASSWORD });
   if (signUpError) throw signUpError;
   await supabase.auth.signOut({ scope: "local" });
 }
 
 /** Delete the e2e user's business (as that user) so a test starts from "no business". */
-export async function resetBusiness(): Promise<void> {
-  await ensureUser();
+export async function resetBusiness(email = E2E_EMAIL): Promise<void> {
+  await ensureUser(email);
   const supabase = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
   const { error: signInError } = await supabase.auth.signInWithPassword({
-    email: E2E_EMAIL,
+    email,
     password: E2E_PASSWORD,
   });
   if (signInError) throw signInError;
@@ -39,22 +39,22 @@ export async function resetBusiness(): Promise<void> {
   // Deleting also removes the sign-in record, so put the user back for the test.
   const { error } = await supabase.rpc("delete_business");
   await supabase.auth.signOut({ scope: "local" });
-  if (!error) await ensureUser();
+  if (!error) await ensureUser(email);
 }
 
 /** Sign in through the development-only email/password form on /login. */
-export async function signIn(page: Page): Promise<void> {
-  await ensureUser();
+export async function signIn(page: Page, email = E2E_EMAIL): Promise<void> {
+  await ensureUser(email);
   await page.goto("/login");
-  await page.getByLabel("Email").fill(E2E_EMAIL);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Dev sign in" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
 }
 
 /** Sign in and make sure the e2e user has a business (created through the onboarding UI if missing). */
-export async function ensureBusiness(page: Page, name = "FitZone"): Promise<void> {
-  await signIn(page);
+export async function ensureBusiness(page: Page, name = "FitZone", email = E2E_EMAIL): Promise<void> {
+  await signIn(page, email);
   await page.goto("/home");
   await page.waitForURL(/\/(home|onboarding)$/);
   if (!new URL(page.url()).pathname.startsWith("/onboarding")) return;

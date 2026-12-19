@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountField } from "@/components/account/AccountContext";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import type { Plan, PlanKind } from "@/domain/types";
@@ -16,6 +17,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
 
   return (
     <form action={action} className="space-y-5">
+      <AccountField />
       {plan && <input type="hidden" name="id" value={plan.id} />}
       <label className="block text-sm font-medium">
         {t("settings.plans.form.name")}

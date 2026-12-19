@@ -241,6 +241,35 @@ private sample gym for them (migration `20261219000008_demo_business.sql`, tests
 - Reminder links in a demo open the visitor's own number, or no number at all. The sample members' numbers are still never used (`reminderPhone`, unit tested). Nothing is sent automatically: the visitor's own WhatsApp opens with the text ready, as in a real account.
 - Reset keeps the number. When the 24-hour clean-up deletes the demo, the number goes with it.
 
+## 2026-12-19: abnormal-use audit (several tabs, devices and accounts at once)
+
+Each case was tested; a test that failed first proves each fix.
+
+**Fixed**
+- **A stale tab wrote into whichever account was signed in now.** If gym A was open in one tab and the owner (or our team, entering members for several gyms) signed in to gym B in another tab, A's tab would:
+  - add members, or Quick add/import them, into B, putting A's members' names and phone numbers in B;
+  - overwrite B's Business & UPI, including the business name and the UPI ID payments go to;
+  - overwrite B's templates and reminder rules, or create plans in B;
+  - delete B's account when the two gyms had the same name.
+
+  The fix: every page now carries the account it was opened for (the `_account` form field, from `AccountProvider`). `requireSameBusiness` refuses the write when that account isn't the one signed in now. This covers createMember, commitImport, saveBusiness, saveReminderRules, saveTemplates, savePlan and deleteAccount. Actions that name an existing row (payments, attendance, edits, erase, archive) were already safe: RLS hides another account's rows, so those writes fail. `tests/e2e/accountSwitch.spec.ts`.
+- **A tab coming back into view keeps showing the old account.** `AccountProvider` now asks the server which account is signed in whenever the tab becomes visible again, and reloads if it changed or the user signed out.
+- **Simultaneous "Reset demo" presses all passed the 30-second limit** and left demos without an owner. Migration 0011 takes a per-visitor transaction lock before the global demo lock, always in that order so they can't deadlock. `tests/e2e/concurrency.spec.ts`.
+- **Send all's saved progress is now kept per account**, not just per tab and day.
+
+**Checked, already safe**
+- **One business per user:** `business_users.user_id` is unique, so simultaneous onboarding or demo starts can't create two businesses.
+- **Member and plan limits, and demo row caps:** each takes a transaction lock before counting.
+- **Payments:** a double submit is stopped by `client_request_id` (unique, with a lock).
+- **Voids, edits, cancellations and attendance undo:** each locks the row with `FOR UPDATE`.
+- **Attendance:** unique per member per day.
+- **Members:** unique per business and phone, so an import run twice in two tabs can't duplicate them.
+- **Deleting the account** removes the sign-in record, so every other device is signed out at its next request (tested).
+- **Demo actions in a tab that has since signed in for real:** refused, because they need an anonymous caller.
+
+**Not security, left as is**
+- Two devices sending the same reminder at once can log it twice.
+- Recording the same cash payment from two different forms creates two payments. These are separate submissions, and the owner can void one.
 ## 2026-12-19: scanner findings (Observatory / SSL Labs style)
 
 **Fixed in the app**

@@ -1,9 +1,10 @@
 "use server";
 
+import { ACCOUNT_FIELD } from "@/lib/account";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireBusiness } from "@/data/business";
+import { requireBusiness, requireSameBusiness } from "@/data/business";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { normalizeIndianPhone } from "@/domain/phone";
 import { todayIST } from "@/domain/dates";
@@ -56,9 +57,10 @@ function readMember(formData: FormData): Read {
 }
 
 export async function createMember(_prev: FormState, formData: FormData): Promise<FormState> {
-  const business = await requireBusiness();
+  const business = await requireSameBusiness(formData.get(ACCOUNT_FIELD));
   const r = readMember(formData);
   const { t } = await getT();
+  if (!business) return { error: t("errors.accountChanged"), values: echo(formData) };
   if (!r.ok) return { error: t(r.error), values: echo(formData) };
   const supabase = await createServerSupabase();
   const { data, error } = await supabase

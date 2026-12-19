@@ -2,6 +2,7 @@ import type { Shape } from "../types";
 import type en from "../en/errors";
 
 const errors: Shape<typeof en> = {
+  accountChanged: "ಈ ಪುಟ ಇಲ್ಲಿ ಈಗ ಸೈನ್ ಇನ್ ಆಗಿರದ ಖಾತೆಯದು. ಪುಟವನ್ನು ರೀಲೋಡ್ ಮಾಡಿ.",
   generic: "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   network: "ಸರ್ವರ್ ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   memberNotFound: "ಆ ಸದಸ್ಯರು ಸಿಗಲಿಲ್ಲ.",

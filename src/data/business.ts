@@ -39,6 +39,16 @@ export const getCurrentBusiness = cache(async (): Promise<Business | null> => {
 });
 
 /** For pages inside the (app) group: redirects to /login or /onboarding when needed. */
+/**
+ * The current business, or null when the page that sent the request was opened for a different
+ * account (a stale tab after switching accounts in another tab). Use in every action that creates
+ * or overwrites account data without naming an existing row; `expected` is the form's account field.
+ */
+export async function requireSameBusiness(expected: unknown): Promise<Business | null> {
+  const business = await requireBusiness();
+  return typeof expected === "string" && expected === business.id ? business : null;
+}
+
 export async function requireBusiness(): Promise<Business> {
   const supabase = await createServerSupabase();
   const {

@@ -2,6 +2,7 @@ import type { Shape } from "../types";
 import type en from "../en/errors";
 
 const errors: Shape<typeof en> = {
+  accountChanged: "यह पेज उस अकाउंट का है जो अब यहाँ साइन इन नहीं है। पेज रीलोड करें।",
   generic: "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
   network: "सर्वर से संपर्क नहीं हो सका। कृपया फिर से कोशिश करें।",
   memberNotFound: "हमें वह सदस्य नहीं मिला।",

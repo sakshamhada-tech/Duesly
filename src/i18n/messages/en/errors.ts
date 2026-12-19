@@ -1,4 +1,5 @@
 const errors = {
+  accountChanged: "This page is from an account that is no longer signed in here. Reload the page.",
   generic: "Something went wrong. Please try again.",
   network: "We could not reach the server. Please try again.",
   memberNotFound: "We could not find that member.",
