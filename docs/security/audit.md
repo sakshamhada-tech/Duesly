@@ -283,3 +283,14 @@ Each case was tested; a test that failed first proves each fix.
 6. **Handshake failures on IE 11 (Windows 7, 8.1 and Phone 8.1) and Safari 6–8** are expected. Vercel accepts only modern TLS 1.2/1.3 ciphers, and those browsers lack them. Re-enabling them would mean weaker encryption for everyone; these browsers are 10+ years old and get no security updates.
 7. **Session resumption** is a speed feature, not a security control. TLS 1.3 resumption is handled by Vercel's edge.
 8. **HSTS per address:** both addresses `getduesly.vercel.app` resolves to (64.29.17.131 and 216.198.79.131) return `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` (checked one by one). A scanner reporting otherwise was most likely seeing the no-SNI fallback in item 5, or an address no longer in use.
+
+## 2026-12-19: recorded agreement to the Terms and Privacy Policy
+
+- **Table:** `public.terms_acceptances(user_id, version, accepted_at)`, migration 0012. RLS lets each user read only their own rows. Clients have no insert, update or delete grant. Rows are added only by `accept_terms(version)`, which runs with extra rights, uses an empty `search_path`, records only for `auth.uid()`, and checks the version format. Rows are deleted with the sign-in record.
+- **Sign-in:** the Terms box starts unticked, and Google and "Try a demo" stay disabled until it is ticked.
+  - Google's return can't carry the tick, so it travels in a 10-minute HttpOnly, SameSite=Lax cookie scoped to `/auth/callback`. The callback records it and then deletes the cookie.
+  - The demo records the tick right after its session is secured.
+- **Enforcement on the server:** the app layout and onboarding send anyone without a record for the current `TERMS_VERSION` to `/agree`.
+  - This catches existing accounts, version changes, and any client that skips the box.
+  - The `/agree` action checks the checkbox on the server and continues only to same-site paths (`safeNextPath`, unit-tested against `//`, `\` and absolute URLs).
+- **Legal back links** accept only the known `from` values (`settings`, `agree`); anything else goes to `/`.

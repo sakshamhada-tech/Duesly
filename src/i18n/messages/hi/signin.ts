@@ -9,8 +9,6 @@ const signin: Shape<typeof en> = {
   headlineAccent: "नवीनीकरण",
   headlineAfter: "नहीं छूटेगा।",
   lead: "अपने जिम, लाइब्रेरी या स्टूडियो की सदस्यताओं का हिसाब रखें और एक टैप में WhatsApp रिमाइंडर भेजें।",
-  agreeBefore: "आगे बढ़कर आप हमारी",
-  agreeAnd: "और",
   phoneFooter: "₹199/महीना, पहला महीना मुफ़्त · आपका डेटा निजी रहता है",
   stats: { overdue: "बकाया", dueSoon: "जल्द देय", collected: "प्राप्त" },
   benefits: {

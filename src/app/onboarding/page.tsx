@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentBusiness } from "@/data/business";
+import { requireTermsAccepted } from "@/data/terms";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { Wordmark } from "@/components/brand/Logo";
 import { OnboardingForm } from "./OnboardingForm";
@@ -20,6 +21,7 @@ export default async function OnboardingPage() {
   // Demo visitors never set up a real business: their demo was cleaned up, so start again.
   if (user.is_anonymous) redirect("/demo/expired");
   if (await getCurrentBusiness()) redirect("/home");
+  await requireTermsAccepted("/onboarding");
 
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-5 py-8">

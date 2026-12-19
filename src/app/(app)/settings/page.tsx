@@ -35,7 +35,7 @@ export default async function SettingsPage() {
         <DeleteAccountDialog businessName={business.name} />
       </div>
       <p className="pt-2 text-sm text-muted-foreground">
-        <Link href="/privacy" className="underline">{t("common.privacy")}</Link> · <Link href="/terms" className="underline">{t("common.terms")}</Link>
+        <Link href="/privacy?from=settings" className="underline">{t("common.privacy")}</Link> · <Link href="/terms?from=settings" className="underline">{t("common.terms")}</Link>
       </p>
     </section>
   );

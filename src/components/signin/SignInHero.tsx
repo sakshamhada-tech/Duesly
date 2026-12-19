@@ -60,17 +60,6 @@ export async function SignInHero({
 
           <div className="hidden w-full max-w-xs space-y-3 pt-7 lg:block">
             {actions}
-            <p className="text-xs text-[#eceef5]/65">
-              {t("signin.agreeBefore")}{" "}
-              <Link href="/terms" className="underline underline-offset-2">
-                {t("common.terms")}
-              </Link>{" "}
-              {t("signin.agreeAnd")}{" "}
-              <Link href="/privacy" className="underline underline-offset-2">
-                {t("common.privacyPolicy")}
-              </Link>
-              .
-            </p>
           </div>
 
           <FeatureCards t={t} className="mt-12 hidden lg:grid" />

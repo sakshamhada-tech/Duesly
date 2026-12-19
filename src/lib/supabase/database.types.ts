@@ -245,13 +245,30 @@ isOneToOne: false
       referencedColumns: ["business_id","id"]
     }
                   ]
+                },"terms_acceptances": {
+                  Row: {
+                    "accepted_at": string,"user_id": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"user_id": string,"version": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"user_id"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "cancel_subscription":
+            "accept_terms":
+{ Args: { "p_version": string }; Returns: undefined
+                           },
+"cancel_subscription":
 { Args: { "p_reason": string,"p_subscription_id": string }; Returns: undefined
                            },
 "create_business":
@@ -268,6 +285,9 @@ isOneToOne: false
                            },
 "erase_member":
 { Args: { "p_member_id": string }; Returns: undefined
+                           },
+"has_accepted_terms":
+{ Args: { "p_version": string }; Returns: boolean
                            },
 "import_members":
 { Args: { "p_rows": Json }; Returns: Json
