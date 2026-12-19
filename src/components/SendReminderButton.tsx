@@ -13,6 +13,8 @@ type Props = {
   url: string;
   label?: string;
   className?: string;
+  /** Called once the reminder is logged (or found already sent / not needed), before WhatsApp opens. */
+  onResult?: (kind: "sent" | "already" | "noLongerDue") => void;
 };
 
 type State =
@@ -27,7 +29,7 @@ const linkBtn = "flex min-h-11 items-center justify-center rounded-xl border bg-
  * Logs the reminder, then opens WhatsApp. On desktop a blank tab is opened synchronously in the click
  * (so popup blockers allow it) and pointed at WhatsApp once the log is saved.
  */
-export function SendReminderButton({ memberId, subscriptionId, trigger, url, label, className }: Props) {
+export function SendReminderButton({ memberId, subscriptionId, trigger, url, label, className, onResult }: Props) {
   const t = useT();
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
@@ -52,13 +54,16 @@ export function SendReminderButton({ memberId, subscriptionId, trigger, url, lab
       if (r.noLongerDue) {
         w?.close();
         setState({ kind: "noLongerDue", url: r.url });
+        onResult?.("noLongerDue");
         return;
       }
       if (r.alreadySent) {
         w?.close();
         setState({ kind: "already", url: r.url });
+        onResult?.("already");
         return;
       }
+      onResult?.("sent");
       if (desktop) {
         if (w) {
           w.opener = null;

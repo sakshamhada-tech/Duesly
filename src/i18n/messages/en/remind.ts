@@ -9,6 +9,18 @@ const remind = {
     overdue: { one: "Overdue {count} day", other: "Overdue {count} days" },
     classesLeft: { one: "{count} class left", other: "{count} classes left" },
   },
+  sendAll: {
+    button: "Send all ({count})",
+    title: "Send all",
+    progress: "{position} of {total}",
+    sendTo: "Send to {name}",
+    skip: "Skip",
+    next: "Next",
+    stop: "Stop",
+    done: "Done: {sent} sent, {skipped} skipped",
+    close: "Close",
+    hint: "After WhatsApp, come back here and the next one is ready.",
+  },
   button: {
     send: "Send",
     sent: "Sent",

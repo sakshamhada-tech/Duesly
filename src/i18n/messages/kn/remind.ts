@@ -12,6 +12,18 @@ const remind: Shape<typeof en> = {
     overdue: { one: "{count} ದಿನದಿಂದ ಬಾಕಿ", other: "{count} ದಿನಗಳಿಂದ ಬಾಕಿ" },
     classesLeft: { one: "{count} ಕ್ಲಾಸ್ ಬಾಕಿ", other: "{count} ಕ್ಲಾಸ್‌ಗಳು ಬಾಕಿ" },
   },
+  sendAll: {
+    button: "ಎಲ್ಲರಿಗೂ ಕಳುಹಿಸಿ ({count})",
+    title: "ಎಲ್ಲರಿಗೂ ಕಳುಹಿಸಿ",
+    progress: "{total} ರಲ್ಲಿ {position}",
+    sendTo: "{name} ಗೆ ಕಳುಹಿಸಿ",
+    skip: "ಬಿಟ್ಟುಬಿಡಿ",
+    next: "ಮುಂದೆ",
+    stop: "ನಿಲ್ಲಿಸಿ",
+    done: "ಮುಗಿಯಿತು: {sent} ಕಳುಹಿಸಲಾಗಿದೆ, {skipped} ಬಿಡಲಾಗಿದೆ",
+    close: "ಮುಚ್ಚಿ",
+    hint: "WhatsApp ನಂತರ ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ, ಮುಂದಿನದು ಸಿದ್ಧವಾಗಿರುತ್ತದೆ.",
+  },
   button: {
     send: "ಕಳುಹಿಸಿ",
     sent: "ಕಳುಹಿಸಲಾಗಿದೆ",

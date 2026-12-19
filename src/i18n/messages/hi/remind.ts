@@ -12,6 +12,18 @@ const remind: Shape<typeof en> = {
     overdue: { one: "{count} दिन से बकाया", other: "{count} दिन से बकाया" },
     classesLeft: { one: "{count} क्लास बाकी", other: "{count} क्लास बाकी" },
   },
+  sendAll: {
+    button: "सबको भेजें ({count})",
+    title: "सबको भेजें",
+    progress: "{total} में से {position}",
+    sendTo: "{name} को भेजें",
+    skip: "छोड़ें",
+    next: "अगला",
+    stop: "रोकें",
+    done: "हो गया: {sent} भेजे, {skipped} छोड़े",
+    close: "बंद करें",
+    hint: "WhatsApp के बाद यहाँ लौटें, अगला तैयार रहेगा।",
+  },
   button: {
     send: "भेजें",
     sent: "भेजा गया",
