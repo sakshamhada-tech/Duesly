@@ -77,3 +77,15 @@ test("resetting twice in a row explains the short wait", async ({ page }) => {
   await page.getByRole("button", { name: "Reset demo" }).click();
   await expect(page.getByText("The demo was just reset. Try again in a few seconds.")).toBeVisible();
 });
+
+test("a visitor whose old demo was cleaned up can start a new one", async ({ page }) => {
+  await startDemo(page);
+  // The 24-hour clean-up deletes the demo and its anonymous sign-in, but the browser keeps the
+  // old (HttpOnly) session cookie. Local DB only.
+  execSync(`npx supabase db query "delete from public.businesses where is_demo"`, { stdio: "ignore" });
+  execSync(`npx supabase db query "delete from auth.users where is_anonymous"`, { stdio: "ignore" });
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Try a demo, no sign-in" }).click();
+  await page.waitForURL(/\/home$/);
+  await expect(page.getByRole("heading", { name: "FitZone Gym (demo)" })).toBeVisible();
+});

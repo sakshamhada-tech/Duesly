@@ -1,6 +1,7 @@
 const demo = {
   tryDemo: "Try a demo, no sign-in",
   starting: "Opening the demo…",
+  checking: "Quick check before the demo…",
   banner: "This is a demo with sample members.",
   reset: "Reset demo",
   resetConfirm: "Put the demo back to how it started?",
