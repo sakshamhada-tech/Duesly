@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { deleteAccount, type SettingsState } from "./actions";
 import { HoldButton } from "@/components/HoldButton";
+import { AccountField } from "@/components/account/AccountContext";
 
 export function DeleteAccountDialog({ businessName }: { businessName: string }) {
   const t = useT();
@@ -14,6 +15,7 @@ export function DeleteAccountDialog({ businessName }: { businessName: string }) 
     <>
       <dialog ref={ref} aria-label={t("settings.deleteAccount.button")} className="m-auto w-[min(92vw,26rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
         <form action={action} className="space-y-4">
+          <AccountField />
           <h3 className="font-semibold">{t("settings.deleteAccount.title")}</h3>
           <p className="text-sm text-muted-foreground">
             {t("settings.deleteAccount.body", { business: businessName })}

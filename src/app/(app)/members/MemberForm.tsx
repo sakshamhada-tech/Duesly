@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountField } from "@/components/account/AccountContext";
 import { useActionState } from "react";
 import Link from "next/link";
 import type { Member } from "@/domain/types";
@@ -24,6 +25,7 @@ export function MemberForm({
   const [state, formAction, pending] = useActionState(action, { error: null });
   return (
     <form action={formAction} className="space-y-5">
+      <AccountField />
       {member && <input type="hidden" name="id" value={member.id} />}
       <label className="block text-sm font-medium">
         {t("members.form.name")}

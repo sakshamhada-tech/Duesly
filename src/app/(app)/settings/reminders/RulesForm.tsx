@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountField } from "@/components/account/AccountContext";
 import { useActionState } from "react";
 import type { ReminderSettings } from "@/domain/types";
 import { saveReminderRules, type SettingsState } from "../actions";
@@ -15,6 +16,7 @@ export function RulesForm({ r }: { r: ReminderSettings }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveReminderRules, { error: null });
   return (
     <form action={action} className="space-y-5">
+      <AccountField />
       <label className="block text-sm font-medium">
         {t("settings.reminders.before")}
         <input name="remindDaysBefore" required inputMode="numeric" defaultValue={r.remindDaysBefore} className={input} />

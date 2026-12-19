@@ -1,9 +1,10 @@
 "use server";
 
+import { ACCOUNT_FIELD } from "@/lib/account";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireBusiness } from "@/data/business";
+import { requireBusiness, requireSameBusiness } from "@/data/business";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { parseRupeesToPaise } from "@/domain/money";
 import { getT } from "@/i18n/server";
@@ -51,8 +52,9 @@ const planSchema = (t: T) =>
   });
 
 export async function savePlan(_prev: FormState, formData: FormData): Promise<FormState> {
-  const business = await requireBusiness();
+  const business = await requireSameBusiness(formData.get(ACCOUNT_FIELD));
   const { t } = await getT();
+  if (!business) return { error: t("errors.accountChanged") };
   const idRaw = formData.get("id");
   const parsed = planSchema(t).safeParse({
     id: typeof idRaw === "string" && idRaw ? idRaw : undefined,

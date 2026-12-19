@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountField } from "@/components/account/AccountContext";
 import { useActionState, useState } from "react";
 import type { MessageTemplates } from "@/domain/types";
 import { defaultTemplates, renderTemplate } from "@/domain/templates";
@@ -24,6 +25,7 @@ export function TemplatesForm({ templates, businessName, upi }: { templates: Mes
 
   return (
     <form action={action} className="space-y-6">
+      <AccountField />
       {FIELDS.map((key) => (
         <div key={key} className="space-y-2">
           <label className="block text-sm font-medium">

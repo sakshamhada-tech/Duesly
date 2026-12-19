@@ -1,9 +1,10 @@
 "use server";
 
+import { ACCOUNT_FIELD } from "@/lib/account";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentBusiness, requireBusiness } from "@/data/business";
+import { getCurrentBusiness, requireSameBusiness } from "@/data/business";
 import type { TablesUpdate } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
@@ -32,8 +33,9 @@ const businessSchema = (t: T) =>
   });
 
 export async function saveBusiness(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  const business = await requireBusiness();
+  const business = await requireSameBusiness(formData.get(ACCOUNT_FIELD));
   const { t } = await getT();
+  if (!business) return { error: t("errors.accountChanged") };
   const p = businessSchema(t).safeParse({ name: str(formData, "name"), type: str(formData, "type"), upi: str(formData, "upi") });
   if (!p.success) return { error: p.error.issues[0]?.message ?? t("settings.errors.generic") };
   return updateBusiness({ name: p.data.name, type: p.data.type, upi_id: p.data.upi === "" ? null : p.data.upi }, business.id);
@@ -58,8 +60,9 @@ const rulesSchema = (t: T) =>
   });
 
 export async function saveReminderRules(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  const business = await requireBusiness();
+  const business = await requireSameBusiness(formData.get(ACCOUNT_FIELD));
   const { t } = await getT();
+  if (!business) return { error: t("errors.accountChanged") };
   const p = rulesSchema(t).safeParse({
     remindDaysBefore: str(formData, "remindDaysBefore"),
     overdue: str(formData, "overdueReminderDays"),
@@ -94,8 +97,9 @@ const tpl = (t: T, key: string) => {
 const templatesSchema = (t: T) => z.object({ expiring: tpl(t, "expiring"), overdue: tpl(t, "overdue"), lowClasses: tpl(t, "lowClasses") });
 
 export async function saveTemplates(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  const business = await requireBusiness();
+  const business = await requireSameBusiness(formData.get(ACCOUNT_FIELD));
   const { t } = await getT();
+  if (!business) return { error: t("errors.accountChanged") };
   const p = templatesSchema(t).safeParse({ expiring: str(formData, "expiring"), overdue: str(formData, "overdue"), lowClasses: str(formData, "lowClasses") });
   if (!p.success) return { error: p.error.issues[0]?.message ?? t("settings.errors.generic") };
   return updateBusiness(
@@ -119,6 +123,8 @@ export async function deleteAccount(_prev: SettingsState, formData: FormData): P
   const business = await getCurrentBusiness();
   if (!business) redirect("/onboarding");
   const { t } = await getT();
+  // A tab opened for another account must never delete this one (names can match).
+  if (formData.get(ACCOUNT_FIELD) !== business.id) return { error: t("errors.accountChanged") };
   if (str(formData, "confirm").trim() !== business.name.trim()) return { error: t("settings.deleteAccount.mismatch") };
   const { error } = await supabase.rpc("delete_business");
   if (error) return { error: t("settings.deleteAccount.failed") };
