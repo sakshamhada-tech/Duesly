@@ -235,9 +235,8 @@ test("landing redirects signed-in owners to /home; visitors see the pitch", asyn
   await expect(visitor.getByRole("link", { name: "Privacy" }).filter({ visible: true }).first()).toHaveAttribute("href", "/privacy");
   await expect(visitor.getByRole("link", { name: "Terms" }).filter({ visible: true }).first()).toHaveAttribute("href", "/terms");
   await visitor.goto("http://localhost:3000/privacy");
-  await expect(visitor.getByText("privacy@duesly.example").first()).toBeVisible();
-  await expect(visitor.getByText(/removes your business, all your member data/)).toBeVisible();
-  await expect(visitor.getByText(/and your sign-in record \(your Google email and name\)/)).toBeVisible();
+  await expect(visitor.getByRole("heading", { name: "Privacy Policy" })).toBeVisible();
+  await expect(visitor.getByText(/your business, members and sign-in record are removed straight away/)).toBeVisible();
   await visitor.goto("http://localhost:3000/terms");
   await expect(visitor.getByRole("heading", { name: "Terms" })).toBeVisible();
   await ctx.close();

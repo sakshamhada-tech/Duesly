@@ -8,6 +8,7 @@ import { anonymousSignInArgs } from "@/domain/demo";
 import { TURNSTILE_SITE_KEY } from "@/lib/captcha";
 import { Turnstile } from "@/components/demo/Turnstile";
 import { useT } from "@/i18n/client";
+import { useAgreed } from "@/components/legal/AgreeCheckbox";
 
 /**
  * Starts a private demo gym. Signs in anonymously from the browser, so Supabase's
@@ -22,6 +23,7 @@ export function TryDemoButton() {
   const [token, setToken] = useState<string | null>(null);
   const [round, setRound] = useState(0); // remounts the check: each answer works once
   const needsCheck = TURNSTILE_SITE_KEY !== null;
+  const agreed = useAgreed();
 
   function fail(key: string) {
     setBusy(false);
@@ -31,7 +33,7 @@ export function TryDemoButton() {
   }
 
   async function start() {
-    if (needsCheck && !token) return;
+    if (!agreed || (needsCheck && !token)) return;
     setBusy(true);
     setError(null);
     if ((await prepareDemoStart()) === "owner") {
@@ -46,7 +48,7 @@ export function TryDemoButton() {
       await supabase.auth.signOut({ scope: "local" });
       return fail(rpcError.code === "P0001" ? "signin.errors.demoBusy" : "signin.errors.demo");
     }
-    await secureDemoSession(); // redirects to /home
+    await secureDemoSession(true); // records the agreement, then redirects to /home
   }
 
   const waiting = needsCheck && !token;
@@ -56,7 +58,7 @@ export function TryDemoButton() {
       <button
         type="button"
         onClick={start}
-        disabled={busy || waiting}
+        disabled={busy || waiting || !agreed}
         className="flex min-h-12 w-full items-center justify-center rounded-full border border-saffron/60 px-6 text-[0.9rem] font-semibold text-saffron transition-colors outline-none hover:bg-saffron/10 focus-visible:ring-3 focus-visible:ring-saffron disabled:opacity-60"
       >
         {busy ? t("demo.starting") : waiting ? t("demo.checking") : t("demo.tryDemo")}

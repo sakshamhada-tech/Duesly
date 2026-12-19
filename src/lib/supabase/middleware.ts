@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
 import { SESSION_COOKIE_OPTIONS, SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
-const PROTECTED_PREFIXES = ["/home", "/remind", "/members", "/attendance", "/settings", "/onboarding"];
+const PROTECTED_PREFIXES = ["/home", "/remind", "/members", "/attendance", "/settings", "/onboarding", "/agree"];
 
 /** A redirect that keeps any session cookies Supabase just refreshed on `response`. */
 export function redirectWithCookies(url: URL, from: NextResponse): NextResponse {

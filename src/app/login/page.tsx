@@ -3,6 +3,7 @@ import { TryDemoButton } from "@/components/demo/TryDemoButton";
 import { devSignIn } from "./actions";
 import { SignInErrorDetails } from "./SignInErrorDetails";
 import { SignInHero } from "@/components/signin/SignInHero";
+import { AgreeCheckbox, AgreeProvider } from "@/components/legal/AgreeCheckbox";
 import { inputClass } from "@/lib/ui";
 import { getT } from "@/i18n/server";
 
@@ -27,6 +28,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const message = error ? t(ERROR_KEYS[String(error)] ?? "signin.errors.default") : null;
 
   return (
+    <AgreeProvider>
     <SignInHero
       actions={
         <>
@@ -37,6 +39,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             </div>
           )}
 
+          <AgreeCheckbox tone="dark" />
           <GoogleButton variant="dark" />
           <TryDemoButton />
         </>
@@ -60,5 +63,6 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         )
       }
     />
+    </AgreeProvider>
   );
 }

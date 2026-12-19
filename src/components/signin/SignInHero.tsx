@@ -42,6 +42,9 @@ export async function SignInHero({
               <Link href="/terms" className="hover:text-white">
                 {t("common.terms")}
               </Link>
+              <Link href="/refunds" className="hover:text-white">
+                {t("common.refunds")}
+              </Link>
             </nav>
             <LanguagePicker />
           </div>
@@ -60,17 +63,6 @@ export async function SignInHero({
 
           <div className="hidden w-full max-w-xs space-y-3 pt-7 lg:block">
             {actions}
-            <p className="text-xs text-[#eceef5]/65">
-              {t("signin.agreeBefore")}{" "}
-              <Link href="/terms" className="underline underline-offset-2">
-                {t("common.terms")}
-              </Link>{" "}
-              {t("signin.agreeAnd")}{" "}
-              <Link href="/privacy" className="underline underline-offset-2">
-                {t("common.privacyPolicy")}
-              </Link>
-              .
-            </p>
           </div>
 
           <FeatureCards t={t} className="mt-12 hidden lg:grid" />
@@ -114,6 +106,10 @@ export async function SignInHero({
             ·{" "}
             <Link href="/privacy" className="underline underline-offset-2">
               {t("common.privacy")}
+            </Link>{" "}
+            ·{" "}
+            <Link href="/refunds" className="underline underline-offset-2">
+              {t("common.refunds")}
             </Link>
           </p>
         </div>

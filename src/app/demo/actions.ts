@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { recordAcceptance } from "@/data/terms";
 
 /** The signed-in demo (anonymous) visitor's client, or a redirect to sign-in for anyone else. */
 async function demoClient() {
@@ -39,8 +40,10 @@ export async function prepareDemoStart(): Promise<"ok" | "owner"> {
  * per-address limit applies to the visitor, not to our server); this re-saves the session
  * from the server so its cookie is HttpOnly like every other session.
  */
-export async function secureDemoSession(): Promise<void> {
+export async function secureDemoSession(agreed = false): Promise<void> {
   const supabase = await demoClient();
+  // The visitor ticked "I agree" before starting; without it the app asks on /agree.
+  if (agreed === true) await recordAcceptance();
   const {
     data: { session },
   } = await supabase.auth.getSession();

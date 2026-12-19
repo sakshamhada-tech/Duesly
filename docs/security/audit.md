@@ -288,3 +288,21 @@ Each case was tested; a test that failed first proves each fix.
 
 - **The page CSP now starts with `default-src 'none'`**, so anything not named is blocked. The explicit rules are: script (nonce + `strict-dynamic` + Turnstile), style (`'self'` + nonce), img (`'self' data: blob:`), font, connect (`'self'` + Supabase), frame (Turnstile), worker, manifest, `base-uri`, `form-action`, `frame-ancestors 'none'`, `object-src 'none'`. Production has no `'unsafe-inline'` or `'unsafe-eval'`. `/sw.js` gets `default-src 'none'; script-src 'self'; connect-src 'self'`. A production build was checked: no blocked resources, and the demo opened through the CAPTCHA.
 - **No cookies on public pages is deliberate.** Duesly runs no analytics, ads or tracking. The only cookie is the sign-in session (`sb-<project>-auth-token`), set only after sign-in or "Try a demo". It is `HttpOnly` (page scripts can't read it, so an XSS can't steal it), `Secure`, and `SameSite=Lax`. A scanner that fetches `/` or `/login` without signing in therefore sees none. Because there are no non-essential cookies, no cookie banner is needed.
+## 2026-12-19: recorded agreement to the Terms and Privacy Policy
+
+- **Table:** `public.terms_acceptances(user_id, version, accepted_at)`, migration 0012. RLS lets each user read only their own rows. Clients have no insert, update or delete grant. Rows are added only by `accept_terms(version)`, which runs with extra rights, uses an empty `search_path`, records only for `auth.uid()`, and checks the version format. Rows are deleted with the sign-in record.
+- **Sign-in:** the Terms box starts unticked, and Google and "Try a demo" stay disabled until it is ticked.
+  - Google's return can't carry the tick, so it travels in a 10-minute HttpOnly, SameSite=Lax cookie scoped to `/auth/callback`. The callback records it and then deletes the cookie.
+  - The demo records the tick right after its session is secured.
+- **Enforcement on the server:** the app layout and onboarding send anyone without a record for the current `TERMS_VERSION` to `/agree`.
+  - This catches existing accounts, version changes, and any client that skips the box.
+  - The `/agree` action checks the checkbox on the server and continues only to same-site paths (`safeNextPath`, unit-tested against `//`, `\` and absolute URLs).
+- **Legal back links** accept only the known `from` values (`settings`, `agree`); anything else goes to `/`.
+- **Backups** (`.github/workflows/backup.yml`): daily `supabase db dump` (roles, schema, plus data for `public` and `auth`), AES-256 encrypted with `gpg` before upload.
+  - The connection string and passphrase are repository secrets, never in the repo or logs.
+  - `permissions: contents: read`.
+  - Third-party actions are pinned to commit SHAs.
+  - Artifacts expire after 30 days, which matches the Privacy Policy.
+  - The repository is public, which is why the backups are encrypted.
+  - A restore drill passed (`docs/operations/backups.md`).
+- **Support contact:** Settings has a "Help and support" email link. The Refund and Cancellation Policy is at `/refunds`.

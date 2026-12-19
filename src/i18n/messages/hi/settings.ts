@@ -9,6 +9,7 @@ const settings: Shape<typeof en> = {
     templates: "मैसेज टेम्पलेट",
     export: "डेटा एक्सपोर्ट करें",
     signOut: "साइन आउट",
+    support: "मदद और सहायता",
   },
   save: "सेव करें",
   saving: "सेव हो रहा है…",

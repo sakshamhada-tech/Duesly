@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { AGREE_COOKIE, recordAcceptance } from "@/data/terms";
+import { TERMS_VERSION } from "@/lib/legal";
 
 /** Why sign-in failed, as shown on /login?error=<reason>. */
 export type SignInFailure = "provider" | "no_code" | "verifier_missing" | "exchange";
@@ -50,7 +52,13 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
-  if (!error) return NextResponse.redirect(`${origin}${safeNext}`);
+  if (!error) {
+    // The visitor ticked "I agree" on the sign-in page before going to Google: record it now.
+    const store = await cookies();
+    if (store.get(AGREE_COOKIE)?.value === TERMS_VERSION) await recordAcceptance();
+    store.delete({ name: AGREE_COOKIE, path: "/auth/callback" });
+    return NextResponse.redirect(`${origin}${safeNext}`);
+  }
 
   const reason: SignInFailure = error.code === "pkce_code_verifier_not_found" ? "verifier_missing" : "exchange";
   await logFailure(reason, request, { errorCode: error.code ?? null, status: error.status ?? null, message: error.message });

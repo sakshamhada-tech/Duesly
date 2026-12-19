@@ -11,5 +11,6 @@ const common: Shape<typeof en> = {
   terms: "ನಿಯಮಗಳು",
   privacy: "ಗೌಪ್ಯತೆ",
   privacyPolicy: "ಗೌಪ್ಯತಾ ನೀತಿ",
+  refunds: "ಮರುಪಾವತಿ",
 };
 export default common;

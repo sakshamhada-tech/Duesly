@@ -9,8 +9,6 @@ const signin: Shape<typeof en> = {
   headlineAccent: "ನವೀಕರಣ",
   headlineAfter: "ತಪ್ಪುವುದಿಲ್ಲ.",
   lead: "ನಿಮ್ಮ ಜಿಮ್, ಗ್ರಂಥಾಲಯ ಅಥವಾ ಸ್ಟುಡಿಯೋದ ಸದಸ್ಯತ್ವಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ, ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ WhatsApp ಜ್ಞಾಪನೆ ಕಳುಹಿಸಿ.",
-  agreeBefore: "ಮುಂದುವರಿಯುವ ಮೂಲಕ ನೀವು ನಮ್ಮ",
-  agreeAnd: "ಮತ್ತು",
   phoneFooter: "₹199/ತಿಂಗಳು, ಮೊದಲ ತಿಂಗಳು ಉಚಿತ · ನಿಮ್ಮ ಡೇಟಾ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ",
   stats: { overdue: "ಬಾಕಿ", dueSoon: "ಶೀಘ್ರದಲ್ಲಿ ದೇಯ", collected: "ಸಂಗ್ರಹ" },
   benefits: {

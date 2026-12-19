@@ -1,8 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 import { execSync } from "node:child_process";
+import { tickAgree } from "./helpers/auth";
 
 async function startDemo(page: Page): Promise<void> {
   await page.goto("/login");
+  await tickAgree(page);
   await page.getByRole("button", { name: "Try a demo, no sign-in" }).click();
   await page.waitForURL(/\/home$/);
 }
@@ -16,6 +18,7 @@ test("a visitor can open the demo gym without signing in", async ({ page }) => {
 
 test("the front page offers the demo too", async ({ page }) => {
   await page.goto("/");
+  await tickAgree(page);
   await page.getByRole("button", { name: "Try a demo, no sign-in" }).click();
   await page.waitForURL(/\/home$/);
 });
@@ -67,6 +70,7 @@ test("a visitor whose demo gym is gone lands on sign-in, not in a loop", async (
   await page.goto("/home");
   await page.waitForURL(/\/login\?error=demoExpired$/);
   await expect(page.getByText("That demo has ended. Start a new one any time.").filter({ visible: true })).toBeVisible();
+  await tickAgree(page);
   await page.getByRole("button", { name: "Try a demo, no sign-in" }).click();
   await page.waitForURL(/\/home$/);
 });
@@ -101,6 +105,7 @@ test("a visitor whose old demo was cleaned up can start a new one", async ({ pag
   execSync(`npx supabase db query "delete from public.businesses where is_demo"`, { stdio: "ignore" });
   execSync(`npx supabase db query "delete from auth.users where is_anonymous"`, { stdio: "ignore" });
   await page.goto("/login");
+  await tickAgree(page);
   await page.getByRole("button", { name: "Try a demo, no sign-in" }).click();
   await page.waitForURL(/\/home$/);
   await expect(page.getByRole("heading", { name: "FitZone Gym (demo)" })).toBeVisible();

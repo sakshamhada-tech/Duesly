@@ -6,8 +6,6 @@ const signin = {
   headlineAccent: "renewal",
   headlineAfter: "again.",
   lead: "Track memberships for your gym, library or studio, and send WhatsApp reminders in one tap.",
-  agreeBefore: "By continuing you agree to our",
-  agreeAnd: "and",
   phoneFooter: "₹199/month, first month free · Your data stays private",
   stats: { overdue: "Overdue", dueSoon: "Due soon", collected: "Collected" },
   benefits: {

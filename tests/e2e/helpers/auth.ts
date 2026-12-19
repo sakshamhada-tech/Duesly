@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Page } from "@playwright/test";
+import { TERMS_VERSION } from "../../../src/lib/legal";
 
 export const E2E_EMAIL = process.env.E2E_EMAIL ?? "e2e@duesly.test";
 export const E2E_PASSWORD = process.env.E2E_PASSWORD ?? "e2e-test-password-123";
@@ -17,12 +18,13 @@ const ANON_KEY =
 export async function ensureUser(email = E2E_EMAIL): Promise<void> {
   const supabase = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
   const { error } = await supabase.auth.signInWithPassword({ email, password: E2E_PASSWORD });
-  if (!error) {
-    await supabase.auth.signOut({ scope: "local" });
-    return;
+  if (error) {
+    const { error: signUpError } = await supabase.auth.signUp({ email, password: E2E_PASSWORD });
+    if (signUpError) throw signUpError;
   }
-  const { error: signUpError } = await supabase.auth.signUp({ email, password: E2E_PASSWORD });
-  if (signUpError) throw signUpError;
+  // Test users have agreed to the current Terms (tests/e2e/legal.spec.ts covers the /agree step).
+  const { error: agreeError } = await supabase.rpc("accept_terms", { p_version: TERMS_VERSION });
+  if (agreeError) throw agreeError;
   await supabase.auth.signOut({ scope: "local" });
 }
 
@@ -40,6 +42,11 @@ export async function resetBusiness(email = E2E_EMAIL): Promise<void> {
   const { error } = await supabase.rpc("delete_business");
   await supabase.auth.signOut({ scope: "local" });
   if (!error) await ensureUser(email);
+}
+
+/** Ticks "I agree to the Terms of Use and Privacy Policy" on the sign-in page. */
+export async function tickAgree(page: Page): Promise<void> {
+  await page.getByRole("checkbox", { name: /I have read and agree/ }).filter({ visible: true }).check();
 }
 
 /** Sign in through the development-only email/password form on /login. */
