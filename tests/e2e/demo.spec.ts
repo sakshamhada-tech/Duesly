@@ -13,6 +13,12 @@ test("a visitor can open the demo gym without signing in", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Overdue\s*6/ })).toBeVisible();
 });
 
+test("the front page offers the demo too", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try a demo, no sign-in" }).click();
+  await page.waitForURL(/\/home$/);
+});
+
 test("demo links never carry a member's phone number", async ({ page }) => {
   await startDemo(page);
   await page.goto("/remind");

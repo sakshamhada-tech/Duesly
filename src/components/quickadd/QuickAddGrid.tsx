@@ -96,7 +96,7 @@ export function QuickAddGrid({ plans, existingPhones, today }: Props) {
           const msg = problem(i);
           const n = i + 1;
           return (
-            <li key={i} className="space-y-1">
+            <li key={i} className="space-y-1 border-b pb-3 last:border-0 lg:border-0 lg:pb-0">
               <div className="grid grid-cols-2 gap-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
                 <input
                   data-cell={`${i}-0`}
@@ -168,12 +168,12 @@ export function QuickAddGrid({ plans, existingPhones, today }: Props) {
         </p>
       )}
 
-      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-6">
+      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] pr-[4.5rem] lg:bottom-6">
         <button
           type="button"
           onClick={save}
           disabled={saving || okRows.length === 0}
-          className="min-h-12 w-full rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-lg disabled:opacity-50"
+          className="min-h-12 w-full rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-lg disabled:bg-muted disabled:text-muted-foreground"
         >
           {saving ? t("quickAdd.saving") : t("quickAdd.save", { count: okRows.length })}
         </button>

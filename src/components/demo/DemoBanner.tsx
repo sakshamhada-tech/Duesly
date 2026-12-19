@@ -8,7 +8,7 @@ export function DemoBanner() {
   const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-saffron px-4 py-2 text-sm text-saffron-foreground">
-      <p className="min-w-0 flex-1 font-medium">{t("demo.banner")}</p>
+      <p className="basis-full font-medium sm:basis-auto sm:flex-1">{t("demo.banner")}</p>
       <form
         action={resetDemo}
         onSubmit={(e) => {
