@@ -21,6 +21,12 @@ describe("buildCsp", () => {
     expect(prod).toContain("connect-src 'self' https://x.supabase.co");
   });
 
+  it("allows Cloudflare's CAPTCHA frame and script, and no other outside frame", () => {
+    expect(prod).toContain("frame-src https://challenges.cloudflare.com");
+    expect(prod).toMatch(/script-src [^;]*https:\/\/challenges\.cloudflare\.com/);
+    expect(prod).not.toMatch(/frame-src[^;]*\*/);
+  });
+
   it("allows eval and the reload socket in development only", () => {
     const dev = buildCsp("n", { dev: true, supabaseUrl: "http://127.0.0.1:54321" });
     expect(dev).toContain("'unsafe-eval'");

@@ -5,10 +5,13 @@
  */
 export function buildCsp(nonce: string, opts: { dev: boolean; supabaseUrl: string }): string {
   const connect = ["'self'", opts.supabaseUrl, ...(opts.dev ? ["ws:"] : [])].filter(Boolean);
+  // Cloudflare Turnstile (the demo button's CAPTCHA) loads a script and shows its check in a frame.
+  const turnstile = "https://challenges.cloudflare.com";
   const directives = [
     "default-src 'self'",
     // 'unsafe-eval' only in development: React uses eval there for debugging, never in production.
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${opts.dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${turnstile}${opts.dev ? " 'unsafe-eval'" : ""}`,
+    `frame-src ${turnstile}`,
     // Inline style attributes are used by UI components; styles cannot run code.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",

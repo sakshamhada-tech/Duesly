@@ -23,6 +23,7 @@ Always browse at `localhost`, not `127.0.0.1` (auth cookies and redirect URLs ar
 | `NEXT_PUBLIC_SUPABASE_URL` | API URL from `npx supabase status` (local: `http://127.0.0.1:54321`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key from `npx supabase status` |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` locally; your production URL on Vercel |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional. Cloudflare Turnstile **site** key; when set, "Try a demo" shows a CAPTCHA. Set it in Vercel *before* turning on CAPTCHA in Supabase (Authentication → Attack Protection, with the Turnstile **secret** key) |
 
 ### Seed user
 
