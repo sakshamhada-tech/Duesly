@@ -1,3 +1,4 @@
+import { LEGAL } from "@/lib/legal";
 import Link from "next/link";
 import { requireBusiness } from "@/data/business";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
@@ -28,6 +29,7 @@ export default async function SettingsPage() {
       <Link href="/settings/import" className={row}>{t("shell.importMembers")}</Link>
       {/* A plain link: this downloads a file, so it must not be client-routed or prefetched. */}
       <a href="/settings/export" download className={row}>{t("settings.rows.export")}</a>
+      <a href={`mailto:${LEGAL.email}?subject=${encodeURIComponent("Duesly help")}`} className={row}>{t("settings.rows.support")}</a>
       <form action={signOut}>
         <button type="submit" className={`${row} w-full`}>{t("settings.rows.signOut")}</button>
       </form>
@@ -35,7 +37,7 @@ export default async function SettingsPage() {
         <DeleteAccountDialog businessName={business.name} />
       </div>
       <p className="pt-2 text-sm text-muted-foreground">
-        <Link href="/privacy?from=settings" className="underline">{t("common.privacy")}</Link> · <Link href="/terms?from=settings" className="underline">{t("common.terms")}</Link>
+        <Link href="/privacy?from=settings" className="underline">{t("common.privacy")}</Link> · <Link href="/terms?from=settings" className="underline">{t("common.terms")}</Link> · <Link href="/refunds?from=settings" className="underline">{t("common.refunds")}</Link>
       </p>
     </section>
   );

@@ -65,10 +65,10 @@ export default async function PrivacyPage({ searchParams }: PageProps<"/privacy"
         your data we will tell you and the authorities as the law requires.
       </p>
 
-      <h2 className={h2}>How long we keep it</h2>
+      <h2 className={h2}>Data retention and deletion</h2>
       <p>
-        While your account is open. When you delete it, your business, members and sign-in record are removed straight away; copies
-        in our providers&apos; routine backups expire on their own schedule. Demo data is deleted after 24 hours.
+        While your account is open. When you delete it, your business, members and sign-in record are removed straight away, and our
+        encrypted daily backups that still contain them expire within 30 days. Demo data is deleted after 24 hours.
       </p>
 
       <h2 className={h2}>Your rights</h2>

@@ -6,6 +6,7 @@ const settings = {
     templates: "Message templates",
     export: "Export data",
     signOut: "Sign out",
+    support: "Help and support",
   },
   save: "Save",
   saving: "Saving…",

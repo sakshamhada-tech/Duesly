@@ -21,13 +21,19 @@ export default async function TermsPage({ searchParams }: PageProps<"/terms">) {
         that you send yourself, from your own phone. We never message your members.
       </p>
 
-      <h2 className={h2}>Price</h2>
+      <h2 className={h2}>Subscription and renewal</h2>
       <ul className={list}>
         <li>₹199 a month per business, with everything included. Your first month is free.</li>
         <li>Before your free month ends we will tell you how to pay. Nothing is charged automatically.</li>
+        <li>
+          Your subscription runs a month at a time. It renews only when you pay for the next month; there is no automatic
+          renewal or charge.
+        </li>
         <li>If a payment is not made, we may pause your account after telling you. You can still export your data for 30 days.</li>
-        <li>You can stop at any time. A month already paid for is not refunded, except where the law requires it.</li>
         <li>We will give you at least 30 days&apos; notice before changing the price.</li>
+        <li>
+          Cancelling and refunds are explained in the <a className="underline" href="/refunds">Refund and Cancellation Policy</a>.
+        </li>
       </ul>
 
       <h2 className={h2}>Your responsibilities</h2>
@@ -38,11 +44,18 @@ export default async function TermsPage({ searchParams }: PageProps<"/terms">) {
         </li>
         <li>You are responsible for the messages you send, and for following WhatsApp&apos;s own terms. Do not send spam.</li>
         <li>Keep your Google account secure. Anything done after signing in with it is treated as done by you.</li>
-        <li>
-          Do not misuse {APP_NAME}: no attempts to break in, overload it, copy it, collect other people&apos;s data, or store anything
-          unlawful.
-        </li>
       </ul>
+
+      <h2 className={h2}>Acceptable use</h2>
+      <p>You must not:</p>
+      <ul className={list}>
+        <li>use {APP_NAME} to send spam, threats, or messages to people who have not agreed to hear from you;</li>
+        <li>store details you have no right to keep, or anything unlawful;</li>
+        <li>try to reach another account&apos;s data, break in, test our security without written permission, or overload the service;</li>
+        <li>copy, resell or reverse-engineer {APP_NAME}, or use bots to sign up, start demos or collect data;</li>
+        <li>use the demo for anything other than trying {APP_NAME}.</li>
+      </ul>
+      <p>We may suspend accounts that break these rules, as described under Ending.</p>
 
       <h2 className={h2}>Your members&apos; data</h2>
       <p>

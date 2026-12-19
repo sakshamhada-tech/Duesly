@@ -8,5 +8,6 @@ const common = {
   terms: "Terms",
   privacy: "Privacy",
   privacyPolicy: "Privacy Policy",
+  refunds: "Refunds",
 };
 export default common;

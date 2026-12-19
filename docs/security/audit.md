@@ -294,3 +294,11 @@ Each case was tested; a test that failed first proves each fix.
   - This catches existing accounts, version changes, and any client that skips the box.
   - The `/agree` action checks the checkbox on the server and continues only to same-site paths (`safeNextPath`, unit-tested against `//`, `\` and absolute URLs).
 - **Legal back links** accept only the known `from` values (`settings`, `agree`); anything else goes to `/`.
+- **Backups** (`.github/workflows/backup.yml`): daily `supabase db dump` (roles, schema, plus data for `public` and `auth`), AES-256 encrypted with `gpg` before upload.
+  - The connection string and passphrase are repository secrets, never in the repo or logs.
+  - `permissions: contents: read`.
+  - Third-party actions are pinned to commit SHAs.
+  - Artifacts expire after 30 days, which matches the Privacy Policy.
+  - The repository is public, which is why the backups are encrypted.
+  - A restore drill passed (`docs/operations/backups.md`).
+- **Support contact:** Settings has a "Help and support" email link. The Refund and Cancellation Policy is at `/refunds`.

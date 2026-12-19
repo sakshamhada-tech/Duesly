@@ -9,6 +9,7 @@ const settings: Shape<typeof en> = {
     templates: "ಸಂದೇಶ ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
     export: "ಡೇಟಾ ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಮಾಡಿ",
     signOut: "ಸೈನ್ ಔಟ್",
+    support: "ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ",
   },
   save: "ಉಳಿಸಿ",
   saving: "ಉಳಿಸಲಾಗುತ್ತಿದೆ…",
