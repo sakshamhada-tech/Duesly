@@ -28,6 +28,20 @@ describe("buildCsp", () => {
     expect(prod).not.toMatch(/frame-src[^;]*\*/);
   });
 
+  it("blocks everything by default and allows only what the app needs", () => {
+    expect(prod.startsWith("default-src 'none'; ")).toBe(true);
+    for (const d of [
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      "worker-src 'self'",
+      "manifest-src 'self'",
+      "frame-src https://challenges.cloudflare.com",
+    ]) {
+      expect(prod).toContain(d);
+    }
+    expect(prod).not.toMatch(/unsafe-inline|unsafe-eval/);
+  });
+
   it("allows styles only from our own files or with the request's nonce in production", () => {
     const style = prod.match(/style-src ([^;]*)/)![1];
     expect(style).toBe("'self' 'nonce-abc123'");
@@ -72,5 +86,12 @@ describe("SECURITY_HEADERS", () => {
     expect(get("Strict-Transport-Security")).toBe("max-age=63072000; includeSubDomains; preload");
     expect(get("X-Frame-Options")).toBe("DENY");
     expect(get("X-Content-Type-Options")).toBe("nosniff");
+  });
+});
+
+describe("service worker CSP", () => {
+  it("blocks everything except its own script and same-site fetches", async () => {
+    const { SW_CSP } = await import("@/lib/securityHeaders");
+    expect(SW_CSP).toBe("default-src 'none'; script-src 'self'; connect-src 'self'");
   });
 });

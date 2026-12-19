@@ -8,11 +8,11 @@ export function buildCsp(nonce: string, opts: { dev: boolean; supabaseUrl: strin
   // Cloudflare Turnstile (the demo button's CAPTCHA) loads a script and shows its check in a frame.
   const turnstile = "https://challenges.cloudflare.com";
   const directives = [
-    "default-src 'self'",
+    // Nothing is allowed unless a directive below names it.
+    "default-src 'none'",
     // 'unsafe-eval' only in development: React uses eval there for debugging, never in production.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${turnstile}${opts.dev ? " 'unsafe-eval'" : ""}`,
     `frame-src ${turnstile}`,
-    // Inline style attributes are used by UI components; styles cannot run code.
     // No 'unsafe-inline' in production: Next.js puts the nonce on the styles it injects, and the app
     // renders no style="" attributes (tests/e2e/csp.spec.ts). The dev server injects styles while editing.
     `style-src 'self' ${opts.dev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
