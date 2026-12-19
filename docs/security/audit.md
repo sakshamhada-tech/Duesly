@@ -233,3 +233,10 @@ private sample gym for them (migration `20261219000008_demo_business.sql`, tests
 - **Ending the demo:** "Start for real" deletes the sample gym and the anonymous sign-in record.
   A visitor whose gym is gone but whose anonymous sign-in remains is signed out by `/demo/expired`
   and shown sign-in (no redirect loop).
+
+## 2026-12-19: demo sending to the visitor's own WhatsApp
+
+- `businesses.demo_phone_e164` exists only on demo businesses (check constraint: `is_demo` and `+91[6-9]` plus 9 digits). Clients can't write it directly (column update refused, tested). The only way to set it is `set_demo_phone`. That function runs with extra rights, its `search_path` is empty, and it calls `require_demo_caller()`, which accepts only anonymous users and checks both the JWT and `auth.users`. It also re-checks the number format (22023). It is granted to authenticated users only, not anon.
+- The server action checks again that the caller is anonymous, limits the input length, and normalises it with libphonenumber before calling the function.
+- Reminder links in a demo open the visitor's own number, or no number at all. The sample members' numbers are still never used (`reminderPhone`, unit tested). Nothing is sent automatically: the visitor's own WhatsApp opens with the text ready, as in a real account.
+- Reset keeps the number. When the 24-hour clean-up deletes the demo, the number goes with it.

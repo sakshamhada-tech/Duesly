@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"businesses": {
                   Row: {
-                    "created_at": string,"id": string,"is_demo": boolean,"lapse_after_days": number,"low_classes_threshold": number,"name": string,"overdue_reminder_days": (number)[],"remind_days_before": number,"template_expiring": string | null,"template_low_classes": string | null,"template_overdue": string | null,"tier": string,"type": string,"upi_id": string | null
+                    "created_at": string,"demo_phone_e164": string | null,"id": string,"is_demo": boolean,"lapse_after_days": number,"low_classes_threshold": number,"name": string,"overdue_reminder_days": (number)[],"remind_days_before": number,"template_expiring": string | null,"template_low_classes": string | null,"template_overdue": string | null,"tier": string,"type": string,"upi_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_demo"?: boolean,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name": string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type": string,"upi_id"?: string | null
+                    "created_at"?: string,"demo_phone_e164"?: string | null,"id"?: string,"is_demo"?: boolean,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name": string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type": string,"upi_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_demo"?: boolean,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name"?: string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type"?: string,"upi_id"?: string | null
+                    "created_at"?: string,"demo_phone_e164"?: string | null,"id"?: string,"is_demo"?: boolean,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name"?: string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type"?: string,"upi_id"?: string | null
                   }
                   Relationships: [
                     
@@ -286,6 +286,9 @@ isOneToOne: false
                            },
 "reset_demo_business":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"set_demo_phone":
+{ Args: { "p_phone": string }; Returns: undefined
                            },
 "undo_attendance":
 { Args: { "p_attendance_id": string,"p_today": string }; Returns: undefined
