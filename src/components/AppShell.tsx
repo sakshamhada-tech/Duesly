@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Wordmark } from "@/components/brand/Logo";
 import { useT } from "@/i18n/client";
+import { DemoBanner } from "@/components/demo/DemoBanner";
 
 const TABS = [
   { href: "/home", key: "shell.home", Icon: Home },
@@ -16,7 +17,7 @@ const TABS = [
   { href: "/settings", key: "shell.settings", Icon: Settings },
 ] as const;
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, isDemo = false }: { children: React.ReactNode; isDemo?: boolean }) {
   const t = useT();
   const pathname = usePathname();
   const [fabOpen, setFabOpen] = useState(false);
@@ -48,6 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {isDemo && <DemoBanner />}
         <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2.5 border-b bg-background/85 px-4 backdrop-blur-md">
           <Link href="/home" className="flex min-h-11 items-center lg:hidden">
             <Wordmark className="h-8" />

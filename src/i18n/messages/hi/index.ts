@@ -14,6 +14,7 @@ import settings from "./settings";
 import onboarding from "./onboarding";
 import templates from "./templates";
 import importer from "./importer";
+import demo from "./demo";
 
-const messages = { common, signin, shell, home, remind, attendance, errors, members, payments, status, plan, settings, onboarding, templates, importer };
+const messages = { common, signin, shell, home, remind, attendance, errors, members, payments, status, plan, settings, onboarding, templates, importer, demo };
 export default messages;

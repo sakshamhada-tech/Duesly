@@ -1,4 +1,5 @@
 import { GoogleButton } from "./GoogleButton";
+import { TryDemoButton } from "@/components/demo/TryDemoButton";
 import { devSignIn } from "./actions";
 import { SignInErrorDetails } from "./SignInErrorDetails";
 import { SignInHero } from "@/components/signin/SignInHero";
@@ -37,6 +38,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           )}
 
           <GoogleButton variant="dark" />
+          <TryDemoButton />
         </>
       }
       footer={

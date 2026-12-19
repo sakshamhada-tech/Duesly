@@ -13,6 +13,14 @@ export function redirectWithCookies(url: URL, from: NextResponse): NextResponse 
 }
 
 /**
+ * A signed-in visitor opening the sign-in page goes to the app. Only page visits (GET):
+ * a server action posted from /login (the demo button) must reach its handler.
+ */
+export function shouldLeaveLogin(r: { signedIn: boolean; pathname: string; method: string }): boolean {
+  return r.signedIn && r.pathname === "/login" && r.method === "GET";
+}
+
+/**
  * Refreshes the Supabase session cookies and redirects logged-out users away from app routes.
  * `extraRequestHeaders` (the CSP nonce) are forwarded to the page render.
  */
@@ -57,7 +65,7 @@ export async function updateSession(request: NextRequest, extraRequestHeaders: R
     url.search = "";
     return redirectWithCookies(url, response);
   }
-  if (user && pathname === "/login") {
+  if (shouldLeaveLogin({ signedIn: Boolean(user), pathname, method: request.method })) {
     const url = request.nextUrl.clone();
     url.pathname = "/home";
     url.search = "";
