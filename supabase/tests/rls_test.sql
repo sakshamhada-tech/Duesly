@@ -95,12 +95,12 @@ select throws_ok($$insert into public.attendance (business_id, member_id, attend
 
 -- Cross-tenant / structural integrity (as A). The trusted-write flag is set here only to get
 -- past the guard and prove the foreign keys hold on their own.
-set local lekkaloop.trusted_write = 'on';
+set local duesly.trusted_write = 'on';
 select throws_ok($$insert into public.subscriptions (business_id, member_id, plan_id, plan_name, kind, price_paise, start_date, end_date) values ('aaaaaaaa-1111-0000-0000-000000000001','bbbbbbbb-3333-0000-0000-000000000001','aaaaaaaa-2222-0000-0000-000000000001','Monthly','time',1,'2026-12-01','2026-12-31')$$, '23503', null, 'subscription cannot reference B member');
 select throws_ok($$insert into public.subscriptions (business_id, member_id, plan_id, plan_name, kind, price_paise, start_date, end_date) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000001','bbbbbbbb-2222-0000-0000-000000000001','Monthly','time',1,'2026-12-01','2026-12-31')$$, '23503', null, 'subscription cannot reference B plan');
 select throws_ok($$insert into public.attendance (business_id, member_id, attended_on) values ('aaaaaaaa-1111-0000-0000-000000000001','bbbbbbbb-3333-0000-0000-000000000001','2026-12-05')$$, '23503', null, 'attendance cannot reference B member');
 select throws_ok($$insert into public.payments (business_id, member_id, subscription_id, amount_paise, method, paid_on) values ('aaaaaaaa-1111-0000-0000-000000000001','aaaaaaaa-3333-0000-0000-000000000002','aaaaaaaa-4444-0000-0000-000000000001',100,'cash','2026-12-01')$$, '23503', null, 'payment subscription must belong to same member');
-set local lekkaloop.trusted_write = '';
+set local duesly.trusted_write = '';
 
 select throws_ok($$delete from public.members where id = 'aaaaaaaa-3333-0000-0000-000000000001'$$, '42501', null, 'client cannot delete own member');
 select throws_ok($$delete from public.subscriptions where id = 'aaaaaaaa-4444-0000-0000-000000000001'$$, '42501', null, 'client cannot delete own subscription');
