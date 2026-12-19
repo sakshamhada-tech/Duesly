@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"businesses": {
                   Row: {
-                    "created_at": string,"id": string,"lapse_after_days": number,"low_classes_threshold": number,"name": string,"overdue_reminder_days": (number)[],"remind_days_before": number,"template_expiring": string | null,"template_low_classes": string | null,"template_overdue": string | null,"tier": string,"type": string,"upi_id": string | null
+                    "created_at": string,"id": string,"is_demo": boolean,"lapse_after_days": number,"low_classes_threshold": number,"name": string,"overdue_reminder_days": (number)[],"remind_days_before": number,"template_expiring": string | null,"template_low_classes": string | null,"template_overdue": string | null,"tier": string,"type": string,"upi_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name": string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type": string,"upi_id"?: string | null
+                    "created_at"?: string,"id"?: string,"is_demo"?: boolean,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name": string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type": string,"upi_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name"?: string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type"?: string,"upi_id"?: string | null
+                    "created_at"?: string,"id"?: string,"is_demo"?: boolean,"lapse_after_days"?: number,"low_classes_threshold"?: number,"name"?: string,"overdue_reminder_days"?: (number)[],"remind_days_before"?: number,"template_expiring"?: string | null,"template_low_classes"?: string | null,"template_overdue"?: string | null,"tier"?: string,"type"?: string,"upi_id"?: string | null
                   }
                   Relationships: [
                     
@@ -257,6 +257,9 @@ isOneToOne: false
 "create_business":
 { Args: { "p_name": string,"p_plans": Json,"p_templates": Json,"p_type": string,"p_upi_id": string }; Returns: string
                            },
+"create_demo_business":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "delete_business":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -280,6 +283,9 @@ isOneToOne: false
                            },
 "renew_membership":
 { Args: { "p_amount_paise": number,"p_client_request_id": string,"p_end_date": string,"p_member_id": string,"p_method": string,"p_note": string,"p_paid_on": string,"p_plan_id": string,"p_start_date": string }; Returns: Json
+                           },
+"reset_demo_business":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "undo_attendance":
 { Args: { "p_attendance_id": string,"p_today": string }; Returns: undefined

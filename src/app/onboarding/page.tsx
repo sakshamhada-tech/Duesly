@@ -17,6 +17,8 @@ export default async function OnboardingPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // Demo visitors never set up a real business: their demo was cleaned up, so start again.
+  if (user.is_anonymous) redirect("/login?error=demoExpired");
   if (await getCurrentBusiness()) redirect("/home");
 
   return (

@@ -33,6 +33,9 @@ const signin = {
     provider: "Google sign-in was cancelled or refused. Please try again.",
     verifierMissing:
       "Sign in has to finish in the same browser it started in. Please start again from this page, and make sure cookies are allowed.",
+    demo: "The demo could not start. Please try again in a minute.",
+    demoBusy: "The demo is busy right now. Please try again later.",
+    demoExpired: "That demo has ended. Start a new one any time.",
     default: "Sign in did not work. Please try again.",
     code: "Error code: {code}",
   },

@@ -59,6 +59,8 @@ export interface Business {
   type: BusinessType;
   upiId: string | null;
   tier: string;
+  /** A sample business for a visitor trying the app; links never carry its members' numbers. */
+  isDemo: boolean;
   reminders: ReminderSettings;
   templates: MessageTemplates;
 }

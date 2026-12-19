@@ -39,8 +39,9 @@ export function renderTemplate(tpl: string, v: TemplateVars, locale: Locale = 'e
   );
 }
 
-export function whatsappUrl(e164: string, text: string): string {
-  return `https://wa.me/${waNumber(e164)}?text=${encodeURIComponent(text)}`;
+/** A wa.me link. Without a number (demo), WhatsApp asks the owner which chat to send to. */
+export function whatsappUrl(e164: string | null, text: string): string {
+  return `https://wa.me/${e164 ? waNumber(e164) : ""}?text=${encodeURIComponent(text)}`;
 }
 
 export const DEFAULT_TEMPLATES: MessageTemplates = {

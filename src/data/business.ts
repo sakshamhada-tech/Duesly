@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { DEFAULT_REMINDERS, defaultTemplates } from "@/domain/templates";
 import { getLocale } from "@/i18n/server";
+import { noBusinessRedirect } from "@/domain/demo";
 import type { Business, BusinessType } from "@/domain/types";
 
 /** The signed-in user's business (derived from the session via RLS), or null. */
@@ -21,6 +22,7 @@ export const getCurrentBusiness = cache(async (): Promise<Business | null> => {
     type: row.type as BusinessType,
     upiId: row.upi_id,
     tier: row.tier,
+    isDemo: row.is_demo,
     reminders: {
       remindDaysBefore: row.remind_days_before ?? DEFAULT_REMINDERS.remindDaysBefore,
       overdueReminderDays: row.overdue_reminder_days ?? DEFAULT_REMINDERS.overdueReminderDays,
@@ -43,6 +45,6 @@ export async function requireBusiness(): Promise<Business> {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const business = await getCurrentBusiness();
-  if (!business) redirect("/onboarding");
+  if (!business) redirect(noBusinessRedirect(user.is_anonymous === true));
   return business;
 }

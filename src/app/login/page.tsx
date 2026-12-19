@@ -8,6 +8,9 @@ import { getT } from "@/i18n/server";
 const ERROR_KEYS: Record<string, string> = {
   provider: "signin.errors.provider",
   verifier_missing: "signin.errors.verifierMissing",
+  demo: "signin.errors.demo",
+  demoBusy: "signin.errors.demoBusy",
+  demoExpired: "signin.errors.demoExpired",
 };
 
 export async function generateMetadata() {
@@ -29,7 +32,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           {message && (
             <div role="alert" className="space-y-1 rounded-xl bg-white/10 p-3 text-left text-sm text-red-200">
               <p>{message}</p>
-              <SignInErrorDetails reason={String(error)} />
+              {!String(error).startsWith("demo") && <SignInErrorDetails reason={String(error)} />}
             </div>
           )}
 
