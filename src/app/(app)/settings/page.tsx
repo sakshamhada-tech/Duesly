@@ -28,10 +28,12 @@ export default async function SettingsPage() {
       <Link href="/settings/import" className={row}>{t("shell.importMembers")}</Link>
       {/* A plain link: this downloads a file, so it must not be client-routed or prefetched. */}
       <a href="/settings/export" download className={row}>{t("settings.rows.export")}</a>
-      <DeleteAccountDialog businessName={business.name} />
       <form action={signOut}>
         <button type="submit" className={`${row} w-full`}>{t("settings.rows.signOut")}</button>
       </form>
+      <div className="pt-3">
+        <DeleteAccountDialog businessName={business.name} />
+      </div>
       <p className="pt-2 text-sm text-muted-foreground">
         <Link href="/privacy" className="underline">{t("common.privacy")}</Link> · <Link href="/terms" className="underline">{t("common.terms")}</Link>
       </p>

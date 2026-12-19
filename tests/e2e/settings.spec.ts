@@ -45,8 +45,47 @@ test("settings index lists everything", async ({ page }) => {
   for (const name of ["Business & UPI", "Plans", "Reminder rules", "Message templates", "Import members", "Export data"]) {
     await expect(page.getByRole("link", { name })).toBeVisible();
   }
-  await expect(page.getByRole("button", { name: "Delete account" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Delete account/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  // Delete account is the last button, after Sign out, and has a red border.
+  const del = page.getByRole("button", { name: /Delete account/ });
+  await expect(page.locator("section button").last()).toHaveAccessibleName(/Delete account/);
+  await expect(del).toHaveCSS("border-top-style", "solid");
+  const border = await del.evaluate((el) => getComputedStyle(el).borderTopColor);
+  const [r, g, b] = border.match(/\d+/g)!.map(Number);
+  expect(r).toBeGreaterThan(150);
+  expect(g + b).toBeLessThan(r);
+});
+
+/** Press and hold an element for `ms` with the mouse. */
+async function hold(page: Page, name: RegExp, ms: number) {
+  const button = page.getByRole("button", { name });
+  await button.evaluate((el) => el.scrollIntoView({ block: "center" })); // clear of the fixed bottom nav on phones
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
+test("delete account opens only after a 3-second hold", async ({ page }) => {
+  await page.goto("/settings");
+  const dialog = page.getByRole("dialog", { name: "Delete account" });
+  await page.getByRole("button", { name: /Delete account/ }).click();
+  await expect(dialog).toBeHidden();
+  await hold(page, /Delete account/, 1500); // let go early: nothing happens
+  await expect(dialog).toBeHidden();
+  await hold(page, /Delete account/, 3300);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Keep my account" }).click();
+  await expect(dialog).toBeHidden();
+
+  // Keyboard: hold Space for 3 seconds
+  await page.getByRole("button", { name: /Delete account/ }).focus();
+  await page.keyboard.down(" ");
+  await page.waitForTimeout(3300);
+  await page.keyboard.up(" ");
+  await expect(dialog).toBeVisible();
 });
 
 test("business form trims UPI, blank clears it", async ({ page }) => {
@@ -161,7 +200,7 @@ test("erase member anonymises them but keeps the collection total", async ({ pag
 
 test("delete account needs the business name, then returns to / and a fresh sign-in onboards", async ({ page }) => {
   await page.goto("/settings");
-  await page.getByRole("button", { name: "Delete account" }).click();
+  await hold(page, /Delete account/, 3300);
   const dialog = page.getByRole("dialog", { name: "Delete account" });
   const confirm = dialog.getByRole("button", { name: "Delete everything" });
   await expect(confirm).toBeDisabled();
