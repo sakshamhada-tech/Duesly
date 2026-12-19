@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { execSync } from "node:child_process";
 
 async function startDemo(page: Page): Promise<void> {
   await page.goto("/login");
@@ -40,6 +41,8 @@ test("reset puts the demo back to how it started", async ({ page }) => {
   await page.getByRole("button", { name: "Add member" }).click();
   await page.waitForURL(/\/members\/[0-9a-f-]{36}$/);
 
+  // Resets are refused within 30 seconds of the last one, so age this demo first (local DB only).
+  execSync(`npx supabase db query "update public.businesses set created_at = now() - interval '1 minute' where is_demo"`, { stdio: "ignore" });
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Reset demo" }).click();
   await page.waitForURL(/\/home$/);
@@ -55,4 +58,22 @@ test("start for real ends the demo and shows sign-in", async ({ page }) => {
   await page.waitForURL(/\/login$/);
   await page.goto("/home");
   await page.waitForURL(/\/login$/);
+});
+
+test("a visitor whose demo gym is gone lands on sign-in, not in a loop", async ({ page }) => {
+  await startDemo(page);
+  // The gym goes but the anonymous sign-in stays (e.g. the tab closed mid-start). Local DB only.
+  execSync(`npx supabase db query "delete from public.businesses where is_demo"`, { stdio: "ignore" });
+  await page.goto("/home");
+  await page.waitForURL(/\/login\?error=demoExpired$/);
+  await expect(page.getByText("That demo has ended. Start a new one any time.").filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: "Try a demo, no sign-in" }).click();
+  await page.waitForURL(/\/home$/);
+});
+
+test("resetting twice in a row explains the short wait", async ({ page }) => {
+  await startDemo(page);
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Reset demo" }).click();
+  await expect(page.getByText("The demo was just reset. Try again in a few seconds.")).toBeVisible();
 });

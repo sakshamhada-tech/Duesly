@@ -5,5 +5,7 @@ const demo = {
   reset: "Reset demo",
   resetConfirm: "Put the demo back to how it started?",
   startReal: "Start for real →",
+  resetWait: "The demo was just reset. Try again in a few seconds.",
+  resetFailed: "The demo could not be reset. Please try again.",
 };
 export default demo;

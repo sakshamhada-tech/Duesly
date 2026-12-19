@@ -29,11 +29,14 @@ export async function secureDemoSession(): Promise<void> {
   redirect("/home");
 }
 
+export type ResetState = { error: "wait" | "failed" } | null;
+
 /** Deletes this visitor's demo and seeds a fresh one, exactly as it started. */
-export async function resetDemo(): Promise<void> {
+export async function resetDemo(): Promise<ResetState> {
   const supabase = await demoClient();
   const { error } = await supabase.rpc("reset_demo_business");
-  if (error) redirect("/login?error=demo");
+  // P0001: reset again within 30 seconds (the database refuses reset floods).
+  if (error) return { error: error.code === "P0001" ? "wait" : "failed" };
   revalidatePath("/", "layout");
   redirect("/home");
 }

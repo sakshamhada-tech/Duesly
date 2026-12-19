@@ -219,12 +219,17 @@ private sample gym for them (migration `20261219000008_demo_business.sql`, tests
   require an anonymous caller (JWT claim and `auth.users.is_anonymous`); reset only ever deletes a
   business flagged `is_demo`.
 - **Abuse and cost (16):** at most 500 live demos (`P0001` past that, shown as "demo is busy");
-  a demo holds at most 200 members and 20 plans; demos and anonymous sign-ins older than 24 hours,
+  a demo holds at most 200 members and 20 plans, and 2000 each of payments, subscriptions,
+  attendance, reminder log and audit rows (migration `20261219000009_demo_limits.sql`); a reset is
+  refused within 30 seconds of the last one; demos and anonymous sign-ins older than 24 hours,
   and orphaned demos, are deleted whenever a new demo starts. Sign-in starts in the browser so
-  Supabase's per-IP anonymous limit counts each visitor, not the server. 👤 Consider turning on
-  CAPTCHA for sign-ins in Supabase (Authentication → Attack Protection) if demos are abused.
+  Supabase's per-IP anonymous limit counts each visitor, not the server. 👤 Before pitching: turn on
+  CAPTCHA (Turnstile) in Supabase → Authentication → Attack Protection, and keep "manual linking"
+  off (a demo visitor linking Google would own a demo gym that is deleted after 24 hours).
 - **Session cookies (2):** the browser-started session is re-saved from the server right away so
   its cookie is HttpOnly like every other session.
 - **No contact with real people (17):** demo members use dummy numbers; in a demo, WhatsApp links
   carry no number (`https://wa.me/?text=…`) and the Call button is hidden.
 - **Ending the demo:** "Start for real" deletes the sample gym and the anonymous sign-in record.
+  A visitor whose gym is gone but whose anonymous sign-in remains is signed out by `/demo/expired`
+  and shown sign-in (no redirect loop).
