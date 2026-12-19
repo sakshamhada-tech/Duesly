@@ -41,7 +41,7 @@ export function reasonLabel(trigger: ReminderTrigger, st: StatusResult, t: T): s
   return overdue();
 }
 
-/** The rendered message and wa.me link for a member's in-effect subscription. Null without a phone or plan. */
+/** The rendered message and WhatsApp link for a member's in-effect subscription. Null without a phone or plan. */
 export function buildReminder(
   business: Business,
   plans: Plan[],

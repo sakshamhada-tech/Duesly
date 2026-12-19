@@ -23,15 +23,20 @@ describe('templates', () => {
   it('leaves unknown placeholders', () => {
     expect(renderTemplate('Hi {foo} {name}', vars)).toBe('Hi {foo} Priya');
   });
-  it('whatsappUrl round-trips', () => {
-    const text = 'Hi Priya & co — ₹1,500\nThanks 🙏';
-    const url = whatsappUrl('+919876543210', text);
-    const prefix = 'https://wa.me/919876543210?text=';
-    expect(url.startsWith(prefix)).toBe(true);
-    expect(decodeURIComponent(url.slice(prefix.length))).toBe(text);
+  it('whatsappUrl round-trips, emoji included', () => {
+    const text = 'Hi Priya & co — ₹1,500\nThanks 🙏 👋';
+    const url = new URL(whatsappUrl('+919876543210', text));
+    expect(url.origin + url.pathname).toBe('https://api.whatsapp.com/send');
+    expect(url.searchParams.get('phone')).toBe('919876543210');
+    expect(url.searchParams.get('text')).toBe(text);
+  });
+  it('whatsappUrl skips the wa.me redirect, which turns emoji into "�"', () => {
+    const url = whatsappUrl('+919876543210', 'Thanks 🙏');
+    expect(url).not.toContain('wa.me');
+    expect(url).toContain('%F0%9F%99%8F');
   });
   it('whatsappUrl without a number lets the owner pick the chat (demo)', () => {
-    expect(whatsappUrl(null, 'Hi')).toBe('https://wa.me/?text=Hi');
+    expect(whatsappUrl(null, 'Hi')).toBe('https://api.whatsapp.com/send?text=Hi');
   });
   it('reminderAmountPaise', () => {
     expect(reminderAmountPaise(plan(), sub)).toBe(160000);

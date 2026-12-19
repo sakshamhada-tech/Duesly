@@ -77,7 +77,7 @@ test("changing a template updates the preview and the Remind today message", asy
 
   await page.goto("/remind", { waitUntil: "networkidle" });
   const href = await page.getByTestId("remind-row").filter({ hasText: "Asha Rao" }).getByRole("link", { name: "Send" }).getAttribute("href");
-  expect(decodeURIComponent(href!.split("?text=")[1])).toContain("Namaste Asha! Monthly at FitZone ends");
+  expect(new URL(href!).searchParams.get("text")!).toContain("Namaste Asha! Monthly at FitZone ends");
 
   // Reset to default restores the stock text; an empty template cannot be saved.
   await page.goto("/settings/templates");

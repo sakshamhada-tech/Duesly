@@ -11,7 +11,7 @@ export function normalizeIndianPhone(input: string): string | null {
   return parsed.number;
 }
 
-/** wa.me number: E.164 digits without the leading '+'. */
+/** WhatsApp link number: E.164 digits without the leading '+'. */
 export function waNumber(e164: string): string {
   return e164.replace(/\D/g, '');
 }

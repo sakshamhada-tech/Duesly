@@ -23,9 +23,9 @@ test("the front page offers the demo too", async ({ page }) => {
 test("demo links never carry a member's phone number", async ({ page }) => {
   await startDemo(page);
   await page.goto("/remind");
-  const hrefs = await page.locator('a[href^="https://wa.me/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  const hrefs = await page.locator('a[href^="https://api.whatsapp.com/send"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(hrefs.length).toBeGreaterThan(0);
-  for (const href of hrefs) expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  for (const href of hrefs) expect(href).toMatch(/^https:\/\/api\.whatsapp\.com\/send\?text=/);
 
   await page.goto("/members");
   await page.getByRole("link", { name: /Aarav Sharma/ }).first().click();
@@ -89,9 +89,9 @@ test("in the demo, reminders can go straight to the visitor's own WhatsApp", asy
   await box.fill("98765 43210");
   await page.getByRole("button", { name: "Use this number" }).click();
   await expect(page.getByText("Demo reminders now open your chat: +91 98765 43210")).toBeVisible();
-  const hrefs = await page.locator('a[href^="https://wa.me/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  const hrefs = await page.locator('a[href^="https://api.whatsapp.com/send"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(hrefs.length).toBeGreaterThan(0);
-  for (const href of hrefs) expect(href).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+  for (const href of hrefs) expect(href).toMatch(/^https:\/\/api\.whatsapp\.com\/send\?phone=919876543210&text=/);
 });
 
 test("a visitor whose old demo was cleaned up can start a new one", async ({ page }) => {
