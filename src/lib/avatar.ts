@@ -9,6 +9,7 @@ export const AVATAR_COLORS = [
   "#a21caf", // fuchsia
   "#1d4ed8", // blue
 ] as const;
+export type AvatarColor = (typeof AVATAR_COLORS)[number];
 
 export function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

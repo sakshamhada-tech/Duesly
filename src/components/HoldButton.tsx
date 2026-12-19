@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
- * A destructive button that fires only after being pressed and held for `ms`
+ * A destructive button that fires only after being pressed and held for 3 seconds
  * (mouse, touch, or Space/Enter). A red fill sweeps across while held; letting go early drains it.
  */
+const MS = 3000; // matches duration-[3000ms] on the fill
+
 export function HoldButton({
-  ms = 3000,
   onComplete,
   label,
   hint,
   holdingHint,
 }: {
-  ms?: number;
   onComplete: () => void;
   label: ReactNode;
   hint: string;
@@ -30,7 +30,7 @@ export function HoldButton({
       setHolding(false);
       navigator.vibrate?.(40);
       onComplete();
-    }, ms);
+    }, MS);
   }
   function cancel() {
     if (timer.current) clearTimeout(timer.current);
@@ -59,16 +59,13 @@ export function HoldButton({
       }}
       onBlur={cancel}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ WebkitTouchCallout: "none" }}
-      className="relative flex min-h-12 w-full select-none items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-destructive bg-card px-4 font-medium text-destructive shadow-card outline-none touch-manipulation focus-visible:ring-3 focus-visible:ring-destructive/40"
+      className="relative [-webkit-touch-callout:none] flex min-h-12 w-full select-none items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-destructive bg-card px-4 font-medium text-destructive shadow-card outline-none touch-manipulation focus-visible:ring-3 focus-visible:ring-destructive/40"
     >
       <span
         aria-hidden
-        className="absolute inset-0 origin-left bg-destructive/30"
-        style={{
-          transform: `scaleX(${holding ? 1 : 0})`,
-          transition: holding ? `transform ${ms}ms linear` : "transform 200ms ease-out",
-        }}
+        className={`absolute inset-0 origin-left bg-destructive/30 transition-transform ${
+          holding ? "scale-x-100 duration-[3000ms] ease-linear" : "scale-x-0 duration-200 ease-out"
+        }`}
       />
       <span className="relative">{label}</span>
       <span className={`relative text-xs ${holding ? "font-semibold" : "font-normal text-muted-foreground"}`}>

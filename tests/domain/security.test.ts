@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCsp, newNonce } from "@/lib/csp";
+import { SECURITY_HEADERS } from "@/lib/securityHeaders";
 import { cleanEnv } from "@/lib/supabase/env";
 
 describe("buildCsp", () => {
@@ -27,11 +28,18 @@ describe("buildCsp", () => {
     expect(prod).not.toMatch(/frame-src[^;]*\*/);
   });
 
+  it("allows styles only from our own files or with the request's nonce in production", () => {
+    const style = prod.match(/style-src ([^;]*)/)![1];
+    expect(style).toBe("'self' 'nonce-abc123'");
+    expect(style).not.toMatch(/unsafe-inline|data:|https:|\*/);
+  });
+
   it("allows eval and the reload socket in development only", () => {
     const dev = buildCsp("n", { dev: true, supabaseUrl: "http://127.0.0.1:54321" });
     expect(dev).toContain("'unsafe-eval'");
     expect(dev).toContain("ws:");
     expect(dev).not.toContain("upgrade-insecure-requests");
+    expect(dev).toMatch(/style-src[^;]*'unsafe-inline'/); // the dev server injects styles while editing
   });
 });
 
@@ -48,5 +56,21 @@ describe("cleanEnv", () => {
     expect(cleanEnv(" key ")).toBe("key");
     expect(cleanEnv("﻿key​\n")).toBe("key");
     expect(cleanEnv(undefined)).toBe("");
+  });
+});
+
+describe("SECURITY_HEADERS", () => {
+  const get = (k: string) => SECURITY_HEADERS.find((h) => h.key === k)?.value;
+  it("keeps our files from being loaded by other sites", () => {
+    expect(get("Cross-Origin-Resource-Policy")).toBe("same-origin");
+  });
+  it("isolates the page from cross-origin resources that did not opt in", () => {
+    expect(get("Cross-Origin-Embedder-Policy")).toBe("credentialless");
+    expect(get("Cross-Origin-Opener-Policy")).toBe("same-origin");
+  });
+  it("keeps HSTS, framing and sniffing protections", () => {
+    expect(get("Strict-Transport-Security")).toBe("max-age=63072000; includeSubDomains; preload");
+    expect(get("X-Frame-Options")).toBe("DENY");
+    expect(get("X-Content-Type-Options")).toBe("nosniff");
   });
 });

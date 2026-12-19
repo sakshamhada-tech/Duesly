@@ -28,12 +28,12 @@ export function ThemeToggle() {
       }}
     >
       <span className="theme-switch-track" aria-hidden>
-        <span className="theme-switch-star" style={{ top: 7, left: 10 }} />
-        <span className="theme-switch-star theme-switch-star-sm" style={{ top: 17, left: 18 }} />
-        <span className="theme-switch-star theme-switch-star-sm" style={{ top: 9, left: 24 }} />
+        <span className="theme-switch-star top-[7px] left-[10px]" />
+        <span className="theme-switch-star theme-switch-star-sm top-[17px] left-[18px]" />
+        <span className="theme-switch-star theme-switch-star-sm top-[9px] left-[24px]" />
         <span className="theme-switch-knob">
-          <span className="theme-switch-crater" style={{ width: 5, height: 5, top: 6, left: 12 }} />
-          <span className="theme-switch-crater" style={{ width: 3, height: 3, top: 14, left: 7 }} />
+          <span className="theme-switch-crater size-[5px] top-[6px] left-[12px]" />
+          <span className="theme-switch-crater size-[3px] top-[14px] left-[7px]" />
         </span>
       </span>
     </button>

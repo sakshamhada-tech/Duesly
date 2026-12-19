@@ -270,3 +270,16 @@ Each case was tested; a test that failed first proves each fix.
 **Not security, left as is**
 - Two devices sending the same reminder at once can log it twice.
 - Recording the same cash payment from two different forms creates two payments. These are separate submissions, and the owner can void one.
+## 2026-12-19: scanner findings (Observatory / SSL Labs style)
+
+**Fixed in the app**
+1. **The style-src CSP rule is locked down.** Production is `style-src 'self' 'nonce-…'`, with no `'unsafe-inline'`, `data:` or broad sources. Next.js puts the nonce on the styles it injects. The app no longer renders any `style="…"` attribute: avatars, chart bars, the theme switch, the sign-in grid and the hold-to-delete fill all use classes now, and `tests/e2e/csp.spec.ts` guards this. Development keeps `'unsafe-inline'` because the dev server injects styles while you edit. `form-action 'self'` was already set.
+2. **SRI is on** (`experimental.sri`, sha384). It covers the script tags Next.js hashes; currently 6 of the 11 on /login, and the rest are chunks Next's experimental Turbopack support doesn't hash yet. Cloudflare's Turnstile script is not hashed, because Cloudflare changes it in place and says not to pin it. Every other script is same-origin.
+3. **`Cross-Origin-Embedder-Policy: credentialless`.** I didn't use `require-corp`: under it, Cloudflare's CAPTCHA frame would need opt-in headers we don't control. A production build was checked: the demo opened through the CAPTCHA with no blocked resources.
+4. **`Cross-Origin-Resource-Policy: same-origin`** on every response.
+
+**Vercel's TLS layer, which this app can't configure** (`*.vercel.app` certificate and edge)
+5. **The `no-sni.vercel-infra.com` certificate** is Vercel's fallback for clients that don't send SNI, only very old browsers. Every real browser sends SNI and gets the valid `*.vercel.app` certificate (checked on both edge addresses). This goes away only with our own domain, and only on Vercel's side.
+6. **Handshake failures on IE 11 (Windows 7, 8.1 and Phone 8.1) and Safari 6–8** are expected. Vercel accepts only modern TLS 1.2/1.3 ciphers, and those browsers lack them. Re-enabling them would mean weaker encryption for everyone; these browsers are 10+ years old and get no security updates.
+7. **Session resumption** is a speed feature, not a security control. TLS 1.3 resumption is handled by Vercel's edge.
+8. **HSTS per address:** both addresses `getduesly.vercel.app` resolves to (64.29.17.131 and 216.198.79.131) return `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` (checked one by one). A scanner reporting otherwise was most likely seeing the no-SNI fallback in item 5, or an address no longer in use.
