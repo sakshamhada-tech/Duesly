@@ -39,9 +39,14 @@ export function renderTemplate(tpl: string, v: TemplateVars, locale: Locale = 'e
   );
 }
 
-/** A wa.me link. Without a number (demo), WhatsApp asks the owner which chat to send to. */
+/**
+ * A WhatsApp click-to-chat link. Without a number (demo), WhatsApp asks which chat to send to.
+ * Goes straight to api.whatsapp.com/send: the wa.me short link redirects there and, on the way,
+ * replaces every emoji with "�" (U+FFFD). Same app behaviour, emoji intact.
+ */
 export function whatsappUrl(e164: string | null, text: string): string {
-  return `https://wa.me/${e164 ? waNumber(e164) : ""}?text=${encodeURIComponent(text)}`;
+  const phone = e164 ? `phone=${waNumber(e164)}&` : "";
+  return `https://api.whatsapp.com/send?${phone}text=${encodeURIComponent(text)}`;
 }
 
 export const DEFAULT_TEMPLATES: MessageTemplates = {

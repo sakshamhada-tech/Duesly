@@ -60,10 +60,10 @@ async function seed(page: Page): Promise<{ endAsha: string }> {
   return { endAsha };
 }
 
-/** Stub wa.me and record every request. Desktop gets a real page (so a popup can be inspected); on mobile a 204 keeps the app page in place. */
+/** Stub WhatsApp and record every request. Desktop gets a real page (so a popup can be inspected); on mobile a 204 keeps the app page in place. */
 async function stubWhatsApp(context: BrowserContext, projectName: string): Promise<string[]> {
   const opened: string[] = [];
-  await context.route("https://wa.me/**", async (route) => {
+  await context.route("https://api.whatsapp.com/**", async (route) => {
     opened.push(route.request().url());
     if (projectName === "desktop") await route.fulfill({ status: 200, contentType: "text/html", body: "<title>wa</title>ok" });
     else await route.fulfill({ status: 204 });
@@ -90,8 +90,8 @@ test("Remind today lists due members, sends, and Home reflects it", async ({ pag
     name: "Asha", business: "FitZone", plan: "Monthly", endDate: endAsha, amountPaise: 160000, upi: "fitzone@okaxis", classesLeft: null,
   });
   const href = await asha.getByRole("link", { name: "Send" }).getAttribute("href");
-  expect(href).toBe(`https://wa.me/919876500001?text=${encodeURIComponent(expectedAsha)}`);
-  const text = decodeURIComponent(href!.split("?text=")[1]);
+  expect(href).toBe(`https://api.whatsapp.com/send?phone=919876500001&text=${encodeURIComponent(expectedAsha)}`);
+  const text = new URL(href!).searchParams.get("text")!;
   expect(text).toContain("₹1,600");
   expect(text).toContain("fitzone@okaxis");
   expect(text).toContain(formatDateIN(endAsha));
@@ -144,13 +144,13 @@ test("a stale tab cannot re-send: shows Already sent and the overdue wording", a
   expect(opened.length).toBe(1); // nothing was opened automatically
 
   const again = await row.getByRole("link", { name: "Send again" }).getAttribute("href");
-  const msg = decodeURIComponent(again!.split("?text=")[1]);
+  const msg = new URL(again!).searchParams.get("text")!;
   expect(msg).toContain("ended on"); // overdue template, not "ends on"
   expect(msg).not.toContain("ends on");
 });
 
 const greeting = (first: string) => `Hi ${first}, this is FitZone.`;
-const waText = (href: string) => decodeURIComponent(href.split("?text=")[1]);
+const waText = (href: string) => new URL(href).searchParams.get("text")!;
 
 test("a member with an upcoming renewal gets the plain greeting from their page", async ({ page }) => {
   await seed(page); // Dev Menon has a renewal queued
