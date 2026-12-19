@@ -89,6 +89,8 @@ const settings = {
   },
   deleteAccount: {
     button: "Delete account",
+    hold: "Hold 3 seconds",
+    holding: "Keep holding…",
     title: "Delete your account?",
     body: "This permanently deletes {business} with all its members, payments and history. It cannot be undone. Export your data first if you want a copy.",
     confirm: "Type your business name to confirm",

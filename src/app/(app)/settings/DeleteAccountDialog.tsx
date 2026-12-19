@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { deleteAccount, type SettingsState } from "./actions";
+import { HoldButton } from "@/components/HoldButton";
 
 export function DeleteAccountDialog({ businessName }: { businessName: string }) {
   const t = useT();
@@ -11,9 +12,6 @@ export function DeleteAccountDialog({ businessName }: { businessName: string }) 
   const [state, action, pending] = useActionState<SettingsState, FormData>(deleteAccount, { error: null });
   return (
     <>
-      <button type="button" onClick={() => ref.current?.showModal()} className="lift flex min-h-12 w-full items-center rounded-2xl bg-card px-4 font-medium text-destructive shadow-card">
-        {t("settings.deleteAccount.button")}
-      </button>
       <dialog ref={ref} aria-label={t("settings.deleteAccount.button")} className="m-auto w-[min(92vw,26rem)] rounded-2xl border bg-card p-5 text-foreground shadow-2xl backdrop:bg-black/40">
         <form action={action} className="space-y-4">
           <h3 className="font-semibold">{t("settings.deleteAccount.title")}</h3>
@@ -39,6 +37,12 @@ export function DeleteAccountDialog({ businessName }: { businessName: string }) 
           </div>
         </form>
       </dialog>
+      <HoldButton
+        label={t("settings.deleteAccount.button")}
+        hint={t("settings.deleteAccount.hold")}
+        holdingHint={t("settings.deleteAccount.holding")}
+        onComplete={() => ref.current?.showModal()}
+      />
     </>
   );
 }
