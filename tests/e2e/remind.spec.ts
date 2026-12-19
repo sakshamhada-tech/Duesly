@@ -230,3 +230,45 @@ test("a stale Remind page still logs the trigger that is actually due", async ({
   await stale.goto("/remind", { waitUntil: "networkidle" });
   await expect(stale.getByTestId("remind-row")).toHaveCount(0);
 });
+
+test("Send all goes through every due member one tap at a time", async ({ page, context }, testInfo) => {
+  await seed(page);
+  const opened = await stubWhatsApp(context, testInfo.project.name);
+  await page.goto("/remind", { waitUntil: "networkidle" });
+
+  await page.getByRole("button", { name: "Send all (2)" }).click();
+  const panel = page.getByRole("region", { name: "Send all" });
+  await expect(panel).toContainText("1 of 2");
+  const first = (await panel.getByRole("heading").textContent())!;
+  expect(["Asha Rao", "Bala Iyer"]).toContain(first);
+  await panel.getByRole("link", { name: `Send to ${first.split(" ")[0]}` }).click();
+  await expect.poll(() => opened.length).toBe(1);
+
+  // Back from WhatsApp: the next member is ready
+  await expect(panel).toContainText("2 of 2");
+  const second = (await panel.getByRole("heading").textContent())!;
+  expect(second).not.toBe(first);
+  await panel.getByRole("button", { name: "Skip" }).click();
+
+  await expect(panel).toContainText("Done: 1 sent, 1 skipped");
+  expect(opened).toHaveLength(1);
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toBeHidden();
+  // The sent member is off the list; the skipped one is still there
+  await expect(page.getByTestId("remind-row")).toHaveCount(1);
+  await expect(page.getByTestId("remind-row")).toContainText(second);
+});
+
+test("Send all picks up where it left off after the page reloads", async ({ page, context }, testInfo) => {
+  await seed(page);
+  await stubWhatsApp(context, testInfo.project.name);
+  await page.goto("/remind", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Send all (2)" }).click();
+  const panel = page.getByRole("region", { name: "Send all" });
+  const first = (await panel.getByRole("heading").textContent())!;
+  await panel.getByRole("link", { name: `Send to ${first.split(" ")[0]}` }).click();
+  await expect(panel).toContainText("2 of 2");
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(panel).toContainText("2 of 2");
+  await expect(panel.getByRole("heading")).not.toHaveText(first);
+});
