@@ -15,6 +15,7 @@ import onboarding from "./onboarding";
 import templates from "./templates";
 import importer from "./importer";
 import demo from "./demo";
+import quickAdd from "./quickAdd";
 
-const messages = { common, signin, shell, home, remind, attendance, errors, members, payments, status, plan, settings, onboarding, templates, importer, demo };
+const messages = { common, signin, shell, home, remind, attendance, errors, members, payments, status, plan, settings, onboarding, templates, importer, demo, quickAdd };
 export default messages;
