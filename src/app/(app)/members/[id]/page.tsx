@@ -24,7 +24,7 @@ export async function generateMetadata() {
 const secondaryBtn = "flex min-h-12 items-center justify-center rounded-xl border bg-card shadow-card px-3 text-sm font-medium";
 
 export default async function MemberDetailPage({ params }: PageProps<"/members/[id]">) {
-  await requireBusiness();
+  const business = await requireBusiness();
   const { t, locale } = await getT();
   const { id } = await params;
   const [detail, plans] = await Promise.all([getMemberDetail(id), listPlans()]);
@@ -80,7 +80,7 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
             WhatsApp
           </a>
         )}
-        {member.phoneE164 && (
+        {member.phoneE164 && !business.isDemo && (
           <a href={`tel:${member.phoneE164}`} className={secondaryBtn}>
             {t("members.detail.call")}
           </a>

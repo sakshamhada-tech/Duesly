@@ -68,7 +68,7 @@ for (const path of ["/", "/login"]) {
     await expect(googleButton.locator("svg path")).toHaveCount(4);
     if (testInfo.project.name === "desktop") {
       // Laptop: centred, product-launch style (design B) with three feature cards.
-      await expect(page.getByText("Free during beta · for gyms, libraries, studios and more")).toBeVisible();
+      await expect(page.getByText("₹199/month, first month free · for gyms, libraries, studios and more")).toBeVisible();
       const features = page.getByTestId("feature-cards");
       await expect(features).toBeVisible();
       for (const title of ["See who's due", "Remind on WhatsApp", "Know what came in"]) {

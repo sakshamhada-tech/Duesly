@@ -1,0 +1,21 @@
+const quickAdd = {
+  pageTitle: "Quick add",
+  link: "Quick add",
+  title: "Quick add members",
+  lead: "Type your register row by row. Press Enter to jump to the next box; a new row appears as you go.",
+  name: "Name",
+  phone: "Phone",
+  plan: "Plan",
+  lastPaid: "Last paid on",
+  noPlan: "No plan",
+  nameLabel: "Name, row {row}",
+  phoneLabel: "Phone, row {row}",
+  planLabel: "Plan, row {row}",
+  lastPaidLabel: "Last paid on, row {row}",
+  save: { one: "Save {count} member", other: "Save {count} members" },
+  saving: "Saving…",
+  saved: { one: "Saved {count} member.", other: "Saved {count} members." },
+  seeMembers: "See members",
+  stillHere: "Rows with a problem stayed here. Fix them and save again.",
+};
+export default quickAdd;

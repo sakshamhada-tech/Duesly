@@ -69,9 +69,14 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight">{t("members.list.title")}</h1>
-        <Link href="/members/new" className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
-          {t("members.list.addMember")}
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/members/quick-add" className="flex min-h-11 items-center rounded-xl border bg-card px-4 text-sm font-medium shadow-card">
+            {t("quickAdd.link")}
+          </Link>
+          <Link href="/members/new" className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
+            {t("members.list.addMember")}
+          </Link>
+        </div>
       </div>
 
       <form action="/members" role="search" className="flex gap-2">
@@ -106,9 +111,16 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
       </nav>
 
       {items.length === 0 ? (
-        <p className="text-muted-foreground">
-          {all.length === 0 ? t("members.list.empty") : t("members.list.noMatch")}
-        </p>
+        <div className="space-y-3">
+          <p className="text-muted-foreground">
+            {all.length === 0 ? t("members.list.empty") : t("members.list.noMatch")}
+          </p>
+          {all.length === 0 && (
+            <Link href="/members/quick-add" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
+              {t("quickAdd.title")} →
+            </Link>
+          )}
+        </div>
       ) : (
         <>
           <ul className="space-y-2 lg:hidden">

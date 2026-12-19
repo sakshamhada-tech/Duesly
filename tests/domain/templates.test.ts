@@ -30,6 +30,9 @@ describe('templates', () => {
     expect(url.startsWith(prefix)).toBe(true);
     expect(decodeURIComponent(url.slice(prefix.length))).toBe(text);
   });
+  it('whatsappUrl without a number lets the owner pick the chat (demo)', () => {
+    expect(whatsappUrl(null, 'Hi')).toBe('https://wa.me/?text=Hi');
+  });
   it('reminderAmountPaise', () => {
     expect(reminderAmountPaise(plan(), sub)).toBe(160000);
     expect(reminderAmountPaise(plan({ archivedAt: '2026-01-01T00:00:00Z' }), sub)).toBe(150000);

@@ -1,14 +1,14 @@
 const signin = {
   pageTitle: "Sign in",
   metaDescription: "Track memberships and send WhatsApp renewal reminders in one tap.",
-  badge: "Free during beta · for gyms, libraries, studios and more",
+  badge: "₹199/month, first month free · for gyms, libraries, studios and more",
   headlineBefore: "Never miss a",
   headlineAccent: "renewal",
   headlineAfter: "again.",
   lead: "Track memberships for your gym, library or studio, and send WhatsApp reminders in one tap.",
   agreeBefore: "By continuing you agree to our",
   agreeAnd: "and",
-  phoneFooter: "Free during beta · Your data stays private",
+  phoneFooter: "₹199/month, first month free · Your data stays private",
   stats: { overdue: "Overdue", dueSoon: "Due soon", collected: "Collected" },
   benefits: {
     glance: "See who is overdue or ending soon, at a glance",
@@ -33,6 +33,9 @@ const signin = {
     provider: "Google sign-in was cancelled or refused. Please try again.",
     verifierMissing:
       "Sign in has to finish in the same browser it started in. Please start again from this page, and make sure cookies are allowed.",
+    demo: "The demo could not start. Please try again in a minute.",
+    demoBusy: "The demo is busy right now. Please try again later.",
+    demoExpired: "That demo has ended. Start a new one any time.",
     default: "Sign in did not work. Please try again.",
     code: "Error code: {code}",
   },

@@ -61,7 +61,7 @@ export function buildReminder(
     upi: business.upiId,
     classesLeft: key === "lowClasses" ? Math.max(st.classesLeft ?? 0, 0) : null,
   });
-  return { message, url: whatsappUrl(member.phoneE164, message) };
+  return { message, url: whatsappUrl(business.isDemo ? null : member.phoneE164, message) };
 }
 
 /** Members due a reminder today, most urgent first. */
@@ -99,7 +99,7 @@ export async function getRemindToday(): Promise<RemindItem[]> {
 
 /** A plain "Hi <name>, this is <business>." chat link. The member must have a phone. */
 export function greetingUrl(business: Business, member: Member): string {
-  return whatsappUrl(member.phoneE164 ?? "", `Hi ${firstName(member.name)}, this is ${business.name}.`);
+  return whatsappUrl(business.isDemo ? null : member.phoneE164, `Hi ${firstName(member.name)}, this is ${business.name}.`);
 }
 
 export type MemberReminder =
