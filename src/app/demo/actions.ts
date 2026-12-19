@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /** The signed-in demo (anonymous) visitor's client, or a redirect to sign-in for anyone else. */
@@ -13,6 +14,24 @@ async function demoClient() {
   if (!user) redirect("/login");
   if (!user.is_anonymous) redirect("/home"); // real owners never touch demo actions
   return supabase;
+}
+
+/**
+ * Called just before the browser starts a demo. Session cookies are HttpOnly, so a leftover one
+ * (e.g. from a demo deleted by the 24-hour clean-up) can't be replaced by the browser and would
+ * hide the new demo session. Clears them, unless a real owner is signed in ("owner").
+ */
+export async function prepareDemoStart(): Promise<"ok" | "owner"> {
+  const supabase = await createServerSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user && !user.is_anonymous) return "owner";
+  const store = await cookies();
+  for (const c of store.getAll()) {
+    if (c.name.startsWith("sb-") && !c.name.endsWith("-code-verifier")) store.delete(c.name);
+  }
+  return "ok";
 }
 
 /**

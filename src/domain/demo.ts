@@ -6,3 +6,8 @@
 export function noBusinessRedirect(isAnonymous: boolean): "/demo/expired" | "/onboarding" {
   return isAnonymous ? "/demo/expired" : "/onboarding";
 }
+
+/** Arguments for Supabase's anonymous sign-in: the CAPTCHA answer when CAPTCHA is set up. */
+export function anonymousSignInArgs(captchaToken: string | null): { options: { captchaToken: string } } | undefined {
+  return captchaToken ? { options: { captchaToken } } : undefined;
+}
