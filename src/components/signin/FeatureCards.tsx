@@ -3,7 +3,8 @@ import type { T } from "@/i18n/translate";
 
 // Illustrations for the laptop sign-in page: made-up members and figures, not real data.
 const CARD = "rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-4 text-left";
-const BARS = [40, 55, 48, 70, 92];
+// Bar heights as literal classes (the production CSP blocks style="…").
+const BARS = ["h-[40%]", "h-[55%]", "h-[48%]", "h-[70%]", "h-[92%]"];
 
 /** Three cards under the sign-in headline: who's due, the WhatsApp reminder, money collected. */
 export function FeatureCards({ t, className = "" }: { t: T; className?: string }) {
@@ -50,8 +51,7 @@ export function FeatureCards({ t, className = "" }: { t: T; className?: string }
             {BARS.map((h, i) => (
               <i
                 key={i}
-                style={{ height: `${h}%` }}
-                className={`flex-1 rounded-t-md ${i === BARS.length - 1 ? "bg-gradient-to-b from-[#fbbf24] to-[#f97316]" : "bg-white/15"}`}
+                className={`${h} flex-1 rounded-t-md ${i === BARS.length - 1 ? "bg-gradient-to-b from-[#fbbf24] to-[#f97316]" : "bg-white/15"}`}
               />
             ))}
           </div>

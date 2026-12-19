@@ -13,7 +13,9 @@ export function buildCsp(nonce: string, opts: { dev: boolean; supabaseUrl: strin
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${turnstile}${opts.dev ? " 'unsafe-eval'" : ""}`,
     `frame-src ${turnstile}`,
     // Inline style attributes are used by UI components; styles cannot run code.
-    "style-src 'self' 'unsafe-inline'",
+    // No 'unsafe-inline' in production: Next.js puts the nonce on the styles it injects, and the app
+    // renders no style="" attributes (tests/e2e/csp.spec.ts). The dev server injects styles while editing.
+    `style-src 'self' ${opts.dev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "img-src 'self' data: blob:",
     "font-src 'self'",
     `connect-src ${connect.join(" ")}`,

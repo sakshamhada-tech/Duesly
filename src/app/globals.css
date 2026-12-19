@@ -328,3 +328,13 @@
     color 200ms ease,
     border-color 200ms ease !important;
 }
+
+/* Faint grid behind the desktop sign-in pitch (a class, not style="": the CSP blocks inline styles). */
+.signin-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(60% 55% at 50% 30%, #000, transparent);
+  -webkit-mask-image: radial-gradient(60% 55% at 50% 30%, #000, transparent);
+}

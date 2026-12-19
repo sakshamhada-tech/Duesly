@@ -7,13 +7,6 @@ import { getT } from "@/i18n/server";
 
 const BENEFITS = ["glance", "whatsapp", "record"] as const;
 
-const GRID = {
-  backgroundImage:
-    "linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px)",
-  backgroundSize: "44px 44px",
-  maskImage: "radial-gradient(60% 55% at 50% 30%, #000, transparent)",
-  WebkitMaskImage: "radial-gradient(60% 55% at 50% 30%, #000, transparent)",
-};
 
 /**
  * The sign-in pitch shared by the landing page and /login. Always dark, in both themes.
@@ -33,7 +26,7 @@ export async function SignInHero({
   return (
     <main className="flex min-h-dvh flex-1 flex-col">
       <section className="relative isolate flex flex-1 flex-col overflow-hidden bg-[radial-gradient(120%_70%_at_50%_0%,#2c3a66_0%,#141a30_55%,#0b0e18_100%)] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.75rem+env(safe-area-inset-top))] text-[#eceef5] lg:bg-none lg:bg-[#0b0e18] lg:px-10 lg:pb-14 lg:pt-6">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden lg:block" style={GRID} />
+        <div aria-hidden className="signin-grid pointer-events-none absolute inset-0 -z-10 hidden lg:block" />
         <div
           aria-hidden
           className="pointer-events-none absolute -right-20 -top-16 -z-10 size-64 rounded-full bg-[radial-gradient(circle,rgb(245_158_11/0.35),transparent_70%)] lg:left-1/2 lg:right-auto lg:-top-48 lg:h-[26rem] lg:w-[48rem] lg:-translate-x-1/2 lg:rounded-none lg:bg-[radial-gradient(closest-side,rgb(245_158_11/0.30),rgb(46_63_122/0.25),transparent)]"
