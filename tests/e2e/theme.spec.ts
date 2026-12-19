@@ -27,7 +27,7 @@ test.describe("theme before first paint", () => {
 
   test("a stored dark choice wins over a light device", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
-    await page.addInitScript(() => localStorage.setItem("lekkaloop-theme", "dark"));
+    await page.addInitScript(() => localStorage.setItem("duesly-theme", "dark"));
     await captureEarlyClass(page);
     await page.goto("/privacy");
     expect(await earlyClass(page)).toContain("dark");
@@ -49,7 +49,7 @@ test.describe("theme before first paint", () => {
     });
     await page.goto("/privacy");
     const scripts = await page.locator("head script[nonce]").evaluateAll((els) => els.map((e) => e.textContent ?? ""));
-    expect(scripts.some((s) => s.includes("lekkaloop-theme"))).toBe(true);
+    expect(scripts.some((s) => s.includes("duesly-theme"))).toBe(true);
     expect(cspErrors).toEqual([]);
   });
 });
@@ -80,7 +80,7 @@ test.describe("themed surfaces", () => {
       page.locator("a:visible, tr:visible").filter({ hasText: "Rahul Overdue" }).getByText("Overdue", { exact: true }).first();
     await expect(badge()).toHaveCSS("color", "rgb(185, 28, 28)");
 
-    await page.evaluate(() => localStorage.setItem("lekkaloop-theme", "dark"));
+    await page.evaluate(() => localStorage.setItem("duesly-theme", "dark"));
     await page.reload();
     await expect(badge()).toHaveCSS("color", "rgb(252, 165, 165)");
   });
@@ -101,7 +101,7 @@ test.describe("theme toggle and Appearance", () => {
     await toggle(page).click();
     await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
     expect(await htmlIsDark(page)).toBe(true);
-    expect(await page.evaluate(() => localStorage.getItem("lekkaloop-theme"))).toBe("dark");
+    expect(await page.evaluate(() => localStorage.getItem("duesly-theme"))).toBe("dark");
 
     await page.reload();
     await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
@@ -170,7 +170,7 @@ test.describe("theme toggle and Appearance", () => {
 test.describe("every screen is themed", () => {
   test("in dark mode, form fields sit on the card surface and no fixed palette colours remain", async ({ page }) => {
     await ensureBusiness(page);
-    await page.addInitScript(() => localStorage.setItem("lekkaloop-theme", "dark"));
+    await page.addInitScript(() => localStorage.setItem("duesly-theme", "dark"));
     for (const path of ["/settings/business", "/settings/reminders", "/members/new", "/attendance", "/settings/import"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");

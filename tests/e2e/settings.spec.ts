@@ -3,6 +3,9 @@ import JSZip from "jszip";
 import { ensureBusiness, resetBusiness, setUpiId, signIn } from "./helpers/auth";
 import { addDays, planEndDate, todayIST } from "../../src/domain/dates";
 
+/** The app's own status message, leaving out Next.js's development-only "Rendering…" indicator. */
+const appStatus = (page: Page) => page.locator('[role="status"]:not([data-indicator-status])');
+
 test.beforeEach(async ({ page }) => {
   await resetBusiness();
   await ensureBusiness(page);
@@ -50,12 +53,12 @@ test("business form trims UPI, blank clears it", async ({ page }) => {
   await page.goto("/settings/business");
   await page.getByLabel("UPI ID").fill("  gym@okicici  ");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status")).toContainText("Saved");
+  await expect(appStatus(page)).toContainText("Saved");
   await page.reload();
   await expect(page.getByLabel("UPI ID")).toHaveValue("gym@okicici");
   await page.getByLabel("UPI ID").fill("   ");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status")).toContainText("Saved");
+  await expect(appStatus(page)).toContainText("Saved");
   await page.reload();
   await expect(page.getByLabel("UPI ID")).toHaveValue("");
 });
@@ -70,7 +73,7 @@ test("changing a template updates the preview and the Remind today message", asy
   await expect(page.getByTestId("preview-expiring")).toContainText("Namaste Priya! Monthly at FitZone ends");
   await expect(page.getByTestId("preview-expiring")).toContainText("fitzone@okaxis");
   await page.getByRole("button", { name: "Save templates" }).click();
-  await expect(page.getByRole("status")).toContainText("Saved");
+  await expect(appStatus(page)).toContainText("Saved");
 
   await page.goto("/remind", { waitUntil: "networkidle" });
   const href = await page.getByTestId("remind-row").filter({ hasText: "Asha Rao" }).getByRole("link", { name: "Send" }).getAttribute("href");
@@ -94,7 +97,7 @@ test("reminder rules: 5 days before brings a member in; invalid values show erro
   await page.getByLabel("Remind this many days before").fill("5");
   await page.getByLabel("Remind after expiry on days").fill("7, 0, 3, 3");
   await page.getByRole("button", { name: "Save rules" }).click();
-  await expect(page.getByRole("status")).toContainText("Saved");
+  await expect(appStatus(page)).toContainText("Saved");
   await page.reload();
   await expect(page.getByLabel("Remind after expiry on days")).toHaveValue("0, 3, 7");
 
@@ -116,7 +119,7 @@ test("export downloads a zip with the five CSVs", async ({ page }) => {
   const res = await page.request.get("/settings/export");
   expect(res.status()).toBe(200);
   expect(res.headers()["cache-control"]).toContain("no-store");
-  expect(res.headers()["content-disposition"]).toContain(`lekkaloop-export-${todayIST()}.zip`);
+  expect(res.headers()["content-disposition"]).toContain(`duesly-export-${todayIST()}.zip`);
   const zip = await JSZip.loadAsync(await res.body());
   expect(Object.keys(zip.files).sort()).toEqual(["attendance.csv", "members.csv", "payments.csv", "plans.csv", "subscriptions.csv"]);
   expect(await zip.file("members.csv")!.async("string")).toContain("Priya Sharma");
@@ -193,7 +196,7 @@ test("landing redirects signed-in owners to /home; visitors see the pitch", asyn
   await expect(visitor.getByRole("link", { name: "Privacy" }).filter({ visible: true }).first()).toHaveAttribute("href", "/privacy");
   await expect(visitor.getByRole("link", { name: "Terms" }).filter({ visible: true }).first()).toHaveAttribute("href", "/terms");
   await visitor.goto("http://localhost:3000/privacy");
-  await expect(visitor.getByText("privacy@lekkaloop.example").first()).toBeVisible();
+  await expect(visitor.getByText("privacy@duesly.example").first()).toBeVisible();
   await expect(visitor.getByText(/removes your business, all your member data/)).toBeVisible();
   await expect(visitor.getByText(/and your sign-in record \(your Google email and name\)/)).toBeVisible();
   await visitor.goto("http://localhost:3000/terms");

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <li><strong>Delete your account:</strong> Settings → Delete account permanently removes your business, all your member data and your sign-in record (your Google email and name).</li>
       </ul>
       <h2 className="font-semibold">Contact</h2>
-      <p>Questions or requests: <a className="underline" href="mailto:privacy@lekkaloop.example">privacy@lekkaloop.example</a></p>
+      <p>Questions or requests: <a className="underline" href="mailto:privacy@duesly.example">privacy@duesly.example</a></p>
     </main>
   );
 }

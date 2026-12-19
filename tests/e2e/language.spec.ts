@@ -3,7 +3,7 @@ import { ensureBusiness, ensureUser, resetBusiness, signIn, E2E_EMAIL, E2E_PASSW
 
 // The language picker on sign-in, carried into the app, and changed again in Settings.
 test.afterEach(async ({ context }) => {
-  await context.clearCookies({ name: "lekkaloop-locale" });
+  await context.clearCookies({ name: "duesly-locale" });
 });
 
 test("pick Hindi on sign-in, it carries into the app, then switch to Kannada in Settings", async ({ page }) => {
@@ -47,7 +47,7 @@ test("a browser set to Kannada gets Kannada on the first visit", async ({ browse
 });
 
 test("an unknown language value is ignored", async ({ page, context }) => {
-  await context.addCookies([{ name: "lekkaloop-locale", value: "xx", url: "http://localhost:3000" }]);
+  await context.addCookies([{ name: "duesly-locale", value: "xx", url: "http://localhost:3000" }]);
   await page.goto("/login");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });

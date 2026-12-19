@@ -1,7 +1,7 @@
 export type ThemeChoice = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "lekkaloop-theme";
+export const THEME_STORAGE_KEY = "duesly-theme";
 
 /** Browser-chrome colours (address bar, status bar) for each theme. */
 export const THEME_COLORS = { light: "#fbf8f3", dark: "#0b0e18" } as const;

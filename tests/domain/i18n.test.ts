@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOCALES, negotiateLocale, parseLocale } from "@/i18n/config";
+import { LOCALES, negotiateLocale, parseLocale, readSavedLocale } from "@/i18n/config";
 import { translate } from "@/i18n/translate";
 import { MESSAGES } from "@/i18n/messages";
 
@@ -83,4 +83,24 @@ describe("message catalogs", () => {
       for (const [key, text] of leaves(MESSAGES[locale] as unknown as Tree)) expect(text.trim(), `${locale}:${key}`).not.toBe("");
     });
   }
+});
+
+describe("readSavedLocale (language chosen before the rename to Duesly)", () => {
+  const jar = (c: Record<string, string>) => (name: string) => c[name];
+
+  it("reads the current cookie", () => {
+    expect(readSavedLocale(jar({ "duesly-locale": "kn" }))).toBe("kn");
+  });
+
+  it("falls back to the cookie saved under the old name", () => {
+    expect(readSavedLocale(jar({ "lekkaloop-locale": "hi" }))).toBe("hi");
+  });
+
+  it("prefers the current cookie over the old one", () => {
+    expect(readSavedLocale(jar({ "duesly-locale": "en", "lekkaloop-locale": "hi" }))).toBe("en");
+  });
+
+  it("ignores unknown values", () => {
+    expect(readSavedLocale(jar({ "lekkaloop-locale": "xx" }))).toBeNull();
+  });
 });

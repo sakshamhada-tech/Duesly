@@ -1,4 +1,4 @@
-# LekkaLoop security audit
+# Duesly security audit
 
 Audit of the app against `docs/security/checklist.md`. Update this file whenever a feature
 changes what applies.
@@ -31,7 +31,7 @@ Legend: ✅ protected · 🔧 fixed in this audit · 👤 needs an account-setti
 ## Owner actions (👤), most important first
 
 1. **Apply migration 0006 to the live database:** `npx supabase db push --remote`, then merge and deploy.
-2. **Turn on two-factor sign-in** on every account that controls LekkaLoop: GitHub, Vercel,
+2. **Turn on two-factor sign-in** on every account that controls Duesly: GitHub, Vercel,
    Supabase, Google Cloud (and the Google account itself). These are the "administrator" accounts.
 3. **Google Cloud → OAuth consent screen:** publish the app (out of "Testing").
 4. **Vercel → Settings → Deployment Protection:** keep "Vercel Authentication" on for Preview
@@ -147,10 +147,10 @@ Legend: ✅ protected · 🔧 fixed in this audit · 👤 needs an account-setti
 - Voids, edits, cancellations, erasures are written to the audit log; 🔧 the log can no longer
   be bypassed or forged.
 - Archived members are excluded from active counts; reminders are logged once per trigger.
-- ⏳ Trials and paid subscriptions to LekkaLoop itself: none yet (free beta).
+- ⏳ Trials and paid subscriptions to Duesly itself: none yet (free beta).
 
 ### 13. Payment gateway — ⏳
-No money moves through LekkaLoop. Re-audit before charging the ₹299 subscription: verify
+No money moves through Duesly. Re-audit before charging the ₹299 subscription: verify
 gateway signatures and webhooks server-side, idempotent webhook handling, never trust the client.
 
 ### 14. File uploads and storage — ✅ / ⏳
