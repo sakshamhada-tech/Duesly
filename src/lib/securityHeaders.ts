@@ -1,3 +1,6 @@
+/** CSP for /sw.js: it only runs its own script and fetches from this site. */
+export const SW_CSP = "default-src 'none'; script-src 'self'; connect-src 'self'";
+
 /** Browser security headers for every response (the page CSP is set per request in src/proxy.ts). */
 export const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" }, // no framing: clickjacking

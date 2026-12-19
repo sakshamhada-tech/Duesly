@@ -284,6 +284,10 @@ Each case was tested; a test that failed first proves each fix.
 7. **Session resumption** is a speed feature, not a security control. TLS 1.3 resumption is handled by Vercel's edge.
 8. **HSTS per address:** both addresses `getduesly.vercel.app` resolves to (64.29.17.131 and 216.198.79.131) return `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` (checked one by one). A scanner reporting otherwise was most likely seeing the no-SNI fallback in item 5, or an address no longer in use.
 
+## 2026-12-19: default-src 'none', and why scanners see no cookies
+
+- **The page CSP now starts with `default-src 'none'`**, so anything not named is blocked. The explicit rules are: script (nonce + `strict-dynamic` + Turnstile), style (`'self'` + nonce), img (`'self' data: blob:`), font, connect (`'self'` + Supabase), frame (Turnstile), worker, manifest, `base-uri`, `form-action`, `frame-ancestors 'none'`, `object-src 'none'`. Production has no `'unsafe-inline'` or `'unsafe-eval'`. `/sw.js` gets `default-src 'none'; script-src 'self'; connect-src 'self'`. A production build was checked: no blocked resources, and the demo opened through the CAPTCHA.
+- **No cookies on public pages is deliberate.** Duesly runs no analytics, ads or tracking. The only cookie is the sign-in session (`sb-<project>-auth-token`), set only after sign-in or "Try a demo". It is `HttpOnly` (page scripts can't read it, so an XSS can't steal it), `Secure`, and `SameSite=Lax`. A scanner that fetches `/` or `/login` without signing in therefore sees none. Because there are no non-essential cookies, no cookie banner is needed.
 ## 2026-12-19: recorded agreement to the Terms and Privacy Policy
 
 - **Table:** `public.terms_acceptances(user_id, version, accepted_at)`, migration 0012. RLS lets each user read only their own rows. Clients have no insert, update or delete grant. Rows are added only by `accept_terms(version)`, which runs with extra rights, uses an empty `search_path`, records only for `auth.uid()`, and checks the version format. Rows are deleted with the sign-in record.
