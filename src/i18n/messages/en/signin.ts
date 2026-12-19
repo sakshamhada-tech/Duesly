@@ -1,14 +1,14 @@
 const signin = {
   pageTitle: "Sign in",
   metaDescription: "Track memberships and send WhatsApp renewal reminders in one tap.",
-  badge: "Free during beta · for gyms, libraries, studios and more",
+  badge: "₹199/month, first month free · for gyms, libraries, studios and more",
   headlineBefore: "Never miss a",
   headlineAccent: "renewal",
   headlineAfter: "again.",
   lead: "Track memberships for your gym, library or studio, and send WhatsApp reminders in one tap.",
   agreeBefore: "By continuing you agree to our",
   agreeAnd: "and",
-  phoneFooter: "Free during beta · Your data stays private",
+  phoneFooter: "₹199/month, first month free · Your data stays private",
   stats: { overdue: "Overdue", dueSoon: "Due soon", collected: "Collected" },
   benefits: {
     glance: "See who is overdue or ending soon, at a glance",

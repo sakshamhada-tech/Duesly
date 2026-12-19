@@ -204,3 +204,27 @@ server actions (never direct DB access), confirm every money action, and never s
 - No security control was weakened to fix an error; the coding agent has no production
   write access without the owner's go-ahead (live database checks in this audit were read-only).
 - This checklist + audit are the shared reference; keep them in step with the code.
+
+## Addendum 2026-12-19: demo gym (anonymous sign-in)
+
+"Try a demo, no sign-in" signs the visitor in with a Supabase anonymous account and seeds a
+private sample gym for them (migration `20261219000008_demo_business.sql`, tests in
+`supabase/tests/demo_test.sql`, `tests/e2e/demo.spec.ts`).
+
+- **Isolation (1, 3):** each visitor gets their own business behind the same RLS as real owners;
+  two visitors never see each other's data (DB test).
+- **No demo-to-real path (1, 12):** `create_business` refuses anonymous callers, `/onboarding`
+  sends them back to sign-in, and `businesses.is_demo` is not in the client update grant.
+- **Real owners can't touch demo functions (12):** `create_demo_business` / `reset_demo_business`
+  require an anonymous caller (JWT claim and `auth.users.is_anonymous`); reset only ever deletes a
+  business flagged `is_demo`.
+- **Abuse and cost (16):** at most 500 live demos (`P0001` past that, shown as "demo is busy");
+  a demo holds at most 200 members and 20 plans; demos and anonymous sign-ins older than 24 hours,
+  and orphaned demos, are deleted whenever a new demo starts. Sign-in starts in the browser so
+  Supabase's per-IP anonymous limit counts each visitor, not the server. 👤 Consider turning on
+  CAPTCHA for sign-ins in Supabase (Authentication → Attack Protection) if demos are abused.
+- **Session cookies (2):** the browser-started session is re-saved from the server right away so
+  its cookie is HttpOnly like every other session.
+- **No contact with real people (17):** demo members use dummy numbers; in a demo, WhatsApp links
+  carry no number (`https://wa.me/?text=…`) and the Call button is hidden.
+- **Ending the demo:** "Start for real" deletes the sample gym and the anonymous sign-in record.
