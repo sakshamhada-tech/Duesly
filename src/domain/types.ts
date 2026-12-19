@@ -61,6 +61,8 @@ export interface Business {
   tier: string;
   /** A sample business for a visitor trying the app; links never carry its members' numbers. */
   isDemo: boolean;
+  /** In a demo, the visitor's own WhatsApp number that reminder links open (null until given). */
+  demoPhoneE164: string | null;
   reminders: ReminderSettings;
   templates: MessageTemplates;
 }

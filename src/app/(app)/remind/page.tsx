@@ -3,6 +3,7 @@ import { requireBusiness } from "@/data/business";
 import { getRemindToday, reasonLabel } from "@/data/reminders";
 import { RemindRow } from "@/components/RemindRow";
 import { endsText, planName } from "@/lib/memberDisplay";
+import { DemoPhoneCard } from "@/components/demo/DemoPhoneCard";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -10,12 +11,13 @@ export async function generateMetadata() {
 }
 
 export default async function RemindPage() {
-  await requireBusiness();
+  const business = await requireBusiness();
   const { t, locale } = await getT();
   const items = await getRemindToday();
   return (
     <section className="space-y-4">
       <h1 className="text-xl font-semibold tracking-tight">{t("remind.title")}</h1>
+      {business.isDemo && <DemoPhoneCard phone={business.demoPhoneE164} />}
       {items.length === 0 ? (
         <p className="text-muted-foreground">{t("remind.empty")}</p>
       ) : (

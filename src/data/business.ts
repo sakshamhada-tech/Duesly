@@ -23,6 +23,7 @@ export const getCurrentBusiness = cache(async (): Promise<Business | null> => {
     upiId: row.upi_id,
     tier: row.tier,
     isDemo: row.is_demo,
+    demoPhoneE164: row.demo_phone_e164,
     reminders: {
       remindDaysBefore: row.remind_days_before ?? DEFAULT_REMINDERS.remindDaysBefore,
       overdueReminderDays: row.overdue_reminder_days ?? DEFAULT_REMINDERS.overdueReminderDays,

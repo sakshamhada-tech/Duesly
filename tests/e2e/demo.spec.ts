@@ -78,6 +78,22 @@ test("resetting twice in a row explains the short wait", async ({ page }) => {
   await expect(page.getByText("The demo was just reset. Try again in a few seconds.")).toBeVisible();
 });
 
+test("in the demo, reminders can go straight to the visitor's own WhatsApp", async ({ page }) => {
+  await startDemo(page);
+  await page.goto("/remind");
+  const box = page.getByLabel("Your WhatsApp number");
+  await box.fill("12345");
+  await page.getByRole("button", { name: "Use this number" }).click();
+  await expect(page.getByText("Phone number is not a valid Indian mobile")).toBeVisible();
+
+  await box.fill("98765 43210");
+  await page.getByRole("button", { name: "Use this number" }).click();
+  await expect(page.getByText("Demo reminders now open your chat: +91 98765 43210")).toBeVisible();
+  const hrefs = await page.locator('a[href^="https://wa.me/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) expect(href).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+});
+
 test("a visitor whose old demo was cleaned up can start a new one", async ({ page }) => {
   await startDemo(page);
   // The 24-hour clean-up deletes the demo and its anonymous sign-in, but the browser keeps the
